@@ -19,3 +19,4 @@ Release gates from CLAUDE.md §8. Every hot-path change is compared against the 
 | Date | Phase | Scenario | Result | Notes |
 |---|---|---|---|---|
 | 2026-12-21 | 0 | — | No hot paths exist yet | Baseline starts with the first data phase |
+| 2026-12-21 | 0 | Release APK size (universal, all ABIs, R8 + obfuscation) | 45.0 MB public / 45.0 MB admin | Store builds use AAB with per-ABI splits; measure the per-ABI download size at the first AAB build |

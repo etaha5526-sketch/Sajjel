@@ -25,6 +25,7 @@ A new session must be able to continue from this file plus DECISIONS, ASSUMPTION
 - Flutter: `flutter analyze` → no issues; `flutter test` → **33 tests pass** (money math incl. exhaustive allocation, env validation, WCAG contrast of theme tokens, architecture guards, RTL widget test, text scaling ×2, native app names in sync with branding).
 - Android: flavors `public` / `admin` (`.admin` suffix), `allowBackup=false`, no cloud backup/device transfer, cleartext blocked in release (debug allows only the local stack), R8 minify + shrink, release log stripping.
 - Local secret scan (gitleaks): no leaks.
+- **CI green on GitHub** (commit `6ec1d24`): Flutter format/analyze/test/release builds for both flavors, database migrations from scratch + lint + pgTAP, Deno, gitleaks, osv-scanner, Semgrep.
 
 ### Demo script (try Phase 0)
 1. Start the backend:
@@ -51,7 +52,7 @@ cd app && flutter run --flavor public -t lib/main_public.dart --dart-define-from
 |---|---|---|
 | P0-1 | iOS flavors (schemes + xcconfigs per flavor/env) and iOS hardening; needs a macOS build host. | Dev, before first iOS build |
 | P0-2 | Release signing for Android (upload key in CI secrets, `key.properties` locally). Release builds use debug keys until then. | Dev, release phase |
-| P0-3 | Android build not run locally (no Android SDK in the cloud container); first verification is the CI `flutter` job. | Dev, check first CI run |
+| P0-3 | ~~Android build not verified~~ Done 2026-12-21: CI builds obfuscated release APKs for both flavors (green). | — |
 | P0-4 | ~~Pin GitHub Actions and scanner Docker images to commit SHAs / digests.~~ Done 2026-12-21. Add a dependency-update routine (Dependabot/Renovate) for these pins. | Dev, Phase 1 |
 | P0-5 | Create Supabase cloud projects `dev`, `staging`, `prod`; enable PITR on prod; perform and record a restore drill. | Owner + Dev |
 | P0-6 | GitHub: set default branch to `main`, delete temporary branch `claude/access-check`, protect `main` (require CI + PR). | Owner |
