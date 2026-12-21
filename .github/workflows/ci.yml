@@ -61,7 +61,7 @@ jobs:
         run: ls -l build/app/outputs/flutter-apk/
 
   database:
-    name: Database (migrations from scratch, lint, pgTAP)
+    name: Database (migrations from scratch, lint, pgTAP, function contracts)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -69,18 +69,23 @@ jobs:
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           version: ${{ env.SUPABASE_CLI_VERSION }}
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: ${{ env.DENO_VERSION }}
       - name: Start local stack (applies all migrations from an empty DB)
-        run: supabase start -x studio,imgproxy,vector,logflare,realtime,storage-api,edge-runtime,postgres-meta,mailpit,supavisor
+        run: supabase start -x studio,imgproxy,vector,logflare,realtime,storage-api,postgres-meta,mailpit,supavisor
       - name: Lint app schemas
         run: supabase db lint --schema public,private --fail-on error
       - name: RLS and guard tests
         run: supabase test db
+      - name: Edge Function contract tests (resets the DB, then runs every flow end to end)
+        run: supabase/scripts/test-functions.sh
       - name: Stop
         if: always()
         run: supabase stop --no-backup
 
   edge-functions:
-    name: Edge Functions (deno lint, check)
+    name: Edge Functions (fmt, lint, check, unit tests)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -88,14 +93,13 @@ jobs:
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: ${{ env.DENO_VERSION }}
-      - name: Lint and type-check
+      - name: Format, lint, type-check, unit tests
+        working-directory: supabase/functions
         run: |
-          if [ -d supabase/functions ] && [ -n "$(ls -A supabase/functions)" ]; then
-            deno lint supabase/functions
-            deno check supabase/functions/**/*.ts
-          else
-            echo "No Edge Functions yet."
-          fi
+          deno fmt --check . ../scripts
+          deno lint
+          deno check */index.ts _shared/*.ts tests/*.ts ../scripts/*.ts
+          deno test --allow-env tests/shared_test.ts
 
   security:
     name: Security (secrets, dependencies, SAST)

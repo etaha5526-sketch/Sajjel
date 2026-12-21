@@ -457,6 +457,17 @@
     }
   },
 
+  // verify_jwt is off because the gateway check only understands legacy JWT
+  // keys; every function authorizes in code (ADR-0015).
+  "functions": {
+    "auth-login": { "verify_jwt": false },
+    "teacher-signup": { "verify_jwt": false },
+    "student-activate": { "verify_jwt": false },
+    "account-change-password": { "verify_jwt": false },
+    "account-reset-password": { "verify_jwt": false },
+    "admin-create-center": { "verify_jwt": false },
+    "owner-create-staff": { "verify_jwt": false }
+  },
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

@@ -1,0 +1,353 @@
+// End-to-end contract tests against the LOCAL stack (fresh `supabase db reset`).
+// Run: supabase/scripts/test-functions.sh
+// Covers: admin bootstrap → MFA (AAL2) → center creation → forced password
+// change → staff creation → student registration/activation → logins with
+// lockout → teacher signup → password reset → disabling an account.
+import { assert, assertEquals, assertMatch, assertNotEquals } from 'jsr:@std/assert@1.0.19';
+import { bootstrapAdmin } from '../../scripts/bootstrap-admin.ts';
+import { usernameEmail } from '../_shared/identity.ts';
+
+const API = Deno.env.get('API_URL') ?? 'http://127.0.0.1:54321';
+const PUB = Deno.env.get('PUBLISHABLE_KEY') ?? '';
+const SECRET = Deno.env.get('SECRET_KEY') ?? '';
+const FN = `${API}/functions/v1`;
+
+// deno-lint-ignore no-explicit-any
+type Res = { status: number; body: any };
+
+async function call(fn: string, body: unknown, token?: string, method = 'POST'): Promise<Res> {
+  const headers: Record<string, string> = { apikey: PUB, 'content-type': 'application/json' };
+  if (token) headers.authorization = `Bearer ${token}`;
+  const r = await fetch(`${FN}/${fn}`, { method, headers, body: method === 'POST' ? JSON.stringify(body) : undefined });
+  return { status: r.status, body: await r.json().catch(() => ({})) };
+}
+
+async function rest(path: string, token: string, body?: unknown): Promise<Res> {
+  const r = await fetch(`${API}${path}`, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: { apikey: PUB, authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  return { status: r.status, body: await r.json().catch(() => ({})) };
+}
+
+// deno-lint-ignore no-explicit-any
+function claims(token: string): Record<string, any> {
+  const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+  return JSON.parse(atob(part + '='.repeat((4 - (part.length % 4)) % 4)));
+}
+
+// RFC 6238 TOTP (SHA-1, 30 s, 6 digits) for the MFA step.
+function base32Decode(s: string): Uint8Array<ArrayBuffer> {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let bits = '';
+  for (const c of s.replace(/=+$/, '').toUpperCase()) bits += alphabet.indexOf(c).toString(2).padStart(5, '0');
+  const out = new Uint8Array(Math.floor(bits.length / 8));
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(bits.slice(i * 8, i * 8 + 8), 2);
+  return out;
+}
+async function totp(secret: string): Promise<string> {
+  const counter = Math.floor(Date.now() / 1000 / 30);
+  const msg = new Uint8Array(8);
+  new DataView(msg.buffer).setBigUint64(0, BigInt(counter));
+  const key = await crypto.subtle.importKey('raw', base32Decode(secret), { name: 'HMAC', hash: 'SHA-1' }, false, [
+    'sign',
+  ]);
+  const h = new Uint8Array(await crypto.subtle.sign('HMAC', key, msg));
+  const o = h[h.length - 1] & 0xf;
+  const n = ((h[o] & 0x7f) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+  return String(n % 1_000_000).padStart(6, '0');
+}
+
+async function mfaUpgrade(token: string): Promise<string> {
+  const h = { apikey: PUB, authorization: `Bearer ${token}`, 'content-type': 'application/json' };
+  const f = await (await fetch(`${API}/auth/v1/factors`, {
+    method: 'POST',
+    headers: h,
+    body: JSON.stringify({ factor_type: 'totp', friendly_name: 'contract-test' }),
+  })).json();
+  const c = await (await fetch(`${API}/auth/v1/factors/${f.id}/challenge`, { method: 'POST', headers: h })).json();
+  const v = await (await fetch(`${API}/auth/v1/factors/${f.id}/verify`, {
+    method: 'POST',
+    headers: h,
+    body: JSON.stringify({ challenge_id: c.id, code: await totp(f.totp.secret) }),
+  })).json();
+  return v.access_token;
+}
+
+// Test passwords are generated per run: none are written in the repo.
+const strongPw = () => `Tp-${crypto.randomUUID()}`;
+
+const login = (username: string, password: string) => call('auth-login', { kind: 'username', username, password });
+
+Deno.test({
+  name: 'identity flows end to end',
+  ignore: !PUB || !SECRET,
+  sanitizeResources: false,
+  sanitizeOps: false,
+  fn: async (t) => {
+    const ADMIN_PW = strongPw();
+    const OWNER_PW = strongPw();
+    const STUDENT_PW = strongPw();
+    const TEACHER_PW = strongPw();
+    let adminToken = '';
+    let centerCode = '';
+    let ownerPw = '';
+    let ownerToken = '';
+    let staffToken = '';
+    let staffPw = '';
+    let studentNumber = 0;
+    let activationCode = '';
+    let studentId = '';
+    let teacherId = '';
+
+    await t.step('bootstrap admin once', async () => {
+      await bootstrapAdmin(API, SECRET, 'platform.admin', ADMIN_PW, 'Platform Admin');
+      let refused = false;
+      try {
+        await bootstrapAdmin(API, SECRET, 'second.admin', strongPw(), 'Second');
+      } catch {
+        refused = true;
+      }
+      assert(refused, 'a second bootstrap must be refused');
+    });
+
+    await t.step('admin login (aal1) cannot create centers; with TOTP (aal2) can', async () => {
+      const r = await login('platform.admin', ADMIN_PW);
+      assertEquals(r.status, 200);
+      assertEquals(r.body.account.kind, 'platform_admin');
+      assertEquals(claims(r.body.session.access_token).app_role, 'platform_admin');
+      const denied = await call('admin-create-center', {
+        name: 'Center One',
+        owner_username: 'owner.one',
+        owner_display_name: 'Owner One',
+      }, r.body.session.access_token);
+      assertEquals(denied.status, 403);
+      adminToken = await mfaUpgrade(r.body.session.access_token);
+      assertEquals(claims(adminToken).aal, 'aal2');
+    });
+
+    await t.step('admin creates a center; password returned once', async () => {
+      const r = await call('admin-create-center', {
+        name: 'Center One',
+        owner_username: 'owner.one',
+        owner_display_name: 'Owner One',
+      }, adminToken);
+      assertEquals(r.status, 201);
+      assertMatch(r.body.center_code, /^[0-9]{6}$/);
+      assert(r.body.owner_password.length >= 12);
+      centerCode = r.body.center_code;
+      ownerPw = r.body.owner_password;
+      const dup = await call('admin-create-center', {
+        name: 'Center Dup',
+        owner_username: 'owner.one',
+        owner_display_name: 'Dup',
+      }, adminToken);
+      assertEquals(dup.status, 409);
+      assertEquals(dup.body.error.code, 'username_taken');
+    });
+
+    await t.step('owner first login must change password', async () => {
+      const r = await login('Owner.One', ownerPw);
+      assertEquals(r.status, 200);
+      assertEquals(r.body.account.must_change_password, true);
+      const c = claims(r.body.session.access_token);
+      assertEquals(c.app_role, 'center_owner');
+      assertEquals(c.must_change_password, true);
+      const tok = r.body.session.access_token;
+
+      const wrongOld = await call('account-change-password', {
+        old_password: 'nope-nope-1',
+        new_password: OWNER_PW,
+      }, tok);
+      assertEquals(wrongOld.status, 401);
+      const same = await call('account-change-password', { old_password: ownerPw, new_password: ownerPw }, tok);
+      assertEquals(same.status, 422);
+      assertEquals(same.body.error.details.reason, 'same_as_old');
+      const weak = await call('account-change-password', { old_password: ownerPw, new_password: '12345678' }, tok);
+      assertEquals(weak.body.error.details.reason, 'too_common');
+      const ok = await call(
+        'account-change-password',
+        { old_password: ownerPw, new_password: OWNER_PW },
+        tok,
+      );
+      assertEquals(ok.status, 200);
+
+      const oldPw = await login('owner.one', ownerPw);
+      assertEquals(oldPw.status, 401);
+      const relog = await login('owner.one', OWNER_PW);
+      assertEquals(relog.body.account.must_change_password, false);
+      ownerToken = relog.body.session.access_token;
+    });
+
+    await t.step('owner creates staff with permissions', async () => {
+      const r = await call('owner-create-staff', {
+        username: 'staff.one',
+        display_name: 'Staff One',
+        permissions: ['students.read', 'students.write', 'students.reset_password'],
+      }, ownerToken);
+      assertEquals(r.status, 201);
+      staffPw = r.body.password;
+      const notOwner = await call(
+        'owner-create-staff',
+        { username: 'staff.two', display_name: 'Staff Two' },
+        adminToken,
+      );
+      assertEquals(notOwner.status, 403);
+      const l = await login('staff.one', staffPw);
+      assertEquals(l.body.account.must_change_password, true);
+      assertEquals(claims(l.body.session.access_token).app_role, 'center_staff');
+      staffToken = l.body.session.access_token;
+    });
+
+    await t.step('staff registers a student; activation code works once', async () => {
+      const r = await rest('/rest/v1/rpc/register_student', staffToken, { p_full_name: 'Student One' });
+      assertEquals(r.status, 200);
+      studentNumber = r.body[0].student_number;
+      activationCode = r.body[0].activation_code;
+      studentId = r.body[0].student_id;
+
+      const wrong = await call('student-activate', {
+        center_code: centerCode,
+        student_number: studentNumber,
+        activation_code: 'AAAA-AAAA',
+        password: STUDENT_PW,
+      });
+      assertEquals(wrong.status, 401);
+      assertEquals(wrong.body.error.code, 'invalid_credentials');
+      const wrongCenter = await call('student-activate', {
+        center_code: '999999',
+        student_number: studentNumber,
+        activation_code: activationCode,
+        password: STUDENT_PW,
+      });
+      assertEquals(wrongCenter.body.error.code, 'invalid_credentials', 'same error for wrong center');
+
+      const ok = await call('student-activate', {
+        center_code: centerCode,
+        student_number: studentNumber,
+        activation_code: activationCode.toLowerCase(),
+        password: STUDENT_PW,
+      });
+      assertEquals(ok.status, 201);
+      assertEquals(claims(ok.body.session.access_token).app_role, 'student');
+      const again = await call('student-activate', {
+        center_code: centerCode,
+        student_number: studentNumber,
+        activation_code: activationCode,
+        password: strongPw(),
+      });
+      assertEquals(again.status, 401);
+    });
+
+    await t.step('student login, identical errors, lockout', async () => {
+      const ok = await call('auth-login', {
+        kind: 'student',
+        center_code: centerCode,
+        student_number: studentNumber,
+        password: STUDENT_PW,
+      });
+      assertEquals(ok.status, 200);
+      const unknown = await login('no.such.user', 'whatever-123');
+      const wrong = await login('owner.one', 'whatever-123');
+      assertEquals(unknown.status, 401);
+      assertEquals(unknown.body.error, wrong.body.error, 'unknown user and wrong password look the same');
+
+      for (let i = 0; i < 5; i++) {
+        const r = await call('auth-login', {
+          kind: 'student',
+          center_code: centerCode,
+          student_number: studentNumber,
+          password: `bad-pass-${i}`,
+        });
+        assertEquals(r.status, 401);
+      }
+      const locked = await call('auth-login', {
+        kind: 'student',
+        center_code: centerCode,
+        student_number: studentNumber,
+        password: STUDENT_PW,
+      });
+      assertEquals(locked.status, 429);
+      assert(locked.body.error.details.retry_after_seconds > 0);
+    });
+
+    await t.step('synthetic emails cannot be guessed to bypass the wrapper', async () => {
+      const r = await fetch(`${API}/auth/v1/token?grant_type=password`, {
+        method: 'POST',
+        headers: { apikey: PUB, 'content-type': 'application/json' },
+        body: JSON.stringify({ email: 'owner.one@accounts.invalid', password: OWNER_PW }),
+      });
+      assertNotEquals(r.status, 200);
+      await r.body?.cancel();
+      assertNotEquals(await usernameEmail('owner.one'), 'owner.one@accounts.invalid');
+    });
+
+    await t.step('teacher signup and lookup by Teacher ID', async () => {
+      const r = await call('teacher-signup', {
+        username: 'teacher.one',
+        password: TEACHER_PW,
+        full_name: 'Teacher One',
+        phone: '01011112222',
+      });
+      assertEquals(r.status, 201);
+      assertMatch(r.body.teacher_code, /^[0-9A-HJKMNP-TV-Z]{9}[0-9A-HJKMNP-TV-Z*~$=U]$/);
+      teacherId = claims(r.body.session.access_token).sub;
+      const dup = await call('teacher-signup', {
+        username: 'teacher.one',
+        password: strongPw(),
+        full_name: 'Teacher Dup',
+        phone: '01011113333',
+      });
+      assertEquals(dup.body.error.code, 'username_taken');
+      const weak = await call('teacher-signup', {
+        username: 'teacher.two',
+        password: '01011114444',
+        full_name: 'Teacher Two',
+        phone: '01011114444',
+      });
+      assertEquals(weak.body.error.details.reason, 'matches_identity');
+      const look = await rest('/rest/v1/rpc/lookup_teacher_by_code', ownerToken, { p_code: r.body.teacher_code });
+      assertEquals(look.body, 'Teacher One');
+    });
+
+    await t.step('password reset authority and forced change', async () => {
+      const r = await call('account-reset-password', { student_id: studentId }, staffToken);
+      assertEquals(r.status, 200);
+      const temp = r.body.temporary_password;
+      const l = await call('auth-login', {
+        kind: 'student',
+        center_code: centerCode,
+        student_number: studentNumber,
+        password: temp,
+      });
+      // The account bucket is still locked from the lockout step.
+      assert(l.status === 429 || l.body.account?.must_change_password === true);
+      const owner =
+        (await rest('/rest/v1/center_members?select=user_id&role=eq.center_owner', ownerToken)).body[0].user_id;
+      const staffOnOwner = await call('account-reset-password', { user_id: owner }, staffToken);
+      assertEquals(staffOnOwner.status, 403);
+      const ownerOnTeacher = await call('account-reset-password', { user_id: teacherId }, ownerToken);
+      assertEquals(ownerOnTeacher.status, 403);
+    });
+
+    await t.step('admin disables the teacher; login stops working', async () => {
+      const d = await rest('/rest/v1/rpc/admin_set_account_disabled', adminToken, {
+        p_user_id: teacherId,
+        p_disabled: true,
+      });
+      assertEquals(d.status, 204);
+      const l = await login('teacher.one', TEACHER_PW);
+      assertEquals(l.status, 401);
+    });
+
+    await t.step('method and payload guards', async () => {
+      const get = await call('auth-login', undefined, undefined, 'GET');
+      assertEquals(get.status, 405);
+      const bad = await call('auth-login', { kind: 'nope' });
+      assertEquals(bad.status, 422);
+      const noAuth = await call('account-change-password', { old_password: 'a', new_password: 'b' });
+      assertEquals(noAuth.status, 401);
+    });
+  },
+});

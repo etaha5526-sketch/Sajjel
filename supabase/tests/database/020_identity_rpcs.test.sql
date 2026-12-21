@@ -213,5 +213,37 @@ select tests.as_user('ownerA');
 select throws_ok(format('select 1 from private.audit_log_y%sm%s', to_char(now(), 'YYYY'), to_char(now(), 'MM')),
   '42501', null, 'partitions are not readable directly');
 
+-- ============================================ bootstrap, ban, sessions
+select tests.as_postgres();
+select tests.create_user('admin2');
+select tests.as_service();
+select throws_ok(format('select public.svc_bootstrap_admin(%L, %L, %L)', tests.id('admin2'), 'second.admin', 'Second'),
+  'PT409', null, 'bootstrap refuses when an admin already exists');
+select tests.as_user('ownerA');
+select throws_ok(format('select public.svc_bootstrap_admin(%L, %L, %L)', tests.id('ownerA'), 'x.admin', 'X'),
+  '42501', null, 'clients cannot bootstrap an admin');
+
+select tests.as_postgres();
+insert into auth.sessions (id, user_id) values
+  (md5('sessT1')::uuid, tests.id('teacherT')), (md5('sessT2')::uuid, tests.id('teacherT')),
+  (md5('sessS1')::uuid, tests.id('staffA1')), (md5('sessS2')::uuid, tests.id('staffA1'));
+select tests.as_service();
+select public.svc_revoke_sessions(tests.id('staffA1'), md5('sessS1')::uuid);
+select tests.as_postgres();
+select is((select array_agg(id) from auth.sessions where user_id = tests.id('staffA1')), array[md5('sessS1')::uuid],
+  'revoke keeps only the current session');
+
+select tests.as_user('admin', 'aal2');
+select public.admin_set_account_disabled(tests.id('teacherT'), true);
+select tests.as_postgres();
+select is((select banned_until from auth.users where id = tests.id('teacherT')), 'infinity'::timestamptz,
+  'disabling bans the auth user');
+select is((select count(*)::int from auth.sessions where user_id = tests.id('teacherT')), 0,
+  'disabling revokes all sessions');
+select tests.as_user('admin', 'aal2');
+select public.admin_set_account_disabled(tests.id('teacherT'), false);
+select tests.as_postgres();
+select is((select banned_until from auth.users where id = tests.id('teacherT')), null, 'enabling lifts the ban');
+
 select * from finish();
 rollback;

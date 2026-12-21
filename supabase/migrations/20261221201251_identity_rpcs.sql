@@ -177,6 +177,12 @@ begin
   if not found then
     raise exception 'not found' using errcode = 'PT404';
   end if;
+  -- Also block at the Auth layer: ban new sign-ins and end existing sessions.
+  update auth.users set banned_until = case when p_disabled then 'infinity'::timestamptz end
+   where id = p_user_id;
+  if p_disabled then
+    delete from auth.sessions where user_id = p_user_id;
+  end if;
   perform private.write_audit(null, case when p_disabled then 'account.disable' else 'account.enable' end,
     'account', p_user_id::text);
 end $$;
@@ -402,14 +408,16 @@ $$;
 
 create function public.svc_account_info(p_user_id uuid)
 returns table (kind public.app_role, username text, display_name text, must_change_password boolean,
-               disabled boolean, center_id uuid, student_number bigint)
+               disabled boolean, center_id uuid, student_number bigint, phone text)
 language sql stable security definer set search_path = '' as $$
   select a.kind, a.username, a.display_name, a.must_change_password, a.disabled_at is not null,
          coalesce(
            (select m.center_id from public.center_members m
             where m.user_id = a.user_id and m.deleted_at is null and m.role in ('center_owner', 'center_staff')),
            (select s.center_id from public.students s where s.user_id = a.user_id)),
-         (select s.student_number from public.students s where s.user_id = a.user_id)
+         (select s.student_number from public.students s where s.user_id = a.user_id),
+         coalesce((select t.phone from public.teachers t where t.user_id = a.user_id),
+                  (select s.phone from public.students s where s.user_id = a.user_id))
   from public.accounts a where a.user_id = p_user_id
 $$;
 
@@ -420,6 +428,29 @@ create function public.svc_audit(
 language sql volatile security definer set search_path = '' as $$
   select private.write_audit(p_center_id, p_action, p_entity, p_entity_id, p_summary, p_actor)
 $$;
+
+-- Ends sessions of a user (refresh tokens die with their session). Optionally keeps one.
+create function public.svc_revoke_sessions(p_user_id uuid, p_keep_session uuid default null) returns integer
+language plpgsql volatile security definer set search_path = '' as $$
+declare n integer;
+begin
+  delete from auth.sessions
+   where user_id = p_user_id and (p_keep_session is null or id <> p_keep_session);
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+-- First platform admin only (bootstrap script). Refuses once an admin exists.
+create function public.svc_bootstrap_admin(p_user_id uuid, p_username text, p_display_name text) returns void
+language plpgsql volatile security definer set search_path = '' as $$
+begin
+  if exists (select 1 from public.accounts where kind = 'platform_admin') then
+    raise exception 'admin already exists' using errcode = 'PT409';
+  end if;
+  insert into public.accounts (user_id, kind, username, display_name, created_by)
+  values (p_user_id, 'platform_admin', lower(btrim(p_username)), btrim(p_display_name), p_user_id);
+  perform private.write_audit(null, 'admin.bootstrap', 'account', p_user_id::text, '{}'::jsonb, p_user_id);
+end $$;
 
 -- Only the Edge Functions' service role may call svc_* functions.
 do $$
