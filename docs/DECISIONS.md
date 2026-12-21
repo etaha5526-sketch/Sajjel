@@ -61,3 +61,24 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 **Context:** The `unnecessary_type_name_in_constructor` lint (very_good_analysis 11) prefers `const new(...)` over repeating the class name.
 **Decision:** Follow the lint; `dart fix --apply` keeps code consistent.
 **Consequences:** Code requires Dart ≥ 3.14 (already pinned).
+
+## ADR-0013 — Access token claims are routing hints only (2026-12-21)
+**Context:** CLAUDE.md §4 suggests reading role and center from JWT claims set by a Custom Access Token Hook.
+**Decision:** `private.custom_access_token_hook` adds `app_role`, `must_change_password` and (for owner/staff/student) `center_id`. The app uses them only to route. RLS and RPCs never trust them: they check membership through `SECURITY DEFINER` helpers that also exclude suspended centers and disabled accounts. Admin checks also require `aal = aal2` from the token.
+**Consequences:** A stale token (up to 15 minutes) cannot grant access that was revoked; suspension and disabling take effect immediately.
+
+## ADR-0014 — Peppered synthetic login emails (2026-12-21)
+**Context:** Logins are usernames or center code + student number, mapped to synthetic emails (CLAUDE.md §6). If the mapping were guessable, anyone could call the Auth password endpoint directly and skip the wrapper's rate limits and audit.
+**Decision:** Email = first 40 hex chars of HMAC-SHA256(`IDENTITY_PEPPER`, `login:u:<username>` or `login:s:<center_id>:<number>`) at `accounts.invalid` (reserved TLD, never deliverable). The pepper is an Edge Function secret per environment.
+**Consequences:** The pepper must never change once accounts exist (it would orphan every login); it is part of the backup/restore runbook.
+
+## ADR-0015 — Edge Functions authorize in code; `verify_jwt` off (2026-12-21)
+**Context:** CLAUDE.md §7 asks for `verify_jwt` on. The gateway's check understands only legacy JWT secrets, not the new asymmetric signing keys and publishable/secret API keys we use.
+**Decision:** `verify_jwt = false` for our functions; every function that needs a user calls `requireUser()` (`auth.getClaims`, verified against the project JWKS) and checks role/AAL itself. Unauthenticated functions (login, signup, activation) are rate-limited per IP. `@supabase/supabase-js` pinned to 2.120.1 (Deno's 24 h minimum-dependency-age policy blocked the newest).
+**Consequences:** Same security, enforced in code and covered by the contract test (requests without a token get 401).
+
+## ADR-0016 — App sessions in secure storage; sign-in only through functions (2026-12-21)
+**Context:** Tokens must live only in Keystore/Keychain (CLAUDE.md §7); every login must go through the wrapper.
+**Decision:** `supabase_flutter` uses a custom `LocalStorage` backed by `flutter_secure_storage`. The app installs sessions returned by the Edge Functions with `auth.setSession`; it never calls the password grant itself. The router decides screens from the token claims (ADR-0013); the admin router additionally requires AAL2. `qr_flutter` shows the TOTP enrollment QR.
+**Consequences:** Every environment needs a backend URL and publishable key at build time (`AppEnv.validate`).
+

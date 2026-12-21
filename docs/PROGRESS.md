@@ -7,7 +7,8 @@ A new session must be able to continue from this file plus DECISIONS, ASSUMPTION
 | Phase | Name | Status |
 |---|---|---|
 | 0 | Foundations (repo, tooling, skeletons, guards, CI) | ✅ Done (2026-12-21) |
-| 1 | Identity & tenancy core | ⏭ Next |
+| 1 | Identity & tenancy core | ✅ Done (2026-12-21) |
+| 2 | Teacher invitations, catalog (subjects/packages) | ⏭ Next |
 
 ## Phase 0 — Foundations
 
@@ -58,8 +59,54 @@ cd app && flutter run --flavor public -t lib/main_public.dart --dart-define-from
 | P0-6 | GitHub: set default branch to `main`, delete temporary branch `claude/access-check`, protect `main` (require CI + PR). | Owner |
 | P0-7 | Legal review for Egypt PDPL (Law 151/2020) before launch. | Owner |
 
-## Next: Phase 1 — Identity & tenancy core (proposed)
-- Tables: `centers`, `profiles`, `center_memberships` (owner/staff/teacher), `staff_permissions`, `teachers` (Teacher ID), `students` (center-scoped ID), `audit_log` (partitioned by month) + `pg_cron` partition job, `feature_flags`.
-- Custom Access Token Hook (role + center claims); `private` membership helpers; RLS + pgTAP per role × table × operation, cross-tenant tests.
-- Edge Functions: admin bootstrap script, login wrapper (rate limits, identical errors), center creation by Admin, teacher signup (CAPTCHA), student activation with one-time code, password change/reset.
-- App: `supabase_flutter`, secure token storage, login screens per role, forced password change.
+## Phase 1 — Identity & tenancy core
+
+### Plan (as executed)
+- **Schema** (`20261221201107_identity_tenancy.sql`): `centers`, `accounts`, `center_members`, `staff_permissions`, `teachers` (Teacher ID), `students` (per-center number, soft delete), `feature_flags`, `audit_log` partitioned by month in `private` with a `pg_cron` job, private counters / activation codes / rate limits. Membership helpers (`SECURITY DEFINER`, `search_path = ''`), audit triggers, Custom Access Token Hook (ADR-0013).
+- **RPCs** (`20261221201251_identity_rpcs.sql`): `register_student`, `regenerate_activation_code`, `lookup_teacher_by_code` (rate-limited, name only), `admin_set_center_status`, `admin_set_account_disabled` (also bans in Auth and revokes sessions), and `svc_*` functions callable only by `service_role`.
+- **Edge Functions** (`supabase/functions/`, ADR-0014, ADR-0015): `auth-login`, `teacher-signup`, `student-activate`, `account-change-password`, `account-reset-password`, `admin-create-center`, `owner-create-staff`; `supabase/scripts/bootstrap-admin.ts`.
+- **App** (ADR-0016): `supabase_flutter` with sessions only in secure storage, `AuthRepository` over the Edge Functions, router redirects per sign-in state, screens for every sign-in path, forced password change, admin TOTP enrollment/verification in the admin flavor only.
+
+### Done
+- pgTAP: **181 tests pass** (global guards; role × table × operation incl. cross-tenant and teacher-multi-center; RPCs, activation, rate limiting, reset matrix, hook claims, partitions, bootstrap-once, ban + session revocation).
+- Edge Functions: `deno fmt/lint/check` clean; 6 unit tests; **end-to-end contract test** (`supabase/scripts/test-functions.sh`) covering admin bootstrap → TOTP → center creation → forced change → staff → student registration/activation → lockout → teacher signup → resets → disabling. Runs in CI against the local stack.
+- App: `flutter analyze` clean; **56 tests pass** (claims parsing, error mapping, password hints, public/admin redirect matrices, widget flows for every sign-in path, password-field hardening, admin MFA).
+- gitleaks: no leaks (test passwords are generated per run).
+
+### Demo script (try Phase 1)
+1. Start the backend (Docker running):
+```bash
+supabase start -x studio,imgproxy,vector,logflare,realtime,storage-api,postgres-meta,mailpit,supavisor
+```
+2. Run all backend tests (resets the local DB):
+```bash
+supabase test db
+```
+```bash
+supabase/scripts/test-functions.sh
+```
+3. Create the first admin on the local stack (values from `supabase status -o env`):
+```bash
+SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_SECRET_KEY=<SECRET_KEY> deno run --allow-env --allow-net supabase/scripts/bootstrap-admin.ts platform.admin "Platform Admin"
+```
+4. Put the local URL and `PUBLISHABLE_KEY` in `app/env/dev.env.json` (copy of `example.env.json`), then run the admin app on an emulator. On an Android emulator use `http://10.0.2.2:54321` as the URL.
+```bash
+cd app && flutter run --flavor admin -t lib/main_admin.dart --dart-define-from-file=env/dev.env.json
+```
+5. Sign in, scan the QR code with an authenticator app, enter the code: the admin home opens. (Creating centers from the admin UI comes in a later phase; for now call `admin-create-center` as the contract test does.)
+6. Run the public app the same way with `--flavor public -t lib/main_public.dart`: create a teacher account and see the Teacher ID on the home screen; sign in as the center owner and get forced to change the password.
+
+### Open issues (tracked TODOs)
+| ID | Issue | Owner |
+|---|---|---|
+| P1-1 | CAPTCHA widget (Cloudflare Turnstile) in the app for teacher signup and student activation. The server already requires a token outside `local` (fails closed), so **signup/activation will not work on staging/prod until this lands**. | Dev, before staging |
+| P1-2 | Alert the center owner about repeated lockouts (now only audited as `auth.lockout`). Needs the notification outbox (later phase). | Dev, notifications phase |
+| P1-3 | `FLAG_SECURE`/screenshot protection on password screens; inactivity auto-lock with biometrics for owner/staff/admin; root/jailbreak checks (block in admin flavor). | Dev, Phase 2 |
+| P1-4 | Admin UI for centers (create/suspend), staff management UI for owners, reset-password UI. Backend is done and tested. | Dev, Phase 2 |
+| P1-5 | Hosted projects: set `IDENTITY_PEPPER` (≥ 32 random chars, never change after accounts exist), `TURNSTILE_SECRET_KEY`, `APP_ENV`, `ALLOWED_ORIGINS`; enable the custom access token hook; enable `Sb-Forwarded-For` trust in Auth settings; turn on leaked-password protection if the plan allows. | Owner + Dev, with P0-5 |
+| P1-6 | `EXPLAIN (ANALYZE, BUFFERS)` of the policy helpers at seeded volume (500 centers, 50k students) and record in PERF_BASELINE. | Dev, before release |
+
+## Next: Phase 2 — Teacher invitations and catalog (proposed)
+- Invitations (center → Teacher ID → name confirmation → invite with proposed share; teacher accepts/rejects), versioned teacher agreements.
+- Subjects, packages (price split percentages totalling 100%), teacher-subject assignments.
+- Admin center management screens, owner staff screens, reset-password UI; P1-1, P1-3, P1-4.
