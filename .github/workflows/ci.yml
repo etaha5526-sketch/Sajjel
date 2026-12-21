@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.50.3
+  SUPABASE_CLI_VERSION: 3.7.0
+  DENO_VERSION: 2.9.9
+
+jobs:
+  flutter:
+    name: Flutter (format, analyze, test, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter --disable-analytics
+      - run: flutter pub get
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed .
+      - name: Analyze (zero issues)
+        run: flutter analyze --fatal-infos --fatal-warnings
+      - name: Test
+        run: flutter test --coverage
+      - name: Build public (release, obfuscated)
+        run: >
+          flutter build apk --release --flavor public -t lib/main_public.dart
+          --dart-define-from-file=env/example.env.json
+          --obfuscate --split-debug-info=build/debug-info/public
+      - name: Build admin (release, obfuscated)
+        run: >
+          flutter build apk --release --flavor admin -t lib/main_admin.dart
+          --dart-define-from-file=env/example.env.json
+          --obfuscate --split-debug-info=build/debug-info/admin
+      - name: Report APK sizes
+        run: ls -l build/app/outputs/flutter-apk/
+
+  database:
+    name: Database (migrations from scratch, lint, pgTAP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: supabase/setup-cli@v1
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+      - name: Start local stack (applies all migrations from an empty DB)
+        run: supabase start -x studio,imgproxy,vector,logflare,realtime,storage-api,edge-runtime,postgres-meta,mailpit,supavisor
+      - name: Lint app schemas
+        run: supabase db lint --schema public,private --fail-on error
+      - name: RLS and guard tests
+        run: supabase test db
+      - name: Stop
+        if: always()
+        run: supabase stop --no-backup
+
+  edge-functions:
+    name: Edge Functions (deno lint, check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: ${{ env.DENO_VERSION }}
+      - name: Lint and type-check
+        run: |
+          if [ -d supabase/functions ] && [ -n "$(ls -A supabase/functions)" ]; then
+            deno lint supabase/functions
+            deno check supabase/functions/**/*.ts
+          else
+            echo "No Edge Functions yet."
+          fi
+
+  security:
+    name: Security (secrets, dependencies, SAST)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Secret scan (gitleaks)
+        run: >
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest
+          git /repo --redact --exit-code 1
+      - name: Dependency audit (osv-scanner)
+        run: >
+          docker run --rm -v "$PWD:/src" ghcr.io/google/osv-scanner:latest
+          scan source -r /src
+      - name: SAST (Semgrep)
+        run: >
+          docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:latest
+          semgrep scan --config p/default --metrics off --error
