@@ -15,8 +15,16 @@ void main() {
     expect(AppEnvironment.parse('anything'), AppEnvironment.dev);
   });
 
-  test('dev without config is allowed', () {
-    expect(_env(AppEnvironment.dev).validate(), isEmpty);
+  test('every environment requires URL and key', () {
+    expect(_env(AppEnvironment.dev).validate(), hasLength(2));
+    expect(
+      _env(
+        AppEnvironment.dev,
+        url: 'http://127.0.0.1:54321',
+        key: 'sb_publishable_x',
+      ).validate(),
+      isEmpty,
+    );
   });
 
   test('staging/prod require URL and key; prod requires https', () {

@@ -41,12 +41,11 @@ final class AppEnv {
 
   bool get isProd => environment == AppEnvironment.prod;
 
-  /// Problems that must stop a non-dev build from starting.
+  /// Problems that must stop the app from starting. Every environment needs
+  /// a backend since Phase 1 (sign-in).
   List<String> validate() => [
-    if (environment != AppEnvironment.dev && supabaseUrl.isEmpty)
-      'SUPABASE_URL is missing',
-    if (environment != AppEnvironment.dev && supabasePublishableKey.isEmpty)
-      'SUPABASE_PUBLISHABLE_KEY is missing',
+    if (supabaseUrl.isEmpty) 'SUPABASE_URL is missing',
+    if (supabasePublishableKey.isEmpty) 'SUPABASE_PUBLISHABLE_KEY is missing',
     if (isProd && !supabaseUrl.startsWith('https://'))
       'SUPABASE_URL must use https in prod',
     // A secret key in the app is a critical leak (CLAUDE.md §3, §7).

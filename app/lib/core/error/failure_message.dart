@@ -11,5 +11,17 @@ String failureMessage(AppLocalizations l10n, Failure failure) =>
       ValidationFailure() => l10n.failureValidation,
       ConflictFailure() => l10n.failureConflict,
       RateLimitedFailure() => l10n.failureRateLimited,
+      InvalidCredentialsFailure() => l10n.failureInvalidCredentials,
+      WeakPasswordFailure(:final reason) => switch (reason) {
+        'too_short' => l10n.passwordTooShort,
+        'too_long' => l10n.passwordTooLong,
+        'too_common' => l10n.passwordTooCommon,
+        'matches_identity' => l10n.passwordMatchesIdentity,
+        'too_simple' => l10n.passwordTooSimple,
+        'same_as_old' => l10n.passwordSameAsOld,
+        _ => l10n.failureWeakPassword,
+      },
+      UsernameTakenFailure() => l10n.failureUsernameTaken,
+      CaptchaFailure() => l10n.failureCaptcha,
       UnexpectedFailure() => l10n.failureUnexpected,
     };

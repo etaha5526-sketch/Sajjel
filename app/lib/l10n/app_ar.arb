@@ -3,14 +3,21 @@
   "welcomeTitle": "أهلاً بيك في {appName}",
   "@welcomeTitle": {
     "description": "Welcome headline. appName comes from AppBranding, never hard-coded.",
-    "placeholders": { "appName": { "type": "String" } }
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
   },
-  "welcomeBody": "التطبيق لسه في مرحلة التجهيز. قريب هتقدر تدخل على حسابك من هنا.",
   "adminWelcomeTitle": "لوحة تحكم المنصة",
   "adminWelcomeBody": "النسخة دي خاصة بإدارة المنصة بس.",
   "environmentLabel": "البيئة: {env}",
   "@environmentLabel": {
-    "placeholders": { "env": { "type": "String" } }
+    "placeholders": {
+      "env": {
+        "type": "String"
+      }
+    }
   },
   "failureNetwork": "مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني.",
   "failureUnauthorized": "مش مسموح لك تعمل الخطوة دي.",
@@ -19,5 +26,80 @@
   "failureConflict": "البيانات اتغيرت من مكان تاني. حدّث الصفحة وجرب تاني.",
   "failureRateLimited": "محاولات كتير ورا بعض. استنى شوية وجرب تاني.",
   "failureUnexpected": "حصلت مشكلة غير متوقعة. جرب تاني بعد شوية.",
-  "retry": "حاول تاني"
+  "retry": "حاول تاني",
+  "failureInvalidCredentials": "البيانات اللي دخلتها مش صحيحة. راجعها وجرب تاني.",
+  "failureUsernameTaken": "اسم المستخدم ده محجوز. اختار اسم تاني.",
+  "failureCaptcha": "مقدرناش نتأكد إنك مش روبوت. جرب تاني.",
+  "failureWeakPassword": "كلمة السر دي ضعيفة. اختار كلمة سر أقوى.",
+  "passwordTooShort": "كلمة السر لازم تكون 8 حروف أو أرقام على الأقل.",
+  "passwordTooLong": "كلمة السر طويلة زيادة عن اللزوم.",
+  "passwordTooCommon": "كلمة السر دي منتشرة وسهل تتخمّن. اختار حاجة تانية.",
+  "passwordMatchesIdentity": "كلمة السر متنفعش تكون نفس اسم المستخدم أو الرقم أو التليفون.",
+  "passwordTooSimple": "كلمة السر بسيطة زيادة. استخدم حروف وأرقام مختلفة.",
+  "passwordSameAsOld": "كلمة السر الجديدة لازم تكون مختلفة عن القديمة.",
+  "showPassword": "إظهار كلمة السر",
+  "hidePassword": "إخفاء كلمة السر",
+  "fieldRequired": "الخانة دي مطلوبة.",
+  "usernameRule": "من 4 لـ 32 حرف إنجليزي صغير أو رقم، ومسموح بـ . و _ و -",
+  "phoneRule": "اكتب رقم تليفون صحيح.",
+  "usernameLabel": "اسم المستخدم",
+  "passwordLabel": "كلمة السر",
+  "signIn": "تسجيل الدخول",
+  "signOut": "تسجيل الخروج",
+  "signOutEverywhere": "الخروج من كل الأجهزة",
+  "studentLoginTitle": "دخول الطالب",
+  "teacherLoginTitle": "دخول المدرس",
+  "centerLoginTitle": "دخول السنتر والموظفين",
+  "noTeacherAccount": "معندكش حساب؟ اعمل حساب مدرس",
+  "centerCodeLabel": "كود السنتر",
+  "studentNumberLabel": "رقم الطالب",
+  "firstTimeActivate": "أول مرة تدخل؟ فعّل حسابك",
+  "studentForgotPasswordHint": "نسيت كلمة السر؟ كلّم السنتر وهو هيديك كلمة سر مؤقتة.",
+  "teacherSignupTitle": "إنشاء حساب مدرس",
+  "fullNameLabel": "الاسم بالكامل",
+  "phoneLabel": "رقم التليفون",
+  "createAccount": "إنشاء الحساب",
+  "newPasswordLabel": "كلمة السر الجديدة",
+  "confirmPasswordLabel": "اكتب كلمة السر تاني",
+  "passwordRule": "8 حروف أو أرقام على الأقل، ومتكونش سهلة التخمين.",
+  "passwordsDontMatch": "كلمتين السر مش زي بعض.",
+  "activateTitle": "تفعيل حساب الطالب",
+  "activateIntro": "اكتب كود السنتر ورقمك وكود التفعيل اللي على الكارنيه، وبعدين اختار كلمة السر بتاعتك.",
+  "activationCodeLabel": "كود التفعيل",
+  "activateAction": "تفعيل الحساب",
+  "changePasswordTitle": "تغيير كلمة السر",
+  "changePasswordAction": "حفظ كلمة السر",
+  "oldPasswordLabel": "كلمة السر الحالية",
+  "temporaryPasswordLabel": "كلمة السر المؤقتة",
+  "mustChangePasswordIntro": "لازم تختار كلمة سر جديدة قبل ما تكمل.",
+  "changePasswordSignsOutOthers": "بعد التغيير هيتم تسجيل خروجك من أي جهاز تاني.",
+  "passwordChanged": "تم تغيير كلمة السر.",
+  "rolePlatformAdmin": "إدارة المنصة",
+  "roleCenterOwner": "صاحب السنتر",
+  "roleCenterStaff": "موظف السنتر",
+  "roleTeacher": "المدرس",
+  "roleStudent": "الطالب",
+  "helloName": "أهلاً يا {name}",
+  "@helloName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeComingSoon": "باقي الأقسام هتظهر هنا قريب.",
+  "adminUsesAdminApp": "حساب الإدارة بيشتغل من تطبيق الإدارة بس.",
+  "teacherIdLabel": "رقم المدرس (Teacher ID)",
+  "teacherIdHint": "ابعت الرقم ده للسنتر عشان يبعتلك دعوة.",
+  "copy": "نسخ",
+  "copied": "اتنسخ.",
+  "notAnAdminAccount": "الحساب ده مش حساب إدارة المنصة.",
+  "mfaTitle": "التحقق بخطوتين",
+  "mfaEnrollIntro": "افتح تطبيق المصادقة (زي Google Authenticator) وامسح الكود ده، وبعدين اكتب الرقم اللي ظهر.",
+  "mfaVerifyIntro": "اكتب الرقم اللي ظاهر في تطبيق المصادقة.",
+  "mfaQrLabel": "كود QR لإضافة الحساب لتطبيق المصادقة",
+  "mfaSecretLabel": "أو اكتب المفتاح ده يدوي:",
+  "mfaCodeLabel": "رقم التحقق (6 أرقام)",
+  "mfaCodeRule": "الرقم لازم يكون 6 أرقام.",
+  "mfaVerifyAction": "تحقق"
 }

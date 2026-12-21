@@ -1,23 +1,23 @@
-import 'package:centers_app/app/app.dart';
 import 'package:centers_app/app/public_router.dart';
 import 'package:centers_app/core/config/app_branding.dart';
 import 'package:centers_app/core/error/failure.dart';
 import 'package:centers_app/core/error/failure_message.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../support/fake_auth_repository.dart';
+import '../support/pump_app.dart';
 
 void main() {
   testWidgets('public app opens in Arabic, RTL, with the branded name', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      ProviderScope(child: CentersApp(router: buildPublicRouter())),
+    final l10n = await pumpApp(
+      tester,
+      FakeAuthRepository(),
+      publicRouterProvider,
     );
-    await tester.pumpAndSettle();
-
-    final l10n = await AppLocalizations.delegate.load(const Locale('ar'));
     expect(find.text(l10n.welcomeTitle(AppBranding.nameAr)), findsOneWidget);
     expect(find.text(AppBranding.taglineAr), findsOneWidget);
     final context = tester.element(find.byType(Scaffold));
@@ -35,6 +35,16 @@ void main() {
       ValidationFailure(),
       ConflictFailure(),
       RateLimitedFailure(),
+      InvalidCredentialsFailure(),
+      WeakPasswordFailure(),
+      WeakPasswordFailure(reason: 'too_short'),
+      WeakPasswordFailure(reason: 'too_long'),
+      WeakPasswordFailure(reason: 'too_common'),
+      WeakPasswordFailure(reason: 'matches_identity'),
+      WeakPasswordFailure(reason: 'too_simple'),
+      WeakPasswordFailure(reason: 'same_as_old'),
+      UsernameTakenFailure(),
+      CaptchaFailure(),
       UnexpectedFailure(),
     ];
     for (final locale in AppLocalizations.supportedLocales) {
@@ -46,13 +56,12 @@ void main() {
   });
 
   testWidgets('layout survives large system text scaling', (tester) async {
-    await tester.pumpWidget(
-      MediaQuery(
-        data: const MediaQueryData(textScaler: TextScaler.linear(2)),
-        child: ProviderScope(child: CentersApp(router: buildPublicRouter())),
-      ),
+    await pumpApp(
+      tester,
+      FakeAuthRepository(),
+      publicRouterProvider,
+      textScale: 2,
     );
-    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
 }

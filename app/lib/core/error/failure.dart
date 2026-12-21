@@ -35,6 +35,28 @@ final class RateLimitedFailure extends Failure {
   final Duration? retryAfter;
 }
 
+/// Wrong login, activation code or TOTP code. Deliberately says nothing about
+/// which part was wrong (CLAUDE.md §6).
+final class InvalidCredentialsFailure extends Failure {
+  const new();
+}
+
+/// The server rejected a new password. [reason] is a stable code:
+/// too_short, too_long, too_common, matches_identity, too_simple, same_as_old.
+final class WeakPasswordFailure extends Failure {
+  const new({this.reason});
+
+  final String? reason;
+}
+
+final class UsernameTakenFailure extends Failure {
+  const new();
+}
+
+final class CaptchaFailure extends Failure {
+  const new();
+}
+
 final class UnexpectedFailure extends Failure {
   /// [debugReference] is a request/correlation id for support. Never PII.
   const new({this.debugReference});

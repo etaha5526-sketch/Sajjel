@@ -1,21 +1,22 @@
 import 'package:centers_app/core/config/app_branding.dart';
 import 'package:centers_app/core/theme/app_theme.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Root widget shared by both flavors. Each entrypoint passes its own router,
+/// Root widget shared by both flavors. Each entrypoint passes its own router
 /// so admin routes never exist in the public build (ADR-0004).
-class CentersApp extends StatelessWidget {
-  const new({required this.router, super.key});
+class CentersApp extends ConsumerWidget {
+  const new({required this.routerProvider, super.key});
 
-  final GoRouter router;
+  final Provider<GoRouter> routerProvider;
 
   /// Arabic first (CLAUDE.md §11). `ar` (not `ar_EG`) keeps Western digits.
   static const Locale defaultLocale = Locale('ar');
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       onGenerateTitle: (context) =>
           AppBranding.nameFor(Localizations.localeOf(context).languageCode),
@@ -24,7 +25,7 @@ class CentersApp extends StatelessWidget {
       locale: defaultLocale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      routerConfig: router,
+      routerConfig: ref.watch(routerProvider),
     );
   }
 }
