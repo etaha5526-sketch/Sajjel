@@ -52,7 +52,7 @@ cd app && flutter run --flavor public -t lib/main_public.dart --dart-define-from
 | P0-1 | iOS flavors (schemes + xcconfigs per flavor/env) and iOS hardening; needs a macOS build host. | Dev, before first iOS build |
 | P0-2 | Release signing for Android (upload key in CI secrets, `key.properties` locally). Release builds use debug keys until then. | Dev, release phase |
 | P0-3 | Android build not run locally (no Android SDK in the cloud container); first verification is the CI `flutter` job. | Dev, check first CI run |
-| P0-4 | Pin GitHub Actions and scanner Docker images to commit SHAs / digests. | Dev, Phase 1 |
+| P0-4 | ~~Pin GitHub Actions and scanner Docker images to commit SHAs / digests.~~ Done 2026-12-21. Add a dependency-update routine (Dependabot/Renovate) for these pins. | Dev, Phase 1 |
 | P0-5 | Create Supabase cloud projects `dev`, `staging`, `prod`; enable PITR on prod; perform and record a restore drill. | Owner + Dev |
 | P0-6 | GitHub: set default branch to `main`, delete temporary branch `claude/access-check`, protect `main` (require CI + PR). | Owner |
 | P0-7 | Legal review for Egypt PDPL (Law 151/2020) before launch. | Owner |
