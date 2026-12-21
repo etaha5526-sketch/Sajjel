@@ -27,18 +27,17 @@ android {
         versionName = flutter.versionName
     }
 
-    // Two flavors from one codebase (ADR-0004). Display names come from the
-    // branding config; keep them in sync with lib/core/config/app_branding.dart.
+    // Two flavors from one codebase (ADR-0004). Display names live in
+    // src/<flavor>/res/values/strings.xml; keep them in sync with
+    // lib/core/config/app_branding.dart (docs/RENAME.md).
     flavorDimensions += "app"
     productFlavors {
         create("public") {
             dimension = "app"
-            resValue("string", "app_name", "سجّل")
         }
         create("admin") {
             dimension = "app"
             applicationIdSuffix = ".admin"
-            resValue("string", "app_name", "سجّل - إدارة")
         }
     }
 

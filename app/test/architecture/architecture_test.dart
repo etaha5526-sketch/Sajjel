@@ -46,6 +46,17 @@ void main() {
     }
   });
 
+  test('native display names match AppBranding (docs/RENAME.md)', () {
+    final public = File('android/app/src/public/res/values/strings.xml')
+        .readAsStringSync();
+    final admin = File('android/app/src/admin/res/values/strings.xml')
+        .readAsStringSync();
+    final plist = File('ios/Runner/Info.plist').readAsStringSync();
+    expect(public, contains('>${AppBranding.nameAr}</string>'));
+    expect(admin, contains('>${AppBranding.nameAr} - '));
+    expect(plist, contains('<string>${AppBranding.nameAr}</string>'));
+  });
+
   test('no deprecated package:flutter/material.dart imports', () {
     final offenders = [
       for (final f in files)

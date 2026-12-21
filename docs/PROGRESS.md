@@ -22,7 +22,7 @@ A new session must be able to continue from this file plus DECISIONS, ASSUMPTION
 - Supabase: migration `20261221191332_baseline_lockdown.sql` — anon has no access to `public`; default privileges revoked for future objects; `private` schema for helpers; per-role statement/idle timeouts.
 - pgTAP `supabase/tests/database/000_guards.test.sql` (9 checks): RLS enabled+forced on every table, every table has a policy, anon has no table/sequence/function/schema privileges, no app function executable by PUBLIC, every `SECURITY DEFINER` function sets `search_path = ''`, no default grants to anon/authenticated. **9/9 pass.**
 - `supabase db lint --schema public,private`: no errors.
-- Flutter: `flutter analyze` → no issues; `flutter test` → **32 tests pass** (money math incl. exhaustive allocation, env validation, WCAG contrast of theme tokens, architecture guards, RTL widget test, text scaling ×2).
+- Flutter: `flutter analyze` → no issues; `flutter test` → **33 tests pass** (money math incl. exhaustive allocation, env validation, WCAG contrast of theme tokens, architecture guards, RTL widget test, text scaling ×2, native app names in sync with branding).
 - Android: flavors `public` / `admin` (`.admin` suffix), `allowBackup=false`, no cloud backup/device transfer, cleartext blocked in release (debug allows only the local stack), R8 minify + shrink, release log stripping.
 - Local secret scan (gitleaks): no leaks.
 

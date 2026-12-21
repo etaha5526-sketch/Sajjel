@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Display name of the admin flavor. Source of truth: lib/core/config/app_branding.dart -->
+<resources>
+    <string name="app_name">سجّل - إدارة</string>
+</resources>
