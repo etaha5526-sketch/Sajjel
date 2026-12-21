@@ -1,0 +1,16 @@
+{
+  "@@locale": "en",
+  "welcomeTitle": "Welcome to {appName}",
+  "welcomeBody": "The app is still being set up. You will be able to sign in here soon.",
+  "adminWelcomeTitle": "Platform control panel",
+  "adminWelcomeBody": "This build is for platform administration only.",
+  "environmentLabel": "Environment: {env}",
+  "failureNetwork": "No internet connection. Check your network and try again.",
+  "failureUnauthorized": "You are not allowed to do this.",
+  "failureNotFound": "We couldn't find what you're looking for.",
+  "failureValidation": "Some information needs to be checked.",
+  "failureConflict": "The data was changed elsewhere. Refresh and try again.",
+  "failureRateLimited": "Too many attempts. Please wait a little and try again.",
+  "failureUnexpected": "Something unexpected happened. Please try again later.",
+  "retry": "Try again"
+}

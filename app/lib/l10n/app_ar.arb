@@ -1,0 +1,23 @@
+{
+  "@@locale": "ar",
+  "welcomeTitle": "أهلاً بيك في {appName}",
+  "@welcomeTitle": {
+    "description": "Welcome headline. appName comes from AppBranding, never hard-coded.",
+    "placeholders": { "appName": { "type": "String" } }
+  },
+  "welcomeBody": "التطبيق لسه في مرحلة التجهيز. قريب هتقدر تدخل على حسابك من هنا.",
+  "adminWelcomeTitle": "لوحة تحكم المنصة",
+  "adminWelcomeBody": "النسخة دي خاصة بإدارة المنصة بس.",
+  "environmentLabel": "البيئة: {env}",
+  "@environmentLabel": {
+    "placeholders": { "env": { "type": "String" } }
+  },
+  "failureNetwork": "مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرب تاني.",
+  "failureUnauthorized": "مش مسموح لك تعمل الخطوة دي.",
+  "failureNotFound": "مش لاقيين اللي بتدور عليه.",
+  "failureValidation": "في بيانات محتاجة تتراجع.",
+  "failureConflict": "البيانات اتغيرت من مكان تاني. حدّث الصفحة وجرب تاني.",
+  "failureRateLimited": "محاولات كتير ورا بعض. استنى شوية وجرب تاني.",
+  "failureUnexpected": "حصلت مشكلة غير متوقعة. جرب تاني بعد شوية.",
+  "retry": "حاول تاني"
+}
