@@ -20,3 +20,4 @@ Release gates from CLAUDE.md §8. Every hot-path change is compared against the 
 |---|---|---|---|---|
 | 2026-12-21 | 0 | — | No hot paths exist yet | Baseline starts with the first data phase |
 | 2026-12-21 | 0 | Release APK size (universal, all ABIs, R8 + obfuscation) | 45.0 MB public / 45.0 MB admin | Store builds use AAB with per-ABI splits; measure the per-ABI download size at the first AAB build |
+| 2026-12-21 | 1 | Release APK size (universal, all ABIs, R8 + obfuscation) | 50.3 MB public / 50.2 MB admin | +5.3 MB from `supabase_flutter` (and its native plugins), `flutter_secure_storage`, `qr_flutter`. Expected one-time cost of the backend client; per-ABI AAB downloads will be about a third of this |
