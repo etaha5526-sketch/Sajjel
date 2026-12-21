@@ -1,0 +1,21 @@
+# Performance Baseline
+
+Release gates from CLAUDE.md §8. Every hot-path change is compared against the numbers recorded here.
+
+## Targets
+| Metric | Target |
+|---|---|
+| API reads p95 / p99 | < 300 ms / < 800 ms |
+| Attendance record (server) p95 | < 150 ms; UI confirms instantly (optimistic) |
+| App cold start (mid-range Android) | < 2.5 s |
+| Error rate | < 0.1% |
+| Load | 50k DAU, 10–15k concurrent peak, × 3 headroom |
+| Release AAB size budget | ≤ 25 MB per ABI split (to be confirmed at first release build) |
+
+## Test data volume for EXPLAIN checks
+500 centers, 50k students, 5M attendance rows (synthetic only).
+
+## Measurements
+| Date | Phase | Scenario | Result | Notes |
+|---|---|---|---|---|
+| 2026-12-21 | 0 | — | No hot paths exist yet | Baseline starts with the first data phase |

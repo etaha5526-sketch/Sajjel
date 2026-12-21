@@ -1,0 +1,14 @@
+# centers_app (temporary code name)
+
+Multi-tenant app for running educational centers (سناتر). Flutter (Android + iOS) + Supabase.
+
+- Rules for contributors and AI sessions: [`CLAUDE.md`](CLAUDE.md)
+- Status and next steps: [`docs/PROGRESS.md`](docs/PROGRESS.md)
+- Local setup: [`docs/RUNBOOK.md`](docs/RUNBOOK.md)
+
+| Folder | Contents |
+|---|---|
+| `app/` | Flutter app (flavors `public` and `admin`) |
+| `supabase/` | Migrations, Edge Functions, pgTAP tests, local config |
+| `docs/` | Progress, decisions, assumptions, threat model, performance, runbook |
+| `loadtest/` | k6 load test scenarios |
