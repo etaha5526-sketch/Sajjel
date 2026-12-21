@@ -1,0 +1,2 @@
+-- Local development seed only. Synthetic data, never real people.
+-- Intentionally empty in Phase 0.
