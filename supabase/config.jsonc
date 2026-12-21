@@ -348,6 +348,14 @@
     //   }
     // },
 
+    // Adds app_role / center_id / must_change_password claims (ADR-0013).
+    "hook": {
+      "custom_access_token": {
+        "enabled": true,
+        "uri": "pg-functions://postgres/private/custom_access_token_hook"
+      }
+    },
+
     // Multi-factor-authentication is available to Supabase Pro plan.
     "mfa": {
       // Control how many MFA factors can be enrolled at once per user.
