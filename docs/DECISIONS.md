@@ -82,3 +82,12 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 **Decision:** `supabase_flutter` uses a custom `LocalStorage` backed by `flutter_secure_storage`. The app installs sessions returned by the Edge Functions with `auth.setSession`; it never calls the password grant itself. The router decides screens from the token claims (ADR-0013); the admin router additionally requires AAL2. `qr_flutter` shows the TOTP enrollment QR.
 **Consequences:** Every environment needs a backend URL and publishable key at build time (`AppEnv.validate`).
 
+## ADR-0017 — Local mode decided by the Supabase URL (2026-12-21)
+**Context:** The functions relax two rules in local development: a built-in pepper and no CAPTCHA. Before, a missing or unknown `APP_ENV` meant `local`, so a hosted project deployed without `APP_ENV` would have run with both protections off.
+**Decision:** `appEnv()` returns `local` only when `SUPABASE_URL` points at a local stack (`kong`, `localhost`, `127.0.0.1`, `host.docker.internal`). On any other URL, `APP_ENV` may say `dev` or `staging`; anything else, including missing, is `prod`.
+**Consequences:** A misconfigured hosted project fails closed (no pepper → 500, no CAPTCHA secret → signup refused). Unit test covers it.
+
+## ADR-0018 — Hosted deploys through the Supabase MCP connector (2026-12-21)
+**Context:** The development sandbox cannot reach `api.supabase.com`, so `supabase db push` and `supabase functions deploy` are not available there.
+**Decision:** Migrations are applied with the connector's `apply_migration`, using each file's exact content, then the stored version is set to the file's timestamp so `supabase migration list` matches the repo. Functions are deployed with the connector, uploading `deno.json`, the entrypoint and the `_shared` files they import. Steps are in RUNBOOK.
+**Consequences:** Same artifacts as the CLI; a CI deploy job with a Supabase access token can replace this later. The advisor finding 0029 (signed-in users may execute five `SECURITY DEFINER` RPCs) is accepted by design: each RPC re-checks membership, permission and AAL inside.

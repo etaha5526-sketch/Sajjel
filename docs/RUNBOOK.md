@@ -48,12 +48,28 @@ Then sign in to the admin app and enroll TOTP immediately.
 | Secret | Notes |
 |---|---|
 | `IDENTITY_PEPPER` | ≥ 32 random characters. **Never change it after accounts exist**: logins are derived from it (ADR-0014). Back it up with the database backups. |
-| `TURNSTILE_SECRET_KEY` | Required outside `local`; signup/activation fail closed without it. |
-| `APP_ENV` | `dev`, `staging` or `prod`. |
+| `TURNSTILE_SECRET_KEY` | Required outside `local`; signup/activation fail closed without it. **dev only** uses Cloudflare's official always-pass test secret until the app has the widget (P1-1); staging/prod need a real key. |
+| `APP_ENV` | `dev` or `staging`. Anything else, or missing, on a hosted project means `prod`. `local` is decided only by a local Supabase URL (ADR-0017). |
 | `ALLOWED_ORIGINS` | Comma-separated web origins for CORS; empty for mobile-only. |
 
 ## Environments
-Separate Supabase projects for `dev`, `staging`, `prod`. Real data never leaves prod. (Projects not created yet.)
+Separate Supabase projects for `dev`, `staging`, `prod`. Real data never leaves prod.
+
+| Env | Project ref | State |
+|---|---|---|
+| dev | `tpryfgfsyovzavteujwl` (eu-west-1, Free) | Migrations through `20261221214500` applied; 7 functions deployed (`verify_jwt` off, ADR-0015); secrets `APP_ENV`, `IDENTITY_PEPPER`, `TURNSTILE_SECRET_KEY` set by the owner. Smoke test passed 2026-12-21. |
+| staging | — | not created |
+| prod | — | not created (needs a paid plan for PITR) |
+
+### Deploying to a hosted project (ADR-0018)
+1. Apply each new file in `supabase/migrations/` in order, with its exact content and its file name (without the timestamp) as the migration name.
+2. Set the stored version to the file's timestamp so the history matches the repo: `update supabase_migrations.schema_migrations set version = '<timestamp>' where name = '<name>';`
+3. Deploy each function with entrypoint `<name>/index.ts`, files `deno.json`, `<name>/index.ts` and every `_shared/*.ts` it imports, and `verify_jwt = false`.
+4. Run the security and performance advisors; record accepted findings in PROGRESS.
+5. Smoke test with the publishable key: `GET` → 405; unknown login → 401 `invalid_credentials`; signup without CAPTCHA → 400; anon REST/RPC → `permission denied for schema public`.
+
+### Hosted Auth settings (not applied from `config.jsonc`; set in the dashboard per project)
+Disable signups; JWT expiry 900 s; TOTP MFA enabled; minimum password length 8; custom access token hook `pg-functions://postgres/private/custom_access_token_hook`; trust `Sb-Forwarded-For` from secret keys; leaked-password protection if the plan allows.
 
 ## Backups and restore
 - Enable point-in-time recovery on prod. Target **RPO ≤ 5 min, RTO ≤ 1 h** (to confirm with the owner and plan tier).
