@@ -2,9 +2,26 @@
 
 export type AppEnv = 'local' | 'dev' | 'staging' | 'prod';
 
+const LOCAL_HOSTS = new Set(['kong', 'localhost', '127.0.0.1', 'host.docker.internal']);
+
+/** True only when the functions talk to a local Supabase stack. */
+function isLocalStack(): boolean {
+  try {
+    return LOCAL_HOSTS.has(new URL(Deno.env.get('SUPABASE_URL') ?? '').hostname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Deployment environment. `local` (which relaxes the pepper and CAPTCHA
+ * requirements) is decided by the Supabase URL, never by APP_ENV alone, so a
+ * hosted project with a missing or wrong APP_ENV fails closed as `prod`.
+ */
 export function appEnv(): AppEnv {
-  const v = Deno.env.get('APP_ENV') ?? 'local';
-  return (['local', 'dev', 'staging', 'prod'] as const).includes(v as AppEnv) ? (v as AppEnv) : 'local';
+  if (isLocalStack()) return 'local';
+  const v = Deno.env.get('APP_ENV');
+  return v === 'dev' || v === 'staging' ? v : 'prod';
 }
 
 function required(name: string): string {

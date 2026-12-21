@@ -1,8 +1,12 @@
-import { assert, assertEquals, assertMatch, assertNotEquals } from 'jsr:@std/assert@1.0.19';
+import { assert, assertEquals, assertMatch, assertNotEquals, assertThrows } from 'jsr:@std/assert@1.0.19';
 import { checkPassword } from '../_shared/password.ts';
 import { randomPassword, safeEqual } from '../_shared/crypto.ts';
 import { bucket, studentEmail, usernameEmail } from '../_shared/identity.ts';
 import { centerCode, username } from '../_shared/schemas.ts';
+import { appEnv, captchaConfig, identityPepper } from '../_shared/env.ts';
+
+// These unit tests use the local-stack defaults (development pepper, no CAPTCHA).
+Deno.env.set('SUPABASE_URL', 'http://127.0.0.1:54321');
 
 Deno.test('password policy', () => {
   assertEquals(checkPassword('short1', []), 'too_short');
@@ -55,4 +59,31 @@ Deno.test('schemas normalize and reject bad input', () => {
   assert(!username.safeParse('bad name').success);
   assertEquals(centerCode.parse('ABC123'), 'abc123');
   assert(!centerCode.safeParse('a-b').success);
+});
+
+Deno.test('local mode is decided by the Supabase URL, hosted fails closed', () => {
+  const saved = { url: Deno.env.get('SUPABASE_URL'), env: Deno.env.get('APP_ENV') };
+  const set = (k: string, v?: string) => v === undefined ? Deno.env.delete(k) : Deno.env.set(k, v);
+  try {
+    set('SUPABASE_URL', 'http://kong:8000');
+    set('APP_ENV', 'prod');
+    assertEquals(appEnv(), 'local');
+
+    set('SUPABASE_URL', 'https://abcdefgh.supabase.co');
+    set('APP_ENV');
+    assertEquals(appEnv(), 'prod', 'missing APP_ENV on a hosted project means prod');
+    set('APP_ENV', 'local');
+    assertEquals(appEnv(), 'prod', 'APP_ENV=local cannot relax a hosted project');
+    set('APP_ENV', 'dev');
+    assertEquals(appEnv(), 'dev');
+
+    // Hosted without secrets: no fallback pepper, no CAPTCHA bypass.
+    set('IDENTITY_PEPPER');
+    set('TURNSTILE_SECRET_KEY');
+    assertThrows(() => identityPepper());
+    assertThrows(() => captchaConfig());
+  } finally {
+    set('SUPABASE_URL', saved.url);
+    set('APP_ENV', saved.env);
+  }
 });
