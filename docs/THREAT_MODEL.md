@@ -1,6 +1,6 @@
 # Threat Model (STRIDE)
 
-Updated every phase. Status: identity, catalog, teachers, enrollments and guardians are built; money, attendance and messaging are not.
+Updated every phase. Status: identity, catalog, teachers, enrollments and guardians and payments are built; attendance and messaging are not.
 
 ## Assets
 - Student personal data (includes minors), guardian contacts.
@@ -37,6 +37,9 @@ Updated every phase. Status: identity, catalog, teachers, enrollments and guardi
 | **T**ampering | Changing old prices, shares or consents to alter dues | Versioned/append-only rows with triggers that also bind the table owner (ADR-0020); no back-dated agreements. *Done.* |
 | **I**nformation disclosure | Staff learns a teacher's revenue share | Agreements and proposed terms readable by owner, that teacher and admin (agreements only) (ADR-0021). *Done.* |
 | **T**ampering | A bug links a row to another center's data | Composite `(center_id, id)` foreign keys. *Done for new tables.* |
+| **T**ampering | Staff hides cash or edits a receipt | Gapless receipt numbers, append-only payments and cashbox, void/refund needs its own permission and a reason, three ledgers checked at commit. *Done (day close: step 15).* |
+| **T**ampering | Double tap, retry or two staff collect twice | Row lock per subscription, unique `request_id`, over-payment refused; parallel test in CI. *Done.* |
+| **T**ampering | Leaked secret key used to erase history | `service_role` has no UPDATE/DELETE/TRUNCATE on append-only tables (ADR-0023). *Done.* |
 | **E**levation of privilege | Admin screens reachable from public app | Separate entrypoint; architecture test blocks admin imports in public code (ADR-0004). *Done.* |
 
 ## Open risks

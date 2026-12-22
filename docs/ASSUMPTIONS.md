@@ -5,7 +5,7 @@ Defaults come from CLAUDE.md section 14 unless marked otherwise. Change a defaul
 
 | # | Rule | Default chosen | Implemented in |
 |---|---|---|---|
-| A1 | Revenue recognition | Cash basis: recognized on the payment date. Package revenue split by the per-package percentages set by the center (must total 100%). | Phase: payments/accounting (not yet built) |
+| A1 | Revenue recognition | Cash basis: recognized on the payment date. Package revenue split by the per-package percentages set by the center (must total 100%). | `allocate_payment` |
 | A2 | Platform billing unit | Package: once per covered subject per overlapped month. Subject subscription: once per overlapped month. Per-session: counts for (student, subject, month) only if ≥ 1 attended session that month. Unique key on (center, student, subject, month). | Phase: platform billing (not yet built) |
 | A3 | Subject bundle expiry | Expires on session exhaustion or end date, whichever comes first. Package expires at its end date. | Phase: subscriptions (not yet built) |
 | A4 | "Subscription ending" alert | ≤ 2 sessions left or ≤ 5 days to expiry; configurable per center. | Phase: subscriptions (not yet built) |
@@ -14,7 +14,7 @@ Defaults come from CLAUDE.md section 14 unless marked otherwise. Change a defaul
 | A7 | Guardian WhatsApp | Only with recorded consent, approved Arabic templates, official WhatsApp Business Cloud API; opt-out honored immediately. | Phase: guardians (not yet built) |
 | A8 | Student activation code | Required by default; center may disable with a warning. | `centers.require_activation_code`, `svc_check_activation` |
 | A9 | Weekly guardian report time | Friday 18:00 Africa/Cairo; configurable per center. | Phase: guardians (not yet built) |
-| A10 | Receipt numbering | Per center per year, `<year>-<sequence>`, gapless (locked counter row). | Phase: payments (not yet built) |
+| A10 | Receipt numbering | Per center per year, `<year>-<sequence>`, gapless (locked counter row). | `payments`, `post_payment` |
 | A11 | Attendance consumption priority | Active package covering the subject → active subject subscription with sessions left → per-session charge. Deterministic; server decides at sync. | Phase: attendance (not yet built) |
 | A12 | Center timezone | `Africa/Cairo` by default (tz database, DST-aware), stored per center. | `centers.timezone` |
 | A13 | Activation code format and life | 8 Crockford base32 characters shown as `XXXX-XXXX`, stored as bcrypt, valid 30 days, single use; a new code replaces the old one. | `private.issue_activation_code` |
@@ -27,3 +27,10 @@ Defaults come from CLAUDE.md section 14 unless marked otherwise. Change a defaul
 | A20 | Reading the catalog | Owner and every staff member of the center read subjects, prices and packages (needed to enroll and collect); only `catalog.manage` changes them. Teachers read their own subjects, students their enrolled ones; neither sees package splits. | Policies in `20261222110000` |
 | A21 | Archiving a subject | Refused while an active package contains it; otherwise closes its prices and ends its enrollments. Removing a teacher is refused while he has active subjects. | `archive_subject`, `remove_teacher` |
 | A22 | Guardian data | Read with `students.read` or `guardians.manage`, written with `students.write` or `guardians.manage`; never visible to teachers, students or the admin. Consent is per channel and per phone number: a new number needs a new consent. | `save_guardian_contact`, `private.has_guardian_consent` |
+| A23 | Monthly subscription period (**owner decision, 2026-12-22**) | Calendar month, 1st to last day, full price whenever it is bought. This month or the next can be sold; one per student, subject and month. | `sell_subscription` |
+| A24 | Discounts (**owner decision, 2026-12-22**) | Center owner only, with a mandatory reason, up to a full waiver. Teacher and center shares are computed on what is actually paid. | `sell_subscription` |
+| A25 | Payment for a teacher with no agreed share (**owner decision, 2026-12-22**, settles A18) | Accepted; the amount is `pending`. When a share takes effect, new rows split it, dated that day. | `resolve_pending_shares`, cron `resolve-pending-shares` |
+| A26 | Refunds (**owner decision, 2026-12-22**) | Full or partial with a mandatory reason; the subscription stops. Teacher and center give back in proportion to what they got; if the teacher was already paid, his next dues shrink. A void (recorded by mistake) undoes the whole payment and the amount is due again. | `refund_payment`, `void_payment` |
+| A27 | Subject without a teacher | Its whole revenue goes to the center; assigning a teacher later does not change past payments. | `allocate_payment` |
+| A28 | Partial payments | Allowed for every kind; the rest is a debt of the student. Over-payment is refused. Selling enrolls the student in the covered subjects. Packages and bundles may start up to 60 days ahead. | `sell_subscription`, `collect_payment` |
+| A29 | Receipt numbers | Voids and refunds take the next number of the same sequence. A subject with active subscriptions cannot be archived (extends A21). Money received after the cashbox is closed counts in the next open day. | `post_payment`, `guard_subject_archive` |

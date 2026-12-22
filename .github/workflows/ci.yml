@@ -78,6 +78,8 @@ jobs:
         run: supabase db lint --schema public,private --fail-on error
       - name: RLS and guard tests
         run: supabase test db
+      - name: Money concurrency (parallel collections and retries; resets the DB)
+        run: supabase/scripts/test-money-concurrency.sh
       - name: Edge Function contract tests (resets the DB, then runs every flow end to end)
         run: supabase/scripts/test-functions.sh
       - name: Stop

@@ -122,5 +122,12 @@ Follows the 20-step roadmap agreed with the owner; it covers part of the phase p
 - Try it: `supabase db reset && supabase test db`; the flow in `030_catalog_teachers.test.sql` is the demo script (no screens yet, they come in steps 8 and 9).
 - Open: the teacher is not yet notified when his terms change (needs the outbox, step 4); a teacher without an agreed share must be handled when payments are built (A18).
 
-## Next: roadmap step 3 — money tables
-Subscriptions, payments, receipts with gapless counters, revenue allocations, receivables, cashbox; append-only with reversing entries.
+## Roadmap step 3 — Money (database)
+
+- Migrations `20261222140000` (tables) and `20261222140100` (RPCs): `subscriptions`, `payments`, `revenue_allocations`, `cashbox_transactions`, `cashbox_days`; sell, collect, void, refund, cancel, pending-share resolution.
+- Owner decisions recorded as A23–A26.
+- pgTAP: **493 tests** in total. New `supabase/scripts/test-money-concurrency.sh` (20 parallel clients) runs in CI.
+- Not here: using up sessions on attendance (steps 4 and 10), month close and payouts (step 13), cashbox day close and manual entries (step 15), receipt PDF and screens (step 12).
+
+## Next: roadmap step 4 — remaining tables and RPC skeletons
+Attendance (partitioned), exams and notes, outbox and notifications, rollups, platform billing.

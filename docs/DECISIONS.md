@@ -106,3 +106,19 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 **Context:** Staff with `teachers.invite` may invite but not see or set revenue shares. RLS hides rows, not columns.
 **Decision:** Proposed terms live in `teacher_invitation_terms`, readable by the owner and the invited teacher only. `invite_teacher` returns `not_found`, `already_member`, `already_invited`, `rate_limited` or `invited` instead of raising, because raising would roll back the rate-limit counter and allow unlimited guessing of Teacher IDs.
 **Consequences:** The app switches on `outcome`.
+
+## ADR-0022 — Money ledger design (2026-12-22)
+**Context:** Payments, teacher shares and the cashbox must reconcile exactly and never be rewritten.
+**Decision:**
+- One `subscriptions` table for all models; a per-session purchase is a one-session subscription, so debts live in one place. It keeps the exact price row or package version sold.
+- Voids and refunds are negative `payments` rows. The receipt number is a column of `payments`; there is no separate `receipts` table because it would hold nothing else.
+- `revenue_allocations` rows always satisfy gross = teacher + center + pending. Rounding uses the largest-remainder method.
+- A deferred trigger refuses to commit a payment that differs from its allocations or its cashbox entry.
+- `payments` is not partitioned: about 2 million rows a year at the target size, and partitioning would break the unique receipt and request keys. Revisit with the perf baseline.
+- Every money RPC takes a `request_id`, so a retry never charges twice.
+**Consequences:** Accrual accounting later replaces only `allocate_payment`. Month close and teacher snapshots come with accounting (roadmap step 13), day close with the cashbox (step 15).
+
+## ADR-0023 — No API role may rewrite history (2026-12-22)
+**Context:** `service_role` had default UPDATE/DELETE/TRUNCATE grants, and TRUNCATE skips row triggers.
+**Decision:** Revoke them on every append-only table, including `audit_log`; `service_role` also cannot insert into the money tables.
+**Consequences:** A new append-only table must do the same; `040_money.test.sql` lists them.
