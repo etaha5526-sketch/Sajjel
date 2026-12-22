@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Phones scanning at the same moment, against the local stack only: the same
-# students in several sessions, while the sessions are closed, reopened and
+# students in several sessions, online and in batches after working offline, with
+# cash at the door and at the desk, while the sessions are closed, reopened and
 # corrected. Checks: one row per student and session, no session used twice or
 # lost, no deadlock. Resets the database before and after.
 set -euo pipefail
@@ -12,6 +13,14 @@ trap 'supabase db reset >/dev/null 2>&1' EXIT
 db < tests/database/000_setup.test.sql >/dev/null
 db >/dev/null <<'SQL'
 select tests.seed_world();
+-- The desk takes 10 pounds; somebody else may have taken the rest just before.
+create function tests.pay(p_student uuid) returns void language plpgsql as $$
+begin
+  perform public.collect_payment(id, 1000, 'cash', gen_random_uuid()) from public.subscriptions
+  where student_id = p_student and kind = 'session_bundle' and price_piasters >= paid_piasters + 1000 and cancelled_at is null;
+exception when sqlstate 'PT422' then null;
+end $$;
+grant execute on function tests.pay(uuid) to authenticated;
 grant insert on tests.fx to authenticated;
 update public.centers set absence_consumes_session = true where id = tests.id('A');
 begin;
@@ -28,6 +37,9 @@ SQL
 docker exec -i supabase_db_centers_app sh -c 'cat > /tmp/scan.sql' <<'SQL'
 \set s random(1, 10)
 \set c random(1, 6)
+\set c2 random(1, 6)
+\set s2 random(1, 10)
+\set s3 random(1, 10)
 \set what random(1, 20)
 begin;
 select tests.as_user('ownerA');
@@ -35,7 +47,13 @@ select tests.as_user('ownerA');
 select public.close_session(tests.id('C' || :c));
 \elif :what = 2
 select public.reopen_session(tests.id('C' || :c));
-\elif :what <= 5
+\elif :what <= 8
+select public.sync_attendance(tests.id('A'), jsonb_agg(jsonb_build_object('id', gen_random_uuid(), 'session_id', tests.id('C' || c),
+  'student_id', tests.id('S' || s), 'method', 'scan', 'recorded_at', now(), 'cash_piasters', 5000)))
+from (values (:c, :s), (:c2, :s2), (:c, :s3)) v (c, s);
+\elif :what = 9
+select tests.pay(tests.id('S' || :s));
+\elif :what <= 12
 select public.correct_attendance(tests.id('C' || :c), tests.id('S' || :s), 'excused', 'concurrency');
 \else
 select public.record_attendance(tests.id('C' || :c), gen_random_uuid(), p_student_id => tests.id('S' || :s), p_let_in => true, p_reason => 'late');
@@ -54,6 +72,9 @@ select case when
   and not exists (select 1 from public.attendance a join public.subscriptions s on s.id = a.subscription_id where s.cancelled_at is not null)
   and not exists (select 1 from public.attendance where status = 'present' and subscription_id is null)
   and (select count(*) from public.attendance) = 60
+  and not exists (select 1 from public.subscriptions where paid_piasters > price_piasters)
+  and (select coalesce(sum(paid_piasters), 0) from public.subscriptions) = (select coalesce(sum(amount_piasters), 0) from public.payments)
+  and (select count(*) from public.payments) = (select max(receipt_seq) from public.payments)
   then 'OK ' || (select count(*) from public.attendance_changes) || ' changes' else 'MISMATCH' end;
 SQL
 )

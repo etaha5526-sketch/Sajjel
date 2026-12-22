@@ -231,12 +231,12 @@ select is(tests.rows_affected($$update public.centers set absence_consumes_sessi
 select tests.as_postgres();
 select ok((select (summary ->> 'absence_consumes_session')::boolean from public.audit_log where action = 'center.update' order by id desc limit 1), 'the settings change is audited');
 
--- ======================================================= RPC skeletons: who may call
+-- ======================================================= Who may call
 select tests.as_postgres();
 create temp table calls (who text, attendance text, report text);
 insert into calls values
-  ('ownerA', 'PT501', 'PT501'), ('s:attendance.record', 'PT501', 'PT403'), ('s:accounting.view', 'PT403', 'PT501'),
-  ('s:attendance.edit', 'PT403', 'PT403'), ('teacherT', 'PT501', 'PT501'), ('teacherT2', 'PT403', 'PT403'),
+  ('ownerA', 'PT422', 'PT501'), ('s:attendance.record', 'PT422', 'PT403'), ('s:accounting.view', 'PT403', 'PT501'),
+  ('s:attendance.edit', 'PT403', 'PT403'), ('teacherT', 'PT422', 'PT501'), ('teacherT2', 'PT403', 'PT403'),
   ('studentSA', 'PT403', 'PT403'), ('ownerB', 'PT403', 'PT403'), ('staffB1', 'PT403', 'PT403'), ('admin', 'PT403', 'PT403');
 grant select on calls to authenticated;
 create function tests.code_of(p_who text, p_sql text) returns text language plpgsql as $$

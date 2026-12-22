@@ -69,6 +69,12 @@ QUERIES = [
     ("Attendance: today, teacher", "t{tn}", READ_BUDGET_MS, f"select * from session_day({C})"),
     ("Attendance: sheet of a session (RPC)", "w1.1", READ_BUDGET_MS, "select session_sheet('{past}')"),
     ("Attendance: close a session", "w1.1", 150, "select close_session('{session}')"),
+    ("Attendance: phone sends 50 scans (RPC)", "w1.1", 500,
+     f"""select sync_attendance({C}, (select jsonb_agg(jsonb_build_object('id', gen_random_uuid(), 'session_id', '{{session}}', 'student_id', student_id,
+         'method', 'scan', 'recorded_at', now())) from (select student_id from enrollments where center_id = {C} and subject_id = '{{subject}}'
+         and group_id = '{{group}}' limit 50) x))"""),
+    ("Attendance: what a phone keeps, staff (RPC)", "w1.1", 500, f"select offline_pack({C})"),
+    ("Attendance: what a phone keeps, teacher (RPC)", "t{tn}", 500, f"select offline_pack({C})"),
     ("Attendance: a student's month (RPC)", "su{sn}", READ_BUDGET_MS, "select student_attendance()"),
     ("Attendance: a subject's month (RPC)", "w1.1", READ_BUDGET_MS,
      f"select * from attendance_summary({C}, {MONTH}, {TODAY}, '{{subject}}')"),
