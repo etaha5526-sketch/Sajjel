@@ -1,10 +1,10 @@
+import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/async_result_view.dart';
 import 'package:centers_app/core/widgets/paged_list.dart';
 import 'package:centers_app/features/admin/admin_router.dart';
 import 'package:centers_app/features/admin/domain/admin_models.dart';
 import 'package:centers_app/features/admin/domain/admin_repository.dart';
 import 'package:centers_app/features/admin/presentation/admin_providers.dart';
-import 'package:centers_app/features/admin/presentation/admin_widgets.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -79,14 +79,14 @@ class AdminStudentScreen extends ConsumerWidget {
   }
 }
 
-class _Student extends StatelessWidget {
+class _Student extends ConsumerWidget {
   const new(this.s, {required this.reload});
 
   final StudentDetails s;
   final VoidCallback reload;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final userId = s.userId;
@@ -115,7 +115,11 @@ class _Student extends StatelessWidget {
           trailing: userId == null
               ? null
               : AccountActions(
-                  userId: userId,
+                  reset: () =>
+                      ref.read(adminRepositoryProvider).resetPassword(userId),
+                  setDisabled: ({required disabled}) => ref
+                      .read(adminRepositoryProvider)
+                      .setAccountDisabled(userId, disabled: disabled),
                   name: s.name,
                   login: '${s.number}',
                   disabled: s.disabled,

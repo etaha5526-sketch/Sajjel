@@ -35,6 +35,16 @@ class SupabaseGateway {
     }
   }
 
+  /// Returns the temporary password, shown once. The server decides who may
+  /// reset whom.
+  Future<Result<String>> resetPassword(String userId) async {
+    final res = await invoke('account-reset-password', {'user_id': userId});
+    return switch (res) {
+      Err(:final failure) => Err(failure),
+      Ok(:final value) => Ok(value['temporary_password']! as String),
+    };
+  }
+
   /// Calls a database function and converts its answer with [parse].
   Future<Result<T>> rpc<T>(
     String fn, {
@@ -59,7 +69,7 @@ class SupabaseGateway {
     AuthException() => const UnauthorizedFailure(),
     PostgrestException(:final code) => switch (code) {
       'PT403' || '42501' || 'PGRST301' => const UnauthorizedFailure(),
-      'PT404' => const NotFoundFailure(),
+      'PT404' || 'PGRST116' => const NotFoundFailure(),
       'PT409' || '23505' => const ConflictFailure(),
       'PT422' || '23514' => const ValidationFailure(),
       'PT429' => const RateLimitedFailure(),

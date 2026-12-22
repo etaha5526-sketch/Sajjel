@@ -6,6 +6,10 @@ import 'package:centers_app/features/auth/domain/auth_status.dart';
 import 'package:centers_app/features/auth/presentation/auth_providers.dart';
 import 'package:centers_app/features/auth/presentation/widgets/account_menu.dart';
 import 'package:centers_app/features/auth/presentation/widgets/auth_form.dart';
+import 'package:centers_app/features/centers/presentation/center_home.dart';
+import 'package:centers_app/features/centers/presentation/center_providers.dart';
+import 'package:centers_app/features/teachers/presentation/teacher_home.dart';
+import 'package:centers_app/features/teachers/presentation/teacher_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,8 +28,7 @@ String roleLabel(AppLocalizations l10n, AppRole role) => switch (role) {
   AppRole.student => l10n.roleStudent,
 };
 
-/// Role-based home. Phase 1 shows the account; later phases add each role's
-/// modules here.
+/// Role-based home: the account, then the role's own sections.
 class HomeScreen extends ConsumerWidget {
   const new({super.key});
 
@@ -38,16 +41,23 @@ class HomeScreen extends ConsumerWidget {
     return AuthPage(
       title: roleLabel(l10n, status.role),
       actions: const [AccountMenu()],
+      onRefresh: () => ref
+        ..invalidate(profileProvider)
+        ..invalidate(centerAccessProvider)
+        ..invalidate(teacherOverviewProvider),
       children: [
         AsyncResultView(
           value: ref.watch(profileProvider),
           onRetry: () => ref.invalidate(profileProvider),
           builder: (context, profile) => _ProfileView(profile: profile),
         ),
-        if (status.role == AppRole.platformAdmin) ...[
-          const SizedBox(height: 16),
-          Text(l10n.adminUsesAdminApp, textAlign: TextAlign.center),
-        ],
+        const SizedBox(height: 16),
+        switch (status.role) {
+          AppRole.centerOwner || AppRole.centerStaff => const CenterHome(),
+          AppRole.teacher => const TeacherHome(),
+          AppRole.student => Text(l10n.homeComingSoon),
+          AppRole.platformAdmin => Text(l10n.adminUsesAdminApp),
+        },
       ],
     );
   }
@@ -70,8 +80,6 @@ class _ProfileView extends StatelessWidget {
           l10n.helloName(profile.displayName),
           style: theme.textTheme.headlineSmall,
         ),
-        const SizedBox(height: 8),
-        Text(l10n.homeComingSoon, style: theme.textTheme.bodyMedium),
         if (code != null) ...[
           const SizedBox(height: 24),
           Card(

@@ -12,6 +12,9 @@ SignedIn signedIn(AppRole role, {bool mustChange = false, bool aal2 = false}) =>
       role: role,
       mustChangePassword: mustChange,
       aal2: aal2,
+      centerId: role == AppRole.centerOwner || role == AppRole.centerStaff
+          ? 'c1'
+          : null,
     );
 
 /// In-memory [AuthRepository] for widget tests. Records calls and lets each
@@ -100,6 +103,7 @@ class FakeAuthRepository implements AuthRepository {
               role: s.role,
               mustChangePassword: false,
               aal2: s.aal2,
+              centerId: s.centerId,
             )
           : null,
     );

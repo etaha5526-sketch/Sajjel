@@ -1,0 +1,54 @@
+import 'package:centers_app/core/widgets/actions.dart';
+import 'package:centers_app/core/widgets/async_result_view.dart';
+import 'package:centers_app/features/centers/domain/center_models.dart';
+import 'package:centers_app/features/centers/presentation/center_providers.dart';
+import 'package:centers_app/l10n/gen/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The owner's and staff's start: the center and the sections they may open.
+class CenterHome extends ConsumerWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return AsyncResultView(
+      value: ref.watch(centerAccessProvider),
+      onRetry: () => ref.invalidate(centerAccessProvider),
+      builder: (context, access) {
+        final sections = [
+          (Icons.menu_book, l10n.subjectsTitle, CenterRoutes.subjects),
+          (Icons.inventory_2, l10n.packagesTitle, CenterRoutes.packages),
+          if (access.can(StaffPermission.teachersInvite))
+            (Icons.school, l10n.adminTeachers, CenterRoutes.teachers),
+          if (access.isOwner) ...[
+            (Icons.badge, l10n.staffTitle, CenterRoutes.staff),
+            (Icons.settings, l10n.settingsTitle, CenterRoutes.settings),
+          ],
+        ];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              access.settings.name,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            const SizedBox(height: 8),
+            InfoTile(l10n.centerCodeLabel, access.settings.code, ltr: true),
+            for (final (icon, title, route) in sections)
+              Card(
+                child: ListTile(
+                  leading: Icon(icon),
+                  title: Text(title),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(route),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}

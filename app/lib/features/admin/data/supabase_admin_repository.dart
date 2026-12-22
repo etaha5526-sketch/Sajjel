@@ -142,15 +142,8 @@ class SupabaseAdminRepository implements AdminRepository {
   );
 
   @override
-  Future<Result<String>> resetPassword(String userId) async {
-    final res = await _gateway.invoke('account-reset-password', {
-      'user_id': userId,
-    });
-    return switch (res) {
-      Err(:final failure) => Err(failure),
-      Ok(:final value) => Ok(value['temporary_password']! as String),
-    };
-  }
+  Future<Result<String>> resetPassword(String userId) =>
+      _gateway.resetPassword(userId);
 
   @override
   Future<Result<void>> setAccountDisabled(

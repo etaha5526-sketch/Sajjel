@@ -46,6 +46,7 @@ Updated every phase. Status: identity, catalog, teachers, enrollments and guardi
 | **E**levation of privilege | Admin screens reachable from public app | Separate entrypoint; architecture test blocks admin imports in public code (ADR-0004). *Done.* |
 | **I**nformation disclosure | Admin account opens students' and guardians' data of all centers (A39) | AAL2, read-only RPCs, tables closed, an audit row the center owner sees, private app with screenshot blocking and idle lock. *Done. Accepted by the owner; contracts must tell the centers.* |
 | **E**levation of privilege | Someone else calls `admin-bootstrap` first | No input: login comes from dashboard secrets; without them 404; refused once an admin exists; stubbed after use. *Done.* |
+| **E**levation of privilege | A staff member raises his own permissions, or an owner unlocks an account the platform locked | `set_staff_permissions` and `set_staff_disabled` accept only the owner of that center and only his staff; `disabled_by` protects platform locks; pgTAP role matrix. *Done.* |
 
 ## Open risks
 - `IDENTITY_PEPPER` loss or change orphans every login; keep it in the secrets manager and the restore runbook (P1-5).

@@ -8,7 +8,7 @@ A new session must be able to continue from this file plus DECISIONS, ASSUMPTION
 |---|---|---|
 | 0 | Foundations (repo, tooling, skeletons, guards, CI) | ✅ Done (2026-12-21) |
 | 1 | Identity & tenancy core | ✅ Done (2026-12-21) |
-| 2 | Teacher invitations, catalog (subjects/packages) | ⏭ Next |
+| 2 | Teacher invitations, catalog (subjects/packages) | ✅ Done (2026-12-22, roadmap steps 2 and 8) |
 
 ## Phase 0 — Foundations
 
@@ -166,5 +166,15 @@ Follows the 20-step roadmap agreed with the owner; it covers part of the phase p
 - Try it: `supabase db reset`, run the bootstrap script, then `flutter run --flavor admin -t lib/main_admin.dart`.
 - Not here: feature-flag switches (steps 17 and 18), invoices (step 18).
 
-## Next: roadmap step 8 — center setup
-Subjects, prices, packages, groups and timetable, staff and permissions, teacher invitations.
+## Roadmap step 8 — Center setup
+
+- Migration `20261223150000`: staff permissions as one set, owner locks and unlocks his staff, groups, weekly timetable (A43 to A46, ADR-0027).
+- App (public flavor): owner and staff home with only the allowed sections; center settings; staff; subjects with prices, groups and times; packages with a 100% split; teachers with shares and invitations. Teacher home: Teacher ID, open invitations, his centers with a switcher.
+- pgTAP: **1038 tests**; Flutter: **109 tests**; the function contract test now runs the phase's acceptance path (center, owner, staff, teacher, invitation, subject, price, package). The app's own repositories were also run once against the local stack.
+- Two queries added to `measure.py`: subjects list 4 ms, teacher home 3 ms at 50,000 students.
+- Try it: `supabase db reset`, create a center from the admin app, then sign in as its owner in the public app.
+- Not here: price history on screen (kept in the database), staff removal (locking is enough, A45).
+- Not verified on a device yet.
+
+## Next: roadmap step 9 — students
+Register, search, edit, activation code, printable card with QR and number (A42), guardians, enrollment.

@@ -86,5 +86,21 @@ String auditActionLabel(AppLocalizations l10n, String action) =>
       'student.activate' => l10n.auditStudentActivate,
       'student.update' => l10n.auditStudentUpdate,
       'teacher.signup' => l10n.auditTeacherSignup,
+      'subject.create' || 'subject.update' => l10n.auditSubjectSave,
+      'subject.archive' => l10n.auditSubjectArchive,
+      'subject.price_set' => l10n.auditSubjectPrice,
+      'package.create' ||
+      'package.update' ||
+      'package.rename' => l10n.auditPackageSave,
+      'package.archive' => l10n.auditPackageArchive,
+      'group.save' => l10n.auditGroupSave,
+      'group.archive' => l10n.auditGroupArchive,
+      'schedule.add' || 'schedule.remove' => l10n.auditSchedule,
+      'teacher.invite' => l10n.auditTeacherInvite,
+      'teacher.invite_cancel' => l10n.auditTeacherInviteCancel,
+      'teacher.invite_accept' => l10n.auditTeacherInviteAccept,
+      'teacher.invite_reject' => l10n.auditTeacherInviteReject,
+      'teacher.agreement_set' => l10n.auditTeacherShare,
+      'teacher.remove' => l10n.auditTeacherRemove,
       _ => action,
     };

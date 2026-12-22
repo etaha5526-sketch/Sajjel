@@ -13,9 +13,12 @@ class AuthPage extends StatelessWidget {
     required this.children,
     this.leading,
     this.actions,
+    this.onRefresh,
     super.key,
   });
 
+  /// Set on home pages: starts at the top and can be pulled to refresh.
+  final VoidCallback? onRefresh;
   final String title;
   final List<Widget> children;
   final Widget? leading;
@@ -23,21 +26,27 @@ class AuthPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final refresh = onRefresh;
+    final page = Align(
+      alignment: refresh == null ? Alignment.center : Alignment.topCenter,
+      child: SingleChildScrollView(
+        physics: refresh == null ? null : const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          ),
+        ),
+      ),
+    );
     return Scaffold(
       appBar: AppBar(title: Text(title), leading: leading, actions: actions),
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: children,
-              ),
-            ),
-          ),
-        ),
+        child: refresh == null
+            ? page
+            : RefreshIndicator(onRefresh: () async => refresh(), child: page),
       ),
     );
   }

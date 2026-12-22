@@ -1,9 +1,10 @@
+import 'package:centers_app/core/money/percent.dart';
 import 'package:centers_app/core/result/result.dart';
+import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/async_result_view.dart';
 import 'package:centers_app/features/admin/admin_router.dart';
 import 'package:centers_app/features/admin/domain/admin_models.dart';
 import 'package:centers_app/features/admin/presentation/admin_providers.dart';
-import 'package:centers_app/features/admin/presentation/admin_widgets.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -151,7 +152,11 @@ class _Body extends ConsumerWidget {
               ],
             ),
             trailing: AccountActions(
-              userId: m.userId,
+              reset: () =>
+                  ref.read(adminRepositoryProvider).resetPassword(m.userId),
+              setDisabled: ({required disabled}) => ref
+                  .read(adminRepositoryProvider)
+                  .setAccountDisabled(m.userId, disabled: disabled),
               name: m.name,
               login: m.username,
               disabled: m.disabled,
@@ -174,25 +179,6 @@ class _Body extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// `1250` basis points → `12.5`.
-String percentText(int bp) {
-  final whole = bp ~/ 100;
-  final rest = (bp % 100).toString().padLeft(2, '0');
-  return bp % 100 == 0
-      ? '$whole'
-      : '$whole.${rest.replaceFirst(RegExp(r'0$'), '')}';
-}
-
-/// `12.5` → `1250` basis points; null when not a percentage.
-int? parsePercent(String text) {
-  final value = text.trim();
-  if (value.isEmpty) return 0;
-  final m = RegExp(r'^(\d{1,3})(?:\.(\d{1,2}))?$').firstMatch(value);
-  if (m == null) return null;
-  final bp = int.parse(m[1]!) * 100 + int.parse((m[2] ?? '').padRight(2, '0'));
-  return bp <= 10000 ? bp : null;
 }
 
 class _RenameDialog extends StatefulWidget {

@@ -1,8 +1,8 @@
+import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/paged_list.dart';
 import 'package:centers_app/features/admin/domain/admin_models.dart';
 import 'package:centers_app/features/admin/domain/admin_repository.dart';
 import 'package:centers_app/features/admin/presentation/admin_providers.dart';
-import 'package:centers_app/features/admin/presentation/admin_widgets.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,7 +57,11 @@ class _AdminTeachersState extends ConsumerState<AdminTeachersScreen> {
                   ],
                 ),
                 trailing: AccountActions(
-                  userId: t.userId,
+                  reset: () =>
+                      ref.read(adminRepositoryProvider).resetPassword(t.userId),
+                  setDisabled: ({required disabled}) => ref
+                      .read(adminRepositoryProvider)
+                      .setAccountDisabled(t.userId, disabled: disabled),
                   name: t.name,
                   login: t.username,
                   disabled: t.disabled,

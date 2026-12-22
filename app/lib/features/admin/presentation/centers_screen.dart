@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:centers_app/core/error/failure.dart';
 import 'package:centers_app/core/result/result.dart';
+import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/paged_list.dart';
 import 'package:centers_app/features/admin/admin_router.dart';
 import 'package:centers_app/features/admin/domain/admin_models.dart';
 import 'package:centers_app/features/admin/domain/admin_repository.dart';
 import 'package:centers_app/features/admin/presentation/admin_providers.dart';
-import 'package:centers_app/features/admin/presentation/admin_widgets.dart';
 import 'package:centers_app/features/auth/presentation/widgets/auth_form.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

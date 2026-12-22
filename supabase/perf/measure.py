@@ -73,6 +73,13 @@ QUERIES = [
      f"select business_date, present_count, absent_count, collected_piasters from center_daily_stats where center_id = {C} and business_date > {TODAY} - 30 order by 1"),
     ("Outbox worker: next 100 due", "service", READ_BUDGET_MS,
      "select id, created_at from notification_outbox where status = 'pending' and next_attempt_at <= now() order by next_attempt_at limit 100 for update skip locked"),
+    ("Subjects list with prices, groups, times", "o1", READ_BUDGET_MS,
+     """select s.id, s.name, (select json_agg(p.amount_piasters) from subject_prices p where p.subject_id = s.id and p.valid_to is null),
+         (select json_agg(g.name) from subject_groups g where g.subject_id = s.id and g.deleted_at is null),
+         (select json_agg(x.starts_at) from schedule_slots x where x.subject_id = s.id)
+         from subjects s where s.deleted_at is null order by s.name limit 500"""),
+    ("Teacher home: subjects of all his centers", "t{tn}", READ_BUDGET_MS,
+     "select s.id, s.name, (select json_agg(x.starts_at) from schedule_slots x where x.subject_id = s.id) from subjects s where s.deleted_at is null limit 500"),
     ("Admin: dashboard (all centers)", "a1", 200, "select admin_dashboard()"),
     ("Admin: centers (page of 30)", "a1", READ_BUDGET_MS, "select * from admin_centers()"),
     ("Admin: one center", "a1", READ_BUDGET_MS, f"select admin_center({C})"),

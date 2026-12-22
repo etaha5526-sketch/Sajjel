@@ -100,6 +100,9 @@ Deno.test({
     let activationCode = '';
     let studentId = '';
     let teacherId = '';
+    let teacherCode = '';
+    let teacherToken = '';
+    let staffId = '';
 
     await t.step('bootstrap admin once', async () => {
       await bootstrapAdmin(API, SECRET, 'platform.admin', ADMIN_PW, 'Platform Admin');
@@ -190,6 +193,7 @@ Deno.test({
       }, ownerToken);
       assertEquals(r.status, 201);
       staffPw = r.body.password;
+      staffId = r.body.user_id;
       const notOwner = await call(
         'owner-create-staff',
         { username: 'staff.two', display_name: 'Staff Two' },
@@ -294,7 +298,9 @@ Deno.test({
       });
       assertEquals(r.status, 201);
       assertMatch(r.body.teacher_code, /^[0-9A-HJKMNP-TV-Z]{9}[0-9A-HJKMNP-TV-Z*~$=U]$/);
-      teacherId = claims(r.body.session.access_token).sub;
+      teacherToken = r.body.session.access_token;
+      teacherId = claims(teacherToken).sub;
+      teacherCode = r.body.teacher_code;
       const dup = await call('teacher-signup', {
         username: 'teacher.one',
         password: strongPw(),
@@ -311,6 +317,62 @@ Deno.test({
       assertEquals(weak.body.error.details.reason, 'matches_identity');
       const look = await rest('/rest/v1/rpc/lookup_teacher_by_code', ownerToken, { p_code: r.body.teacher_code });
       assertEquals(look.body, 'Teacher One');
+    });
+
+    await t.step('center setup: invite, accept, subject, prices, package', async () => {
+      const rpc = (fn: string, token: string, body: unknown) => rest(`/rest/v1/rpc/${fn}`, token, body);
+      const invited = await rpc('invite_teacher', ownerToken, {
+        p_teacher_code: teacherCode,
+        p_teacher_share_bp: 6000,
+      });
+      assertEquals(invited.body[0].outcome, 'invited');
+      const mine = await rest(
+        '/rest/v1/teacher_invitations?select=id,center_name,status,teacher_invitation_terms(teacher_share_bp)',
+        teacherToken,
+      );
+      assertEquals(mine.body[0].center_name, 'Center One');
+      assertEquals(mine.body[0].teacher_invitation_terms[0].teacher_share_bp, 6000);
+      const answer = { p_invitation_id: mine.body[0].id, p_accept: true };
+      assertEquals((await rpc('respond_teacher_invitation', ownerToken, answer)).status, 403);
+      assertEquals((await rpc('respond_teacher_invitation', teacherToken, answer)).status, 204);
+      assertEquals((await rpc('respond_teacher_invitation', teacherToken, answer)).status, 409);
+
+      const subject = { p_name: 'Physics', p_teacher_user_id: teacherId };
+      assertEquals((await rpc('save_subject', staffToken, subject)).status, 403);
+      const id = (await rpc('save_subject', ownerToken, subject)).body;
+      for (const amount of [30000, 35000]) {
+        const price = { p_subject_id: id, p_model: 'monthly', p_amount_piasters: amount };
+        assertEquals((await rpc('set_subject_price', ownerToken, price)).status, 200);
+      }
+      const group = (await rpc('save_subject_group', ownerToken, { p_subject_id: id, p_name: 'Saturday' })).body;
+      const slot = { p_subject_id: id, p_weekday: 6, p_starts_at: '16:00', p_duration_minutes: 120, p_group_id: group };
+      assertEquals((await rpc('add_schedule_slot', ownerToken, slot)).body[0].teacher_busy, false);
+      assertEquals((await rpc('add_schedule_slot', ownerToken, slot)).status, 409);
+      const pack = { p_name: 'All', p_price_piasters: 50000, p_validity_days: 30 };
+      const half = await rpc('save_package', ownerToken, { ...pack, p_items: [{ subject_id: id, share_bp: 5000 }] });
+      assertEquals(half.status, 422);
+      const full = await rpc('save_package', ownerToken, { ...pack, p_items: [{ subject_id: id, share_bp: 10000 }] });
+      assertEquals(full.status, 200);
+
+      // The app's own query: only the current price, both for owner and teacher.
+      const query = '/rest/v1/subjects?select=id,subject_prices(amount_piasters),subject_groups(name),' +
+        'schedule_slots(weekday,starts_at)&subject_prices.valid_to=is.null&deleted_at=is.null';
+      const seen = await rest(query, ownerToken);
+      assertEquals(seen.body[0].subject_prices, [{ amount_piasters: 35000 }]);
+      assertEquals(seen.body[0].schedule_slots, [{ weekday: 6, starts_at: '16:00:00' }]);
+      assertEquals((await rest(query, teacherToken)).body[0].id, id);
+    });
+
+    await t.step('owner locks and unlocks a staff account', async () => {
+      const lock = (p_disabled: boolean) =>
+        rest('/rest/v1/rpc/set_staff_disabled', ownerToken, { p_user_id: staffId, p_disabled });
+      assertEquals((await lock(true)).status, 204);
+      assertEquals((await login('staff.one', staffPw)).status, 401);
+      assertEquals((await rest('/rest/v1/students?select=id', staffToken)).body, []);
+      assertEquals((await lock(false)).status, 204);
+      const again = await login('staff.one', staffPw);
+      assertEquals(again.status, 200);
+      staffToken = again.body.session.access_token;
     });
 
     await t.step('password reset authority and forced change', async () => {

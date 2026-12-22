@@ -30,6 +30,11 @@ extension type const Money._(int piasters) {
   bool get isNegative => piasters < 0;
   bool get isZero => piasters == 0;
 
+  /// `150` or `150.50`: what [tryParse] reads back, for editing.
+  String get inputText => piasters % 100 == 0
+      ? '${piasters ~/ 100}'
+      : '${piasters ~/ 100}.${(piasters % 100).toString().padLeft(2, '0')}';
+
   /// Splits this amount by percentages given in basis points (10000 = 100%).
   ///
   /// The parts always sum exactly to this amount: the remainder after

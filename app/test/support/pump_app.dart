@@ -6,6 +6,9 @@ import 'package:centers_app/core/security/biometrics.dart';
 import 'package:centers_app/core/security/lock_store.dart';
 import 'package:centers_app/core/security/platform_security.dart';
 import 'package:centers_app/features/auth/presentation/auth_providers.dart';
+import 'package:centers_app/features/catalog/presentation/catalog_providers.dart';
+import 'package:centers_app/features/centers/presentation/center_providers.dart';
+import 'package:centers_app/features/teachers/presentation/teacher_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -14,6 +17,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_auth_repository.dart';
+import 'fake_center.dart';
 import 'fake_security.dart';
 
 /// Pumps the real app (router, theme, l10n) with a fake auth backend.
@@ -26,11 +30,14 @@ Future<AppLocalizations> pumpApp(
   LockStore? lockStore,
   PlatformSecurity? platform,
   Biometrics? biometrics,
+  FakeCenter? center,
   List<Override> overrides = const [],
 }) async {
+  final fake = center ?? FakeCenter();
   await tester.pumpWidget(
     MediaQuery(
-      data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+      data: MediaQueryData.fromView(tester.view)
+          .copyWith(textScaler: TextScaler.linear(textScale)),
       child: ProviderScope(
         overrides: [
           authRepositoryProvider.overrideWithValue(repo),
@@ -57,6 +64,9 @@ Future<AppLocalizations> pumpApp(
                 biometric: false,
               ),
             ),
+          centerRepositoryProvider.overrideWithValue(fake),
+          catalogRepositoryProvider.overrideWithValue(fake),
+          teacherRepositoryProvider.overrideWithValue(fake),
           ...overrides,
         ],
         child: CentersApp(routerProvider: router),

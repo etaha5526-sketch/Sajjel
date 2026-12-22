@@ -1,5 +1,6 @@
 import 'package:centers_app/core/error/failure.dart';
 import 'package:centers_app/core/error/failure_message.dart';
+import 'package:centers_app/core/money/percent.dart';
 import 'package:centers_app/core/security/lock_store.dart';
 import 'package:centers_app/features/admin/admin_router.dart';
 import 'package:centers_app/features/admin/presentation/admin_providers.dart';

@@ -156,3 +156,13 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 - The admin repository is injected from `main_admin.dart`, so shared startup code never imports admin code.
 - The repository is public, so test APKs are built by hand (`dev-apk.yml`) and encrypted to a one-time key.
 **Consequences:** New center data that the admin should see must be added to an `admin_*` RPC. Feature-flag switches come with the features they control (steps 17 and 18).
+
+## ADR-0027 — Center setup screens (2026-12-22)
+**Context:** Step 8 gives owners, staff and teachers their first working screens over the existing catalog and teacher RPCs.
+**Decision:**
+- Three features (`centers`, `catalog`, `teachers`), each with its own repository interface, injected from `main_public.dart`. Generic widgets moved from the admin feature to `core/widgets/`.
+- Lists are read straight from the tables under RLS in one request with embedded rows; every change except center settings goes through an RPC. The app hides what a user may not do by reading his permissions; the server refuses it anyway.
+- `accounts.disabled_by` records who locked an account, so an owner cannot undo a platform lock.
+- The timetable is a plan, not history: slots are deleted, not versioned, and an archived subject loses its slots.
+- Numeric fields accept Arabic digits and turn them into 0-9 while typing.
+**Consequences:** The app picks the share to display from the agreement list; amounts paid are always computed by the server. Sessions are created from the timetable in step 10.

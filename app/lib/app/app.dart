@@ -5,6 +5,7 @@ import 'package:centers_app/features/auth/presentation/widgets/app_gate.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 /// Root widget shared by both flavors. Each entrypoint passes its own router
@@ -14,11 +15,13 @@ class CentersApp extends ConsumerWidget {
 
   final Provider<GoRouter> routerProvider;
 
-  /// Arabic first (CLAUDE.md §11). `ar` (not `ar_EG`) keeps Western digits.
+  /// Arabic first (CLAUDE.md §11).
   static const Locale defaultLocale = Locale('ar');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Dates and times use 0-9 like the amounts beside them (CLAUDE.md §11).
+    DateFormat.useNativeDigitsByDefaultFor('ar', false);
     return MaterialApp.router(
       onGenerateTitle: (context) =>
           AppBranding.nameFor(Localizations.localeOf(context).languageCode),

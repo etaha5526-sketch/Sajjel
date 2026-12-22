@@ -1,10 +1,10 @@
+import 'package:centers_app/core/credentials.dart';
+import 'package:centers_app/core/error/failure.dart';
 import 'package:centers_app/core/error/failure_message.dart';
 import 'package:centers_app/core/result/result.dart';
-import 'package:centers_app/features/admin/domain/admin_models.dart';
-import 'package:centers_app/features/admin/presentation/admin_providers.dart';
+import 'package:centers_app/core/security/platform_security.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Asks before an action and says exactly what will happen (CLAUDE.md §11).
@@ -33,11 +33,20 @@ Future<bool> confirmAction(
     ) ??
     false;
 
-/// Shows [done] or the failure in a snack bar; true when it worked.
-bool reportResult(BuildContext context, Result<void> result, String done) {
+/// Shows [done] or the failure in a snack bar; true when it worked. [conflict]
+/// and [forbidden] say why, where the general message would not help.
+bool reportResult(
+  BuildContext context,
+  Result<void> result,
+  String done, {
+  String? conflict,
+  String? forbidden,
+}) {
   final l10n = AppLocalizations.of(context);
   final text = switch (result) {
     Ok() => done,
+    Err(failure: ConflictFailure()) when conflict != null => conflict,
+    Err(failure: UnauthorizedFailure()) when forbidden != null => forbidden,
     Err(:final failure) => failureMessage(l10n, failure),
   };
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -52,27 +61,29 @@ Future<void> showCredentials(BuildContext context, NewCredentials c) =>
       builder: (context) {
         final l10n = AppLocalizations.of(context);
         final code = c.centerCode;
-        return AlertDialog(
-          title: Text(l10n.credentialsTitle),
-          content: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(l10n.credentialsOnce),
-                const SizedBox(height: 16),
-                if (code != null) _CopyLine(l10n.centerCodeLabel, code),
-                _CopyLine(l10n.usernameLabel, c.login),
-                _CopyLine(l10n.temporaryPasswordLabel, c.password),
-              ],
+        return SecureScreen(
+          child: AlertDialog(
+            title: Text(l10n.credentialsTitle),
+            content: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l10n.credentialsOnce),
+                  const SizedBox(height: 16),
+                  if (code != null) _CopyLine(l10n.centerCodeLabel, code),
+                  _CopyLine(l10n.usernameLabel, c.login),
+                  _CopyLine(l10n.temporaryPasswordLabel, c.password),
+                ],
+              ),
             ),
+            actions: [
+              FilledButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l10n.credentialsSaved),
+              ),
+            ],
           ),
-          actions: [
-            FilledButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(l10n.credentialsSaved),
-            ),
-          ],
         );
       },
     );
@@ -112,23 +123,30 @@ class _CopyLine extends StatelessWidget {
 }
 
 /// Reset password and disable/enable for one login.
-class AccountActions extends ConsumerWidget {
+class AccountActions extends StatelessWidget {
   const new({
-    required this.userId,
+    required this.reset,
+    required this.setDisabled,
     required this.name,
     required this.login,
     required this.disabled,
     required this.onChanged,
+    this.forbidden,
     super.key,
   });
 
-  final String userId;
+  /// Returns the temporary password.
+  final Future<Result<String>> Function() reset;
+  final Future<Result<void>> Function({required bool disabled}) setDisabled;
+
+  /// Shown when the server refuses the change.
+  final String? forbidden;
   final String name;
   final String login;
   final bool disabled;
   final VoidCallback onChanged;
 
-  Future<void> _reset(BuildContext context, WidgetRef ref) async {
+  Future<void> _reset(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final sure = await confirmAction(
       context,
@@ -137,9 +155,7 @@ class AccountActions extends ConsumerWidget {
       action: l10n.resetPassword,
     );
     if (!sure || !context.mounted) return;
-    final result = await ref
-        .read(adminRepositoryProvider)
-        .resetPassword(userId);
+    final result = await reset();
     if (!context.mounted) return;
     switch (result) {
       case Ok(:final value):
@@ -152,7 +168,7 @@ class AccountActions extends ConsumerWidget {
     }
   }
 
-  Future<void> _toggle(BuildContext context, WidgetRef ref) async {
+  Future<void> _toggle(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     if (!disabled) {
       final sure = await confirmAction(
@@ -163,26 +179,26 @@ class AccountActions extends ConsumerWidget {
       );
       if (!sure || !context.mounted) return;
     }
-    final result = await ref
-        .read(adminRepositoryProvider)
-        .setAccountDisabled(userId, disabled: !disabled);
+    final result = await setDisabled(disabled: !disabled);
     if (!context.mounted) return;
-    if (reportResult(context, result, l10n.saved)) onChanged();
+    if (reportResult(context, result, l10n.saved, forbidden: forbidden)) {
+      onChanged();
+    }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return PopupMenuButton<VoidCallback>(
       tooltip: l10n.accountActions(name),
       onSelected: (run) => run(),
       itemBuilder: (_) => [
         PopupMenuItem(
-          value: () => _reset(context, ref),
+          value: () => _reset(context),
           child: Text(l10n.resetPassword),
         ),
         PopupMenuItem(
-          value: () => _toggle(context, ref),
+          value: () => _toggle(context),
           child: Text(disabled ? l10n.enableAccount : l10n.disableAccount),
         ),
       ],

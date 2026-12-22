@@ -4,8 +4,8 @@ import 'package:centers_app/core/error/failure_message.dart';
 import 'package:centers_app/features/auth/domain/app_role.dart';
 import 'package:centers_app/features/auth/domain/auth_repository.dart';
 import 'package:centers_app/features/auth/presentation/screens/change_password_screen.dart';
-import 'package:centers_app/features/auth/presentation/screens/home_screen.dart';
 import 'package:centers_app/features/auth/presentation/widgets/account_menu.dart';
+import 'package:centers_app/features/home/presentation/home_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

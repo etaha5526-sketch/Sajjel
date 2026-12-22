@@ -1,10 +1,9 @@
+import 'package:centers_app/core/credentials.dart';
+import 'package:centers_app/core/json.dart';
 import 'package:centers_app/core/money/money.dart';
 
-typedef Json = Map<String, Object?>;
-
-List<T> _list<T>(Object? value, T Function(Json) parse) => [
-  for (final item in value as List? ?? const []) parse(item as Json),
-];
+export 'package:centers_app/core/credentials.dart';
+export 'package:centers_app/core/json.dart';
 
 final class DashboardStats {
   new fromJson(Json j)
@@ -73,7 +72,7 @@ final class CenterDetails {
       code = j['code']! as String,
       name = j['name']! as String,
       suspended = j['status'] == 'suspended',
-      members = _list(j['members'], CenterMember.fromJson),
+      members = jsonList(j['members'], CenterMember.fromJson),
       students = j['students']! as int,
       activeSubscriptions = j['active_subscriptions']! as int,
       collectedThisMonth = Money.fromPiasters(
@@ -94,15 +93,6 @@ final class CenterDetails {
   final String? planId;
   final String? planName;
   final int discountBp;
-}
-
-/// Login details shown once after creating a center or resetting a password.
-final class NewCredentials {
-  const new({required this.login, required this.password, this.centerCode});
-
-  final String login;
-  final String password;
-  final String? centerCode;
 }
 
 final class CreatedCenter {
@@ -141,15 +131,15 @@ final class StudentDetails {
       userId = j['user_id'] as String?,
       disabled = j['disabled']! as bool,
       due = Money.fromPiasters(j['due_piasters']! as int),
-      guardians = _list(
+      guardians = jsonList(
         j['guardians'],
         (g) => (name: g['name']! as String, phone: g['phone']! as String),
       ),
-      subjects = _list(
+      subjects = jsonList(
         j['subjects'],
         (s) => (name: s['name']! as String, teacher: s['teacher'] as String?),
       ),
-      payments = _list(
+      payments = jsonList(
         j['payments'],
         (p) => (
           receipt: p['receipt_number']! as String,
@@ -158,7 +148,7 @@ final class StudentDetails {
           date: p['business_date']! as String,
         ),
       ),
-      attendance = _list(
+      attendance = jsonList(
         j['attendance'],
         (a) => (
           date: a['business_date']! as String,
@@ -166,7 +156,7 @@ final class StudentDetails {
           subject: a['subject']! as String,
         ),
       ),
-      exams = _list(
+      exams = jsonList(
         j['exams'],
         (e) => (
           title: e['title']! as String,
@@ -223,7 +213,7 @@ final class PlatformPlan {
       whatsapp = Money.fromPiasters(j['whatsapp_piasters']! as int),
       aiCall = Money.fromPiasters(j['ai_call_piasters']! as int),
       centers = j['centers']! as int,
-      tiers = _list(
+      tiers = jsonList(
         j['tiers'],
         (t) => (
           above: t['above']! as int,

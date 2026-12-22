@@ -323,5 +323,321 @@
   "auditStudentRegister": "تسجيل طالب",
   "auditStudentActivate": "تفعيل حساب طالب",
   "auditStudentUpdate": "تعديل بيانات طالب",
-  "auditTeacherSignup": "تسجيل مدرس جديد"
+  "auditTeacherSignup": "تسجيل مدرس جديد",
+  "numberRule": "اكتب رقم من {min} لـ {max}.",
+  "@numberRule": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "next": "التالي",
+  "packagesTitle": "الباقات",
+  "staffTitle": "الموظفين",
+  "settingsTitle": "إعدادات السنتر",
+  "requireCodeSetting": "الطالب يفعّل حسابه بكود",
+  "requireCodeHint": "لو قفلتها، أي حد معاه كود السنتر ورقم الطالب يقدر يفعّل الحساب.",
+  "teachersAttendanceSetting": "المدرس يقدر يسجل الحضور",
+  "absenceSetting": "الغياب يخصم حصة من الباقة",
+  "absenceHint": "بيتطبق على الاشتراكات اللي بعدد حصص.",
+  "endingAlertTitle": "تنبيه قرب انتهاء الاشتراك",
+  "endingSessionsLabel": "لما يفضل كام حصة",
+  "endingDaysLabel": "لما يفضل كام يوم",
+  "guardianReportTitle": "تقرير ولي الأمر الأسبوعي",
+  "dayLabel": "اليوم",
+  "timeLabel": "الساعة",
+  "addStaff": "إضافة موظف",
+  "noStaff": "مفيش موظفين لسه.",
+  "permissionsTitle": "الصلاحيات",
+  "permissionsOf": "صلاحيات {name}",
+  "@permissionsOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noPermissions": "من غير صلاحيات",
+  "lockedByPlatform": "الحساب ده قفلته إدارة المنصة. كلّمها عشان تفتحه.",
+  "permStudentsRead": "يشوف الطلبة",
+  "permStudentsWrite": "يضيف ويعدّل الطلبة",
+  "permAttendanceRecord": "يسجل الحضور",
+  "permAttendanceEdit": "يعدّل الحضور",
+  "permCatalogManage": "يدير المواد والأسعار والمواعيد",
+  "permTeachersInvite": "يدعو مدرسين",
+  "permPaymentsCollect": "يستلم فلوس",
+  "permPaymentsVoid": "يلغي دفعات",
+  "permReceiptsPrint": "يطبع إيصالات",
+  "permAccountingView": "يشوف الحسابات",
+  "permExamsManage": "يدير الامتحانات والدرجات",
+  "permCashboxManage": "يدير الخزنة",
+  "permGuardiansManage": "يدير أولياء الأمور",
+  "permReportsView": "يشوف التقارير",
+  "subjectTitle": "المادة",
+  "addSubject": "إضافة مادة",
+  "editSubject": "تعديل المادة",
+  "subjectNameLabel": "اسم المادة",
+  "gradeOptional": "الصف (اختياري)",
+  "noTeacherYet": "من غير مدرس",
+  "teachersNotLoaded": "مقدرناش نحمّل المدرسين، فالمدرس هيفضل زي ما هو.",
+  "subjectExists": "في مادة بنفس الاسم والصف والمدرس.",
+  "noSubjects": "مفيش مواد لسه.",
+  "noPricesYet": "من غير سعر",
+  "removeSubject": "حذف المادة",
+  "removeSubjectBody": "{name} هتتشال من المواد ومواعيدها هتتمسح وتسجيل الطلبة فيها هينتهي. الحضور والمدفوعات القديمة هتفضل.",
+  "@removeSubjectBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subjectInPackage": "المادة دي جوه باقة شغالة. شيلها من الباقة الأول.",
+  "pricesTitle": "الأسعار",
+  "addPrice": "إضافة سعر",
+  "priceModelLabel": "طريقة الدفع",
+  "priceMonthly": "اشتراك شهري",
+  "pricePerSession": "بالحصة",
+  "priceBundleModel": "عدد حصص",
+  "priceBundle": "{count} حصة خلال {days} يوم",
+  "@priceBundle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsCountLabel": "عدد الحصص",
+  "validityDaysLabel": "صالحة كام يوم",
+  "priceChangeHint": "السعر الجديد على الاشتراكات الجديدة بس. القديمة بتفضل بسعرها.",
+  "removePrice": "حذف السعر",
+  "removePriceBody": "مش هينفع تبيع «{name}» تاني. الاشتراكات القديمة هتفضل شغالة.",
+  "@removePriceBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsTitle": "المجموعات",
+  "groupLabel": "المجموعة",
+  "groupNameLabel": "اسم المجموعة",
+  "addGroup": "إضافة مجموعة",
+  "renameGroup": "تغيير اسم المجموعة",
+  "removeGroup": "حذف المجموعة",
+  "removeGroupBody": "مجموعة {name} ومواعيدها هتتمسح.",
+  "@removeGroupBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupExists": "في مجموعة بنفس الاسم.",
+  "groupHasStudents": "المجموعة فيها طلبة. انقلهم الأول.",
+  "noGroups": "مفيش مجموعات. كل الطلبة مع بعض.",
+  "timetableTitle": "المواعيد الأسبوعية",
+  "addSlot": "إضافة ميعاد",
+  "removeSlot": "حذف الميعاد",
+  "noSlots": "مفيش مواعيد لسه.",
+  "slotLine": "{day} من {start} لـ {end}",
+  "@slotLine": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesLabel": "المدة بالدقايق",
+  "wholeSubject": "كل الطلبة",
+  "slotOverlaps": "في ميعاد تاني لنفس الطلبة في الوقت ده.",
+  "teacherBusy": "الميعاد اتحفظ، بس المدرس عنده مادة تانية في نفس الوقت.",
+  "addPackage": "إضافة باقة",
+  "editPackage": "تعديل الباقة",
+  "packageExists": "في باقة بنفس الاسم.",
+  "noPackages": "مفيش باقات لسه.",
+  "packageLine": "{price} · صالحة {days} يوم",
+  "@packageLine": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "packageSplitHint": "اختار المواد، وحدد كل مادة ليها كام في المية من سعر الباقة.",
+  "shareOf": "نسبة {name} %",
+  "@shareOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareRule": "اكتب نسبة أكبر من 0.",
+  "packageNeedsSubject": "اختار مادة واحدة على الأقل.",
+  "splitRule": "مجموع النسب لازم يكون 100%.",
+  "splitTotal": "المجموع: {percent}%",
+  "@splitTotal": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "removePackageBody": "باقة {name} مش هتتباع تاني. الاشتراكات القديمة هتفضل شغالة.",
+  "@removePackageBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteTeacher": "دعوة مدرس",
+  "inviteCodeHint": "المدرس هيلاقي الرقم ده في أول صفحة في التطبيق.",
+  "inviteConfirm": "هتبعت دعوة لـ {name}. اتأكد إن ده المدرس اللي تقصده.",
+  "@inviteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherShareLabel": "نسبة المدرس %",
+  "teacherShareHint": "المدرس هيشوفها قبل ما يوافق. تقدر تسيبها فاضية وتحددها بعدين.",
+  "sendInvitation": "إرسال الدعوة",
+  "invitationSent": "الدعوة اتبعتت.",
+  "teacherAlreadyMember": "المدرس ده موجود في السنتر فعلاً.",
+  "teacherAlreadyInvited": "في دعوة مفتوحة للمدرس ده.",
+  "invitationsTitle": "الدعوات",
+  "invitationPending": "مستنية رد لحد {date}",
+  "@invitationPending": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationAccepted": "اتقبلت",
+  "invitationRejected": "اترفضت",
+  "invitationCancelled": "اتلغت",
+  "invitationExpired": "مدتها انتهت",
+  "cancelInvitation": "إلغاء الدعوة",
+  "cancelInvitationBody": "دعوة {name} هتتلغي ومش هيقدر يقبلها.",
+  "@cancelInvitationBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noCenterTeachers": "مفيش مدرسين في السنتر لسه.",
+  "noShareYet": "نسبة المدرس لسه متحددتش",
+  "shareLine": "نسبة المدرس {percent}%",
+  "@shareLine": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "shareUpcoming": "{percent}% من {date}",
+  "@shareUpcoming": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "editShare": "تعديل النسبة",
+  "shareScopeLabel": "النسبة دي على",
+  "allHisSubjects": "كل مواده",
+  "shareBackToGeneral": "سيبها فاضية عشان المادة ترجع للنسبة العامة.",
+  "startsLabel": "تبدأ من",
+  "fromToday": "من النهارده",
+  "fromNextMonthStart": "من أول الشهر الجاي",
+  "shareChangeHint": "المدرس هيوصله تنبيه بالتغيير. الحسابات القديمة مش هتتغير.",
+  "removeTeacher": "إزالة المدرس من السنتر",
+  "removeTeacherBody": "{name} مش هيشوف بيانات السنتر تاني. الحسابات القديمة هتفضل.",
+  "@removeTeacherBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherHasSubjects": "المدرس عليه مواد. غيّر مدرس المواد دي الأول.",
+  "myCenters": "السناتر بتاعتي",
+  "noMyCenters": "لسه مفيش سناتر. ابعت رقمك للسنتر عشان يدعوك.",
+  "subjectsCount": "عدد المواد: {count}",
+  "@subjectsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "switchCenter": "تغيير السنتر",
+  "shareChanged": "{name} غيّر نسبتك.",
+  "@shareChanged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accept": "قبول",
+  "reject": "رفض",
+  "acceptBody": "هتنضم لـ {name}. {terms}.",
+  "@acceptBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "terms": {
+        "type": "String"
+      }
+    }
+  },
+  "rejectBody": "هترفض دعوة {name}. يقدروا يبعتوا دعوة تانية.",
+  "@rejectBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationClosed": "الدعوة دي مبقتش مفتوحة.",
+  "auditSubjectSave": "حفظ مادة",
+  "auditSubjectArchive": "حذف مادة",
+  "auditSubjectPrice": "تغيير سعر مادة",
+  "auditPackageSave": "حفظ باقة سنتر",
+  "auditPackageArchive": "حذف باقة سنتر",
+  "auditGroupSave": "حفظ مجموعة",
+  "auditGroupArchive": "حذف مجموعة",
+  "auditSchedule": "تغيير المواعيد",
+  "auditTeacherInvite": "دعوة مدرس",
+  "auditTeacherInviteCancel": "إلغاء دعوة مدرس",
+  "auditTeacherInviteAccept": "مدرس قبل الدعوة",
+  "auditTeacherInviteReject": "مدرس رفض الدعوة",
+  "auditTeacherShare": "تغيير نسبة مدرس",
+  "auditTeacherRemove": "إزالة مدرس من سنتر"
 }
