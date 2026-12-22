@@ -120,6 +120,13 @@ QUERIES = [
     ("Money: students to renew (page of 50)", "w1.1", READ_BUDGET_MS, "select * from renewals()"),
     ("Money: sell a bundle and collect", "w1.1", READ_BUDGET_MS,
      "select * from sell_subscription('{student}', gen_random_uuid(), (select id from subject_prices where subject_id = '{subject}' and model = 'session_bundle' and valid_to is null), p_pay_piasters => 100)"),
+    ("احسبلي: one teacher, open month (RPC)", "o1", 150, f"select calc_report({C}, '{{teacher}}', {MONTH}, {TODAY})"),
+    ("احسبلي: one teacher, last month, closed (RPC)", "o1", 50,
+     f"select calc_report({C}, '{{teacher}}', ({MONTH} - interval '1 month')::date, {MONTH} - 1)"),
+    ("احسبلي: one teacher, any 90 days (RPC)", "o1", 300, f"select calc_report({C}, '{{teacher}}', {TODAY} - 90, {TODAY})"),
+    ("احسبلي: the center's month (RPC)", "o1", READ_BUDGET_MS, "select accounting_month()"),
+    ("احسبلي: the teacher's dues (RPC)", "t{tn}", READ_BUDGET_MS, "select my_dues()"),
+    ("احسبلي: pay a teacher", "o1", READ_BUDGET_MS, "select pay_teacher('{teacher}', 100, 'cash', gen_random_uuid())"),
     ("Admin: teachers (page of 30)", "a1", READ_BUDGET_MS, "select * from admin_teachers()"),
     ("Admin: audit log (page of 50)", "a1", READ_BUDGET_MS, "select * from admin_audit()"),
 ]

@@ -107,8 +107,10 @@ create temp table se as
 create index on se (c, j, g); analyze se;
 insert into public.class_sessions (id, center_id, subject_id, group_id, teacher_user_id, starts_at, ends_at, business_date, status)
   select id, pg_temp.k('c' || c), subject, pg_temp.k('gr' || c || '.' || j || '.' || g), teacher,
-         (d + time '12:00' + make_interval(hours => j)) at time zone 'Africa/Cairo', (d + time '13:30' + make_interval(hours => j)) at time zone 'Africa/Cairo',
-         d, case when d = :'today'::date then 'scheduled' else 'closed' end::public.session_status from se;
+         at, at + interval '90 minutes',
+         d, case when d = :'today'::date then 'scheduled' else 'closed' end::public.session_status
+  -- Today's have started at any hour the script runs.
+  from se cross join lateral (select (d + case when d = :'today'::date then time '00:00' + make_interval(secs => j) else time '12:00' + make_interval(hours => j) end) at time zone 'Africa/Cairo' as at) t;
 -- Today's sessions start empty, so attendance writes can be measured.
 insert into public.attendance (center_id, session_id, business_date, subject_id, student_id, status, method, coverage, subscription_id, recorded_at)
   select pg_temp.k('c' || se.c), se.id, se.d, se.subject, en.student, x.status, 'scan',
@@ -171,11 +173,17 @@ insert into public.center_daily_stats (center_id, business_date, present_count, 
 insert into public.center_daily_stats (center_id, business_date, collected_piasters)
   select center_id, business_date, sum(amount_piasters) from public.cashbox_transactions group by 1, 2
   on conflict (center_id, business_date) do update set collected_piasters = excluded.collected_piasters;
-insert into public.teacher_monthly_stats (center_id, month, teacher_user_id, gross_piasters, teacher_piasters, center_piasters)
-  select center_id, date_trunc('month', business_date)::date, teacher_user_id, sum(gross_piasters), sum(teacher_piasters), sum(center_piasters)
-  from public.revenue_allocations group by 1, 2, 3;
+-- Each teacher took half of every finished month, on its last day.
+insert into public.cashbox_transactions (center_id, business_date, kind, method, amount_piasters, teacher_user_id, created_by)
+  select center_id, (date_trunc('month', business_date) + interval '1 month')::date - 1, 'teacher_payout', 'cash', -sum(teacher_piasters) / 2, teacher_user_id, center_owner
+  from public.revenue_allocations r join lateral (select m.user_id as center_owner from public.center_members m where m.center_id = r.center_id and m.role = 'center_owner') o on true
+  where business_date < date_trunc('month', :'today'::date) group by center_id, date_trunc('month', business_date), teacher_user_id, center_owner;
 
 set session_replication_role = origin;
+
+-- Finished months close as they do at night.
+analyze;
+select sum(private.close_months(id, (date_trunc('month', :'today'::date) - interval '1 month')::date)) as closed_months from public.centers;
 
 -- ------------------------------------------------------------------ checks
 create function pg_temp.must_be_zero(p_what text, p_sql text) returns void language plpgsql as $$
@@ -202,3 +210,4 @@ end $$;
 select pg_temp.must_be_zero('payments = cashbox', 'select 1 from public.payments p left join public.cashbox_transactions t on t.payment_id = p.id where t.amount_piasters is distinct from p.amount_piasters');
 select pg_temp.must_be_zero('payments = allocations', 'select 1 from public.payments p left join (select payment_id, sum(gross_piasters) g from public.revenue_allocations group by 1) a on a.payment_id = p.id where a.g is distinct from p.amount_piasters');
 select pg_temp.must_be_zero('session dates', 'select 1 from public.class_sessions where business_date <> (starts_at at time zone ''Africa/Cairo'')::date');
+select pg_temp.must_be_zero('money reconciles', 'select r.* from (select id from public.centers order by code limit 20) c cross join lateral private.reconcile(c.id, ''-infinity'') r');

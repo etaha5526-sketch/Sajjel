@@ -53,8 +53,35 @@ select case when
   and (select paid_piasters <= price_piasters from public.subscriptions)
   and (select sum(amount_piasters) from public.payments) = (select paid_piasters from public.subscriptions)
   and (select sum(amount_piasters) from public.payments) = (select sum(gross_piasters) from public.revenue_allocations)
-  and (select sum(amount_piasters) from public.payments) = (select sum(amount_piasters) from public.cashbox_transactions)
+  and (select sum(amount_piasters) from public.payments) = (select sum(amount_piasters) from public.cashbox_transactions where kind = 'payment')
   then 'OK ' || (select count(*) || ' payments, ' || sum(amount_piasters) || ' piasters' from public.payments) else 'MISMATCH' end;
+SQL
+)
+echo "$result"
+[[ "$result" == OK* ]]
+
+# Two staff paying the same teacher at once can never pay more than his dues.
+docker exec -i supabase_db_centers_app sh -c 'cat > /tmp/payout.sql' <<'SQL'
+\set amount random(1000, 3000)
+begin;
+select tests.as_user('ownerA');
+select public.pay_teacher(tests.id('teacherT'), :amount, 'cash', gen_random_uuid());
+commit;
+SQL
+stopped=$( { bench -t 20 -f /tmp/payout.sql || true; } | grep -c "more than what he is owed" || true)
+echo "clients stopped by the balance check: $stopped"
+[[ "$stopped" -gt 0 ]]
+# The nightly jobs, twice at once.
+db -c "update public.centers set created_at = now() - interval '70 days'"
+db -c 'call private.close_all_due_months()' & db -c 'call private.close_all_due_months()' && wait $!
+db -c 'call private.reconcile_all()'
+result=$(db <<'SQL'
+select case when
+  (select balance from private.teacher_balances(tests.id('A'), tests.id('teacherT'))) between 0 and 2999
+  and (select count(*) from public.monthly_closings) >= 2 and not exists (select 1 from private.job_problems)
+  and not exists (select 1 from public.centers c cross join lateral private.reconcile(c.id, '-infinity'))
+  then 'OK ' || (select count(*) || ' payouts, left ' || (select balance from private.teacher_balances(tests.id('A'), tests.id('teacherT'))) from public.cashbox_transactions where kind = 'teacher_payout')
+       || ', ' || (select count(*) from public.monthly_closings) || ' months closed' else 'MISMATCH' end;
 SQL
 )
 echo "$result"

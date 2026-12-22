@@ -26,6 +26,9 @@ begin
                       || coalesce(' left ' || (e ->> 'cash_left_piasters'), '')
                from jsonb_array_elements(j) with ordinality x (e, n) order by n);
 end $$;
+-- [n] minutes ago, but never yesterday: the tests also run just after midnight.
+create function tests.ago(n integer) returns timestamptz language sql security definer as $$
+  select greatest(now() - make_interval(mins => n), private.center_today(tests.id('A'))::timestamp at time zone 'Africa/Cairo' + make_interval(secs => 60 - n)) $$;
 grant execute on all functions in schema tests to public;
 insert into public.staff_permissions (center_id, user_id, permission) values
   (tests.id('A'), tests.id('staffA3'), 'attendance.record'), (tests.id('A'), tests.id('staffA1'), 'attendance.edit');
@@ -43,11 +46,11 @@ from generate_series(1, 8) n;
 select tests.keep('out', (select student_id from public.register_student('Elsewhere')));
 select public.enroll_student(tests.id('S1'), tests.id('chem'));
 select public.sell_subscription(tests.id(s), gen_random_uuid(), tests.id('pBundle')) from unnest(array['S1', 'S8']) s;
-select tests.keep('s1', public.create_session(tests.id('phys'), now() - interval '1 hour', 60, tests.id('g1')));
-select tests.keep('s2', public.create_session(tests.id('phys'), now() - interval '10 minutes', 60, tests.id('g1')));
-select tests.keep('s3', public.create_session(tests.id('phys'), now() - interval '5 minutes', 60, tests.id('g1')));
-select tests.keep('s4', public.create_session(tests.id('phys'), now() - interval '4 minutes', 60, tests.id('g1')));
-select tests.keep('c1', public.create_session(tests.id('chem'), now() - interval '5 minutes', 60));
+select tests.keep('s1', public.create_session(tests.id('phys'), tests.ago(60), 60, tests.id('g1')));
+select tests.keep('s2', public.create_session(tests.id('phys'), tests.ago(10), 60, tests.id('g1')));
+select tests.keep('s3', public.create_session(tests.id('phys'), tests.ago(5), 60, tests.id('g1')));
+select tests.keep('s4', public.create_session(tests.id('phys'), tests.ago(4), 60, tests.id('g1')));
+select tests.keep('c1', public.create_session(tests.id('chem'), tests.ago(5), 60));
 select tests.keep('later', public.create_session(tests.id('phys'), now() + interval '3 days', 60, tests.id('g1')));
 select tests.as_user('ownerB');
 select tests.keep('physB', public.save_subject('Physics B'));

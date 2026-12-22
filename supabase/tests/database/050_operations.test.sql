@@ -103,7 +103,10 @@ insert into public.teacher_monthly_stats (center_id, month, teacher_user_id, gro
 values (tests.id('A'), '2026-01-01', tests.id('teacherT'), 10, 6, 4);
 select throws_ok($$insert into public.monthly_closings (center_id, month, closed_by) values (tests.id('A'), date_trunc('month', private.center_today(tests.id('A')))::date, tests.id('ownerA'))$$,
   'PT409', null, 'the current month cannot be closed');
+insert into public.teacher_subject_monthly_stats (center_id, month, teacher_user_id, subject_id, gross_piasters, teacher_piasters, center_piasters)
+select center_id, '2026-01-01', tests.id('teacherT'), id, 10, 6, 4 from public.subjects where center_id = tests.id('A') order by subjects.id limit 1;
 insert into public.monthly_closings (center_id, month, closed_by) values (tests.id('A'), '2026-01-01', tests.id('ownerA'));
+select throws_ok('update public.teacher_subject_monthly_stats set unpaid_piasters = 1', 'PT409', null, 'so are the figures per subject');
 select throws_ok('update public.teacher_monthly_stats set paid_out_piasters = 1', 'PT409', null, 'stats of a closed month are frozen');
 select throws_ok('delete from public.teacher_monthly_stats', 'PT409', null, '... and cannot be deleted');
 select throws_ok($$insert into public.teacher_monthly_stats (center_id, month, teacher_user_id) values (tests.id('A'), '2026-01-01', tests.id('teacherT2'))$$, 'PT409', null, '... or added to');
@@ -161,7 +164,8 @@ insert into m values
   ('message_templates',         '{guardians.manage}',                              false, 0, 0, 1),
   ('notification_outbox',       '{guardians.manage}',                              false, 0, 0, 0),
   ('center_daily_stats',        '{reports.view}',                                  false, 0, 0, 0),
-  ('teacher_monthly_stats',     '{accounting.view}',                               false, 1, 0, 0),
+  ('teacher_monthly_stats',     '{accounting.view}',                               false, 0, 0, 0),
+  ('teacher_subject_monthly_stats', '{accounting.view}',                           false, 0, 0, 0),
   ('monthly_closings',          '{accounting.view}',                               false, 0, 0, 0),
   ('platform_plans',            '{}',                                              false, 0, 0, 1),
   ('platform_plan_versions',    '{}',                                              false, 0, 0, 1),
@@ -235,8 +239,8 @@ select ok((select (summary ->> 'absence_consumes_session')::boolean from public.
 select tests.as_postgres();
 create temp table calls (who text, attendance text, report text);
 insert into calls values
-  ('ownerA', 'PT422', 'PT501'), ('s:attendance.record', 'PT422', 'PT403'), ('s:accounting.view', 'PT403', 'PT501'),
-  ('s:attendance.edit', 'PT403', 'PT403'), ('teacherT', 'PT422', 'PT501'), ('teacherT2', 'PT403', 'PT403'),
+  ('ownerA', 'PT422', 'ok'), ('s:attendance.record', 'PT422', 'PT403'), ('s:accounting.view', 'PT403', 'ok'),
+  ('s:attendance.edit', 'PT403', 'PT403'), ('teacherT', 'PT422', 'ok'), ('teacherT2', 'PT403', 'PT403'),
   ('studentSA', 'PT403', 'PT403'), ('ownerB', 'PT403', 'PT403'), ('staffB1', 'PT403', 'PT403'), ('admin', 'PT403', 'PT403');
 grant select on calls to authenticated;
 create function tests.code_of(p_who text, p_sql text) returns text language plpgsql as $$
