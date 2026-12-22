@@ -68,6 +68,10 @@ abstract interface class AuthRepository {
   /// Signs out this device, or every device when [everywhere] is true.
   Future<void> signOut({bool everywhere = false});
 
+  /// Asks the server whether this session still exists and signs out here if
+  /// it does not. Does nothing when offline or signed out.
+  Future<void> verifySession();
+
   /// Id of the verified TOTP factor, or null if none is enrolled yet.
   Future<Result<String?>> verifiedTotpFactor();
 

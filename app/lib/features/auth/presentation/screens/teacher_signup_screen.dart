@@ -1,7 +1,9 @@
+import 'package:centers_app/core/config/app_providers.dart';
 import 'package:centers_app/core/error/failure.dart';
 import 'package:centers_app/core/result/result.dart';
 import 'package:centers_app/features/auth/presentation/auth_providers.dart';
 import 'package:centers_app/features/auth/presentation/widgets/auth_form.dart';
+import 'package:centers_app/features/auth/presentation/widgets/captcha.dart';
 import 'package:centers_app/features/auth/presentation/widgets/new_password_fields.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +26,7 @@ class _TeacherSignupScreenState extends ConsumerState<TeacherSignupScreen> {
   final _username = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
+  final _captcha = CaptchaController();
   bool _busy = false;
   Failure? _failure;
 
@@ -32,16 +35,20 @@ class _TeacherSignupScreenState extends ConsumerState<TeacherSignupScreen> {
     for (final c in [_name, _phone, _username, _password, _confirm]) {
       c.dispose();
     }
+    _captcha.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
     if (_busy || !_form.currentState!.validate()) return;
+    if (ref.read(appEnvProvider).captchaEnabled && _captcha.token == null) {
+      setState(() => _failure = const CaptchaFailure());
+      return;
+    }
     setState(() {
       _busy = true;
       _failure = null;
     });
-    // TODO(P1-1): pass the Turnstile token once the CAPTCHA widget lands.
     final result = await ref
         .read(authRepositoryProvider)
         .signUpTeacher(
@@ -49,8 +56,10 @@ class _TeacherSignupScreenState extends ConsumerState<TeacherSignupScreen> {
           password: _password.text,
           fullName: _name.text,
           phone: _phone.text,
+          captchaToken: _captcha.token,
         );
     if (!mounted) return;
+    if (result is Err) _captcha.reset();
     setState(() {
       _busy = false;
       if (result case Err(:final failure)) _failure = failure;
@@ -102,6 +111,7 @@ class _TeacherSignupScreenState extends ConsumerState<TeacherSignupScreen> {
                 onSubmitted: _submit,
               ),
               const SizedBox(height: 24),
+              CaptchaBox(controller: _captcha, env: ref.watch(appEnvProvider)),
               FailureText(_failure),
               SubmitButton(
                 label: l10n.createAccount,

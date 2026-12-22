@@ -1,6 +1,9 @@
 import 'package:centers_app/app/app.dart';
 import 'package:centers_app/core/config/app_env.dart';
 import 'package:centers_app/core/config/app_flavor.dart';
+import 'package:centers_app/core/config/app_providers.dart';
+import 'package:centers_app/core/logging/app_log.dart';
+import 'package:centers_app/core/security/lock_store.dart';
 import 'package:centers_app/core/supabase/secure_session_storage.dart';
 import 'package:centers_app/features/auth/data/supabase_auth_repository.dart';
 import 'package:centers_app/features/auth/presentation/auth_providers.dart';
@@ -21,6 +24,18 @@ Future<void> bootstrap({
     // Fail fast on misconfigured builds. Never print values.
     throw StateError('Invalid build configuration: ${problems.join('; ')}');
   }
+  await AppLog.run(
+    dsn: env.sentryDsn,
+    environment: env.environment.name,
+    app: () => _start(env, flavor, routerProvider),
+  );
+}
+
+Future<void> _start(
+  AppEnv env,
+  AppFlavor flavor,
+  Provider<GoRouter> routerProvider,
+) async {
   final supabase = await Supabase.initialize(
     url: env.supabaseUrl,
     publishableKey: env.supabasePublishableKey,
@@ -31,11 +46,13 @@ Future<void> bootstrap({
     ),
     debug: false,
   );
+  final lockRecord = await const SecureLockStore().read();
   runApp(
     ProviderScope(
       overrides: [
         appEnvProvider.overrideWithValue(env),
         appFlavorProvider.overrideWithValue(flavor),
+        initialLockRecordProvider.overrideWithValue(lockRecord),
         authRepositoryProvider.overrideWithValue(
           SupabaseAuthRepository(supabase.client),
         ),
@@ -44,11 +61,3 @@ Future<void> bootstrap({
     ),
   );
 }
-
-final appEnvProvider = Provider<AppEnv>(
-  (ref) => throw UnimplementedError('Overridden in bootstrap'),
-);
-
-final appFlavorProvider = Provider<AppFlavor>(
-  (ref) => throw UnimplementedError('Overridden in bootstrap'),
-);

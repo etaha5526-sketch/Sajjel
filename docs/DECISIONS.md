@@ -134,3 +134,14 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 - AI-call consent reuses `guardian_consents` (channel `ai_call`) instead of a separate table.
 - RPCs whose logic is not built yet check authorization and input, then answer 501.
 **Consequences:** Writing RPCs come with each module; until then these tables are read-only for clients.
+
+## ADR-0025 — Device protections and error reports in the app (2026-12-22)
+**Context:** CLAUDE.md §6 and §7 ask for an idle lock, screenshot blocking, root checks, forced logout, CAPTCHA and error reports without personal data.
+**Decision:**
+- Screenshot blocking and root checks are a small method channel in `MainActivity.kt` instead of plugins: little code, no extra dependency with deep device access. They are heuristics; the server never trusts them.
+- Every password field blocks screenshots while on screen, and the whole admin app always does. New screens with finance or student data wrap themselves in `SecureScreen`.
+- The idle lock hides the app instead of leaving the screen, so a half-filled form survives. Its last-activity time is in the keystore; a missing record or a clock set back locks.
+- Forced logout: the app asks the server whether its session still exists at start and each time it returns to the front. In between, a revoked session dies with its access token (15 minutes at most).
+- Turnstile runs in a web view limited to its own page and `challenges.cloudflare.com`. A build for a hosted project without a site key refuses to start, and so does prod with a Cloudflare test key.
+- `AppLog` accepts only fixed event names and short codes, no free text. Sentry removes user, request, breadcrumbs, device name and exception messages; with an empty DSN it is off.
+**Consequences:** Crash reports show the type and place of an error, not its message. Crashes in Android's own code are reported by Sentry's native part and do not pass the Dart filter; review them before launch (step 19). iOS has no screenshot blocking or jailbreak check yet (P0-1).

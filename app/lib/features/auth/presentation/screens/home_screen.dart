@@ -1,15 +1,14 @@
-import 'package:centers_app/core/error/failure.dart';
 import 'package:centers_app/core/result/result.dart';
+import 'package:centers_app/core/widgets/async_result_view.dart';
 import 'package:centers_app/features/auth/domain/app_role.dart';
 import 'package:centers_app/features/auth/domain/auth_repository.dart';
 import 'package:centers_app/features/auth/domain/auth_status.dart';
 import 'package:centers_app/features/auth/presentation/auth_providers.dart';
-import 'package:centers_app/features/auth/presentation/auth_routes.dart';
+import 'package:centers_app/features/auth/presentation/widgets/account_menu.dart';
 import 'package:centers_app/features/auth/presentation/widgets/auth_form.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 final FutureProvider<Result<Profile>> profileProvider =
@@ -35,38 +34,16 @@ class HomeScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final status = ref.watch(authStatusProvider);
     if (status is! SignedIn) return const SizedBox.shrink();
-    final profile = ref.watch(profileProvider);
-    final repo = ref.read(authRepositoryProvider);
 
     return AuthPage(
       title: roleLabel(l10n, status.role),
-      actions: [
-        PopupMenuButton<String>(
-          onSelected: (v) => switch (v) {
-            'password' => context.push(AuthRoutes.changePassword),
-            'all' => repo.signOut(everywhere: true),
-            _ => repo.signOut(),
-          },
-          itemBuilder: (context) => [
-            PopupMenuItem(
-              value: 'password',
-              child: Text(l10n.changePasswordTitle),
-            ),
-            PopupMenuItem(value: 'out', child: Text(l10n.signOut)),
-            PopupMenuItem(value: 'all', child: Text(l10n.signOutEverywhere)),
-          ],
-        ),
-      ],
+      actions: const [AccountMenu()],
       children: [
-        switch (profile) {
-          AsyncData(value: Ok(:final value)) => _ProfileView(
-            profile: value,
-            role: status.role,
-          ),
-          AsyncData(value: Err(:final failure)) => _Retry(failure),
-          AsyncError() => const _Retry(UnexpectedFailure()),
-          _ => const Center(child: CircularProgressIndicator()),
-        },
+        AsyncResultView(
+          value: ref.watch(profileProvider),
+          onRetry: () => ref.invalidate(profileProvider),
+          builder: (context, profile) => _ProfileView(profile: profile),
+        ),
         if (status.role == AppRole.platformAdmin) ...[
           const SizedBox(height: 16),
           Text(l10n.adminUsesAdminApp, textAlign: TextAlign.center),
@@ -77,10 +54,9 @@ class HomeScreen extends ConsumerWidget {
 }
 
 class _ProfileView extends StatelessWidget {
-  const new({required this.profile, required this.role});
+  const new({required this.profile});
 
   final Profile profile;
-  final AppRole role;
 
   @override
   Widget build(BuildContext context) {
@@ -137,26 +113,6 @@ class _ProfileView extends StatelessWidget {
             ),
           ),
         ],
-      ],
-    );
-  }
-}
-
-class _Retry extends ConsumerWidget {
-  const new(this.failure);
-
-  final Failure failure;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        FailureText(failure),
-        OutlinedButton(
-          onPressed: () => ref.invalidate(profileProvider),
-          child: Text(AppLocalizations.of(context).retry),
-        ),
       ],
     );
   }

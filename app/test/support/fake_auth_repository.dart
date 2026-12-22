@@ -29,6 +29,9 @@ class FakeAuthRepository implements AuthRepository {
   AuthStatus onSignIn = signedIn(AppRole.teacher);
 
   Profile profile = const Profile(displayName: 'Test User');
+
+  /// The server ended this session (password reset, disabled account).
+  bool sessionEnded = false;
   String? verifiedFactor;
   final calls = <String>[];
 
@@ -109,6 +112,11 @@ class FakeAuthRepository implements AuthRepository {
   Future<void> signOut({bool everywhere = false}) async {
     calls.add(everywhere ? 'signOutEverywhere' : 'signOut');
     emit(const SignedOut());
+  }
+
+  @override
+  Future<void> verifySession() async {
+    if (sessionEnded) await signOut();
   }
 
   @override

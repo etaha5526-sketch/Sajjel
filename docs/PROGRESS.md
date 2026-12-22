@@ -99,9 +99,9 @@ cd app && flutter run --flavor admin -t lib/main_admin.dart --dart-define-from-f
 ### Open issues (tracked TODOs)
 | ID | Issue | Owner |
 |---|---|---|
-| P1-1 | CAPTCHA widget (Cloudflare Turnstile) in the app for teacher signup and student activation. The server already requires a token outside `local` (fails closed), so **signup/activation will not work on staging/prod until this lands**. | Dev, before staging |
+| P1-1 | **App widget done (step 6).** Still open: real Turnstile site key and secret for staging and prod, and a check of the widget on a real phone. | Owner + Dev, before staging |
 | P1-2 | Alert the center owner about repeated lockouts (now only audited as `auth.lockout`). Needs the notification outbox (later phase). | Dev, notifications phase |
-| P1-3 | `FLAG_SECURE`/screenshot protection on password screens; inactivity auto-lock with biometrics for owner/staff/admin; root/jailbreak checks (block in admin flavor). | Dev, Phase 2 |
+| P1-3 | **Done on Android (step 6).** iOS part moves to P0-1. | Closed |
 | P1-4 | Admin UI for centers (create/suspend), staff management UI for owners, reset-password UI. Backend is done and tested. | Dev, Phase 2 |
 | P1-5 | **dev: secrets set, functions and migrations deployed (2026-12-21); Auth dashboard settings applied (2026-12-22). Still open on dev: first admin, to be created when the admin app can enroll TOTP right away.** Hosted projects: set `IDENTITY_PEPPER` (≥ 32 random chars, never change after accounts exist), `TURNSTILE_SECRET_KEY`, `APP_ENV`, `ALLOWED_ORIGINS`; enable the custom access token hook; enable `Sb-Forwarded-For` trust in Auth settings; turn on leaked-password protection if the plan allows. | Owner + Dev, with P0-5 |
 | P1-6 | `EXPLAIN (ANALYZE, BUFFERS)` of the policy helpers at seeded volume (500 centers, 50k students) and record in PERF_BASELINE. | Dev, before release |
@@ -146,5 +146,14 @@ Follows the 20-step roadmap agreed with the owner; it covers part of the phase p
 - Migration `20261222200000`: faster lookup of a student's published exams.
 - Not here: load with many clients at once (k6, steps 11 and 19).
 
-## Next: roadmap step 6 — app gaps
-CAPTCHA widget, password strength meter, idle lock with biometrics, forced logout, screenshot protection, root/jailbreak checks, Sentry, PII-free logger, Cairo dates, shared loading/empty/error widgets, Dependabot.
+## Roadmap step 6 — App gaps
+
+- Owner decision A36: only the platform admin resets a student's password. Migration `20261222210000`, function `account-reset-password`; the staff permission `students.reset_password` is retired.
+- App: Turnstile widget, password strength meter, idle lock with optional fingerprint or face, forced logout, screenshot blocking, root checks, Sentry (off without a DSN), logger without free text, Cairo dates, shared loading/empty/error widgets (ADR-0025, A37, A38).
+- Dependabot opens grouped weekly updates; CI must pass before a merge.
+- pgTAP: **821 tests** in total; the function contract test covers staff and owner being refused.
+- Not verified on a device yet: Turnstile page, biometrics, screenshot blocking and root checks. They need a phone; first chance is the APK after step 7.
+- Open: iOS side (P0-1), Sentry DSN and real Turnstile keys from the owner.
+
+## Next: roadmap step 7 — admin screens
+First admin on dev, centers (create, suspend), student password reset by center code and number.

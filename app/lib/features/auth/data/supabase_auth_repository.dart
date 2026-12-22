@@ -142,6 +142,24 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> verifySession() async {
+    final session = _client.auth.currentSession;
+    // An expired token is refreshed by the client, which signs out by itself
+    // when the refresh token was revoked.
+    if (session == null || session.isExpired) return;
+    try {
+      await _client.auth.getUser().timeout(_timeout);
+    } on AuthException catch (e) {
+      const ended = {'session_not_found', 'user_not_found', 'user_banned'};
+      final same =
+          _client.auth.currentSession?.accessToken == session.accessToken;
+      if (ended.contains(e.code) && same) await signOut();
+    } on Object {
+      // Offline or a server problem: keep the session.
+    }
+  }
+
+  @override
   Future<Result<String?>> verifiedTotpFactor() => _guard(() async {
     final factors = await _client.auth.mfa.listFactors();
     return factors.totp.isEmpty ? null : factors.totp.first.id;

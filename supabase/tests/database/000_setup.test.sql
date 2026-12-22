@@ -71,7 +71,7 @@ begin
   perform tests.create_user('ownerA');
   perform tests.create_user('ownerB');
   perform tests.create_user('staffA1');  -- students.read
-  perform tests.create_user('staffA2');  -- students.read + write + reset_password
+  perform tests.create_user('staffA2');  -- students.read + write
   perform tests.create_user('staffA3');  -- no permissions
   perform tests.create_user('staffB1');  -- all student perms, center B
   perform tests.create_user('teacherT');   -- member of A and B
@@ -106,10 +106,8 @@ begin
     (a, tests.id('staffA1'), 'students.read'),
     (a, tests.id('staffA2'), 'students.read'),
     (a, tests.id('staffA2'), 'students.write'),
-    (a, tests.id('staffA2'), 'students.reset_password'),
     (b, tests.id('staffB1'), 'students.read'),
-    (b, tests.id('staffB1'), 'students.write'),
-    (b, tests.id('staffB1'), 'students.reset_password');
+    (b, tests.id('staffB1'), 'students.write');
 
   insert into public.teachers (user_id, teacher_code, full_name, phone) values
     (tests.id('teacherT'), private.new_teacher_code(), 'Teacher T', '01000000001'),

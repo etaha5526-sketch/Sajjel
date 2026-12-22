@@ -62,7 +62,8 @@ insert into public.center_members (center_id, user_id, role)
   union all select id, pg_temp.k('w' || i || '.' || x), 'center_staff' from c, generate_series(1, 2) x
   union all select distinct pg_temp.k('c' || c), teacher, 'teacher'::public.member_role from su;
 insert into public.staff_permissions (center_id, user_id, permission)
-  select id, pg_temp.k('w' || i || '.' || x), p from c, generate_series(1, 2) x, unnest(enum_range(null::public.staff_permission)) p;
+  select id, pg_temp.k('w' || i || '.' || x), p from c, generate_series(1, 2) x, unnest(enum_range(null::public.staff_permission)) p
+  where p <> 'students.reset_password'; -- retired
 insert into public.subjects (id, center_id, name, teacher_user_id) select id, pg_temp.k('c' || c), 'Subject ' || j, teacher from su;
 insert into public.teacher_agreements (id, center_id, teacher_user_id, version, teacher_share_bp, effective_from)
   select pg_temp.k('a' || c || '.' || teacher), pg_temp.k('c' || c), teacher, 1, 6000, :'today'::date - 400 from (select distinct c, teacher from su) x;

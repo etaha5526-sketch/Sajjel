@@ -25,6 +25,11 @@ supabase test db
 cd app && flutter run --flavor public -t lib/main_public.dart --dart-define-from-file=env/dev.env.json
 ```
 
+For a hosted project also set in the env file (public values, never the secret key):
+- `TURNSTILE_SITE_KEY`: the site key from Cloudflare Turnstile. On dev use Cloudflare's always-pass test key `1x00000000000000000000AA`, which matches the test secret set there.
+- `TURNSTILE_ORIGIN`: an https origin whose host name is listed in the Turnstile widget settings. On dev, the project URL.
+- `SENTRY_DSN`: optional; empty turns error reports off.
+
 ### Checks before every commit (regression guard)
 ```bash
 cd app && dart format --set-exit-if-changed . && flutter analyze && flutter test

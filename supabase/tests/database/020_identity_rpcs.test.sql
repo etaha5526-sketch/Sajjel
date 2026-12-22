@@ -176,13 +176,17 @@ select is((select count(*)::int from public.staff_permissions where user_id = te
 -- ======================================================== reset authority
 select tests.as_service();
 select is((select allowed from public.svc_can_reset_password(tests.id('ownerA'), false, tests.id('staffA1'))), true, 'owner → own staff');
-select is((select allowed from public.svc_can_reset_password(tests.id('ownerA'), false, tests.id('studentSA'))), true, 'owner → own student');
+select is((select allowed from public.svc_can_reset_password(tests.id('ownerA'), false, tests.id('studentSA'))), false, 'owner → own student: admin only');
+select is((select allowed from public.svc_can_reset_password(tests.id('admin'), true, tests.id('studentSA'))), true, 'admin aal2 → student');
+select is((select allowed from public.svc_can_reset_password(tests.id('admin'), false, tests.id('studentSA'))), false, 'admin aal1 → student: denied');
+select is((select allowed from public.svc_can_reset_password(tests.id('teacherT'), false, tests.id('studentSA'))), false, 'teacher → student');
+select throws_ok($$insert into public.staff_permissions (center_id, user_id, permission) values (tests.id('A'), tests.id('staffA3'), 'students.reset_password')$$, '23514', null, 'the retired permission cannot be granted');
 select is((select allowed from public.svc_can_reset_password(tests.id('ownerA'), false, tests.id('studentSB'))), false, 'owner → other center student');
 select is((select allowed from public.svc_can_reset_password(tests.id('ownerA'), false, tests.id('ownerB'))), false, 'owner → other owner');
 select is((select allowed from public.svc_can_reset_password(tests.id('ownerA'), false, tests.id('teacherT'))), false, 'owner → teacher (global account)');
-select is((select allowed from public.svc_can_reset_password(tests.id('staffA2'), false, tests.id('studentSA'))), true, 'staff with reset permission → student');
+select is((select allowed from public.svc_can_reset_password(tests.id('staffA2'), false, tests.id('studentSA'))), false, 'staff → student: admin only');
 select is((select allowed from public.svc_can_reset_password(tests.id('staffA2'), false, tests.id('staffA1'))), false, 'staff → other staff');
-select is((select allowed from public.svc_can_reset_password(tests.id('staffA1'), false, tests.id('studentSA'))), false, 'staff without permission → student');
+select is((select allowed from public.svc_can_reset_password(tests.id('staffA1'), false, tests.id('studentSA'))), false, 'staff without write → student');
 select is((select allowed from public.svc_can_reset_password(tests.id('admin'), true, tests.id('ownerA'))), true, 'admin aal2 → owner');
 select is((select allowed from public.svc_can_reset_password(tests.id('admin'), false, tests.id('ownerA'))), false, 'admin aal1 → denied');
 select is((select allowed from public.svc_can_reset_password(tests.id('ownerA'), false, tests.id('admin'))), false, 'nobody resets an admin');

@@ -1,5 +1,7 @@
 import 'package:centers_app/core/config/app_branding.dart';
+import 'package:centers_app/core/config/app_providers.dart';
 import 'package:centers_app/core/theme/app_theme.dart';
+import 'package:centers_app/features/auth/presentation/widgets/app_gate.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -26,6 +28,10 @@ class CentersApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: ref.watch(routerProvider),
+      builder: (context, child) => AppGate(
+        flavor: ref.watch(appFlavorProvider),
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }

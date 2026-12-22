@@ -5,6 +5,7 @@ import 'package:centers_app/features/auth/domain/app_role.dart';
 import 'package:centers_app/features/auth/domain/auth_repository.dart';
 import 'package:centers_app/features/auth/presentation/screens/change_password_screen.dart';
 import 'package:centers_app/features/auth/presentation/screens/home_screen.dart';
+import 'package:centers_app/features/auth/presentation/widgets/account_menu.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -189,7 +190,7 @@ void main() {
   testWidgets('sign out from all devices', (tester) async {
     final repo = FakeAuthRepository(signedIn(AppRole.student));
     final l10n = await pumpApp(tester, repo, publicRouterProvider);
-    await tapOn(tester, find.byType(PopupMenuButton<String>));
+    await tapOn(tester, find.byType(AccountMenu));
     await tester.pumpAndSettle();
     await tapOn(tester, find.text(l10n.signOutEverywhere));
     await tester.pumpAndSettle();

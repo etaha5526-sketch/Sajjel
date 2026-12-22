@@ -18,14 +18,14 @@ Updated every phase. Status: identity, catalog, teachers, enrollments and guardi
 
 | Threat | Example | Control (planned / done) |
 |---|---|---|
-| **S**poofing | Guessing a numeric Student ID to activate someone else's account | One-time bcrypt activation code (A8, A13); identical errors for wrong center/number/code; per-IP and per-student limits (A14); CAPTCHA required outside local. *Done (app CAPTCHA widget: P1-1).* |
-| **S**poofing | Stolen Admin password | TOTP MFA: every admin RPC/function and admin RLS policy requires `aal2`; the admin app routes to MFA first; admin flavor distributed privately. *Done (root/jailbreak block: P1-3).* |
+| **S**poofing | Guessing a numeric Student ID to activate someone else's account | One-time bcrypt activation code (A8, A13); identical errors for wrong center/number/code; per-IP and per-student limits (A14); CAPTCHA required outside local. *Done (app widget: done).* |
+| **S**poofing | Stolen Admin password | TOTP MFA: every admin RPC/function and admin RLS policy requires `aal2`; the admin app routes to MFA first; admin flavor distributed privately. *Done (admin app refuses rooted Android devices, blocks screenshots and locks after 5 idle minutes; iOS checks open: P0-1).* |
 | **T**ampering | Client edits a payment or attendance row | Append-only tables (no UPDATE/DELETE grants); privileged writes only via `SECURITY DEFINER` RPCs that re-check authorization. *Baseline done: default privileges revoked (ADR-0006).* |
 | **T**ampering | Modified app bypassing UI permission checks | All permissions enforced in RLS/RPCs; UI hiding is cosmetic. *Guard tests done.* |
 | **R**epudiation | Staff denies voiding a receipt | Append-only partitioned `audit_log` (actor, role, request id, field names only): logins, lockouts, password changes/resets, permission and center changes. *Done for identity.* |
 | **I**nformation disclosure | Center A reads center B via API | RLS forced on every table, default deny; cross-tenant pgTAP tests per table. *Guard test done; per-table tests with each table.* |
 | **I**nformation disclosure | Teacher sees guardian phone or finance | No table access to `students`, guardians or package splits; `my_teaching_students` returns number, name and grade of students enrolled in his own active subjects. pgTAP tests. *Done.* |
-| **I**nformation disclosure | PII in logs / crash reports / screenshots | Sentry PII scrubbing; `FLAG_SECURE` on sensitive screens; no PII logging. *Planned.* |
+| **I**nformation disclosure | PII in logs / crash reports / screenshots | Sentry scrubbing, logger without free text, `FLAG_SECURE` on password screens and the whole admin app (ADR-0025). *Done on Android; finance and student screens add it as they are built.* |
 | **I**nformation disclosure | Secret key shipped in the app | Only the publishable key in the app; secrets only in Edge Function secrets/Vault; gitleaks in CI. *Done: env templates, gitignore, CI secret scan.* |
 | **D**enial of service | Login brute force / Teacher ID enumeration | Per-account and per-IP limits with exponential lockout (A14); Teacher ID lookup limited and returns the name only; Auth sees the real client IP (`Sb-Forwarded-For`). *Done.* |
 | **D**enial of service | Attendance burst overloads DB | Batched idempotent sync RPC, partitioned tables, pooler, load tests. *Planned.* |
@@ -33,7 +33,7 @@ Updated every phase. Status: identity, catalog, teachers, enrollments and guardi
 | **S**poofing | Calling the Auth password endpoint directly to skip the wrapper | Synthetic emails are peppered HMACs (ADR-0014); public signup disabled (ADR-0009). *Done.* |
 | **S**poofing | Stolen session token reused after password change or disabling | Password change revokes other sessions; reset and disabling revoke all; disabling also bans in Auth; 15-min access tokens. *Done.* |
 | **I**nformation disclosure | Tokens read from device storage | Sessions only in Keystore/Keychain (ADR-0016); `allowBackup=false`. *Done.* |
-| **E**levation of privilege | Staff resets the owner's password or another center's account | `svc_can_reset_password` matrix (owner → own staff/students, staff with `students.reset_password` → own students, admin AAL2 → non-admins); pgTAP + contract tests. *Done.* |
+| **E**levation of privilege | Staff resets the owner's password or another center's account | `svc_can_reset_password` matrix (owner → own staff only, admin AAL2 → any non-admin; a student's password: admin only, A36); pgTAP + contract tests. *Done.* |
 | **T**ampering | Changing old prices, shares or consents to alter dues | Versioned/append-only rows with triggers that also bind the table owner (ADR-0020); no back-dated agreements. *Done.* |
 | **I**nformation disclosure | Staff learns a teacher's revenue share | Agreements and proposed terms readable by owner, that teacher and admin (agreements only) (ADR-0021). *Done.* |
 | **T**ampering | A bug links a row to another center's data | Composite `(center_id, id)` foreign keys. *Done for new tables.* |
@@ -47,6 +47,6 @@ Updated every phase. Status: identity, catalog, teachers, enrollments and guardi
 
 ## Open risks
 - `IDENTITY_PEPPER` loss or change orphans every login; keep it in the secrets manager and the restore runbook (P1-5).
-- CAPTCHA widget not in the app yet (P1-1); lockout alerts to owners not yet sent (P1-2).
+- Lockout alerts to owners not yet sent (P1-2).
 - Legal review for Egypt PDPL (Law 151/2020) before launch — owner action.
 - iOS flavor hardening not yet configured (needs macOS build host).

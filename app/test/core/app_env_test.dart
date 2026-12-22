@@ -1,11 +1,18 @@
 import 'package:centers_app/core/config/app_env.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-AppEnv _env(AppEnvironment e, {String url = '', String key = ''}) => AppEnv(
+AppEnv _env(
+  AppEnvironment e, {
+  String url = '',
+  String key = '',
+  String siteKey = '',
+}) => AppEnv(
   environment: e,
   supabaseUrl: url,
   supabasePublishableKey: key,
   sentryDsn: '',
+  turnstileSiteKey: siteKey,
+  turnstileOrigin: siteKey.isEmpty ? '' : 'https://app.example.com',
 );
 
 void main() {
@@ -42,6 +49,7 @@ void main() {
         AppEnvironment.prod,
         url: 'https://x.supabase.co',
         key: 'sb_publishable_x',
+        siteKey: '0x4AAAexample',
       ).validate(),
       isEmpty,
     );

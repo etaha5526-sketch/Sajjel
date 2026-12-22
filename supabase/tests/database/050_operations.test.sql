@@ -13,7 +13,7 @@ declare n bigint; begin execute format('select count(1) from public.%I', p_table
 grant execute on all functions in schema tests to anon, authenticated, service_role;
 
 -- One staff member of center A per permission; center B staff holds them all.
-create temp table perms as select unnest(enum_range(null::public.staff_permission)) as p;
+create temp table perms as select p from unnest(enum_range(null::public.staff_permission)) p where p <> 'students.reset_password';
 grant select on perms to authenticated;
 select tests.create_user('s:' || p) from perms;
 insert into public.accounts (user_id, kind, username, display_name)
@@ -207,7 +207,7 @@ where t not in ('user_notifications', 'platform_plans', 'platform_plan_versions'
 select is(tests.visible(t), 0::bigint, 'owner: not ' || t) from m
 where t in ('user_notifications', 'platform_plans', 'platform_plan_versions', 'platform_plan_tiers', 'center_plans');
 
--- Every staff permission alone, against every table (15 x 23).
+-- Every staff permission alone, against every table (14 x 23).
 select tests.as_postgres();
 create function tests.staff_mismatches(p public.staff_permission) returns text language plpgsql as $$
 begin

@@ -1,5 +1,6 @@
 import 'package:centers_app/core/error/failure.dart';
 import 'package:centers_app/core/error/failure_message.dart';
+import 'package:centers_app/core/security/platform_security.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,7 +44,7 @@ class AuthPage extends StatelessWidget {
 }
 
 /// Password input: hidden by default, no suggestions, no autocorrect, and no
-/// copy/paste selection menu (CLAUDE.md §7).
+/// copy/paste selection menu, no screenshots (CLAUDE.md §7).
 class PasswordField extends StatefulWidget {
   const new({
     required this.controller,
@@ -70,22 +71,24 @@ class _PasswordFieldState extends State<PasswordField> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return TextFormField(
-      controller: widget.controller,
-      obscureText: _hidden,
-      enableSuggestions: false,
-      autocorrect: false,
-      enableInteractiveSelection: false,
-      keyboardType: TextInputType.visiblePassword,
-      textInputAction: widget.textInputAction,
-      onFieldSubmitted: widget.onSubmitted,
-      validator: widget.validator,
-      decoration: InputDecoration(
-        labelText: widget.label,
-        suffixIcon: IconButton(
-          tooltip: _hidden ? l10n.showPassword : l10n.hidePassword,
-          icon: Icon(_hidden ? Icons.visibility : Icons.visibility_off),
-          onPressed: () => setState(() => _hidden = !_hidden),
+    return SecureScreen(
+      child: TextFormField(
+        controller: widget.controller,
+        obscureText: _hidden,
+        enableSuggestions: false,
+        autocorrect: false,
+        enableInteractiveSelection: false,
+        keyboardType: TextInputType.visiblePassword,
+        textInputAction: widget.textInputAction,
+        onFieldSubmitted: widget.onSubmitted,
+        validator: widget.validator,
+        decoration: InputDecoration(
+          labelText: widget.label,
+          suffixIcon: IconButton(
+            tooltip: _hidden ? l10n.showPassword : l10n.hidePassword,
+            icon: Icon(_hidden ? Icons.visibility : Icons.visibility_off),
+            onPressed: () => setState(() => _hidden = !_hidden),
+          ),
         ),
       ),
     );

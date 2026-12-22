@@ -184,7 +184,7 @@ Deno.test({
       const r = await call('owner-create-staff', {
         username: 'staff.one',
         display_name: 'Staff One',
-        permissions: ['students.read', 'students.write', 'students.reset_password'],
+        permissions: ['students.read', 'students.write'],
       }, ownerToken);
       assertEquals(r.status, 201);
       staffPw = r.body.password;
@@ -312,7 +312,16 @@ Deno.test({
     });
 
     await t.step('password reset authority and forced change', async () => {
-      const r = await call('account-reset-password', { student_id: studentId }, staffToken);
+      const student = { center_code: centerCode, student_number: studentNumber };
+      const studentUser =
+        (await rest(`/rest/v1/students?select=user_id&id=eq.${studentId}`, ownerToken)).body[0].user_id;
+      for (const token of [staffToken, ownerToken]) {
+        assertEquals((await call('account-reset-password', student, token)).status, 403);
+        assertEquals((await call('account-reset-password', { user_id: studentUser }, token)).status, 403);
+      }
+      const unknown = await call('account-reset-password', { ...student, student_number: 999999 }, adminToken);
+      assertEquals(unknown.status, 404);
+      const r = await call('account-reset-password', student, adminToken);
       assertEquals(r.status, 200);
       const temp = r.body.temporary_password;
       const l = await call('auth-login', {

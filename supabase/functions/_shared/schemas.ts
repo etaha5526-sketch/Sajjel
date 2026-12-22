@@ -12,7 +12,6 @@ export const captchaToken = z.string().max(4096).optional();
 export const staffPermission = z.enum([
   'students.read',
   'students.write',
-  'students.reset_password',
   'attendance.record',
   'attendance.edit',
   'catalog.manage',
