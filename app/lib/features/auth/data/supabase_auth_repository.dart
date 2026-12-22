@@ -106,28 +106,32 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<Result<Profile>> myProfile() => _gateway.guard(() async {
-    final uid = _client.auth.currentUser?.id;
-    if (uid == null) throw const AuthException('no session');
-    final account = await _client
-        .from('accounts')
-        .select('display_name, kind')
-        .eq('user_id', uid)
-        .single();
-    String? teacherCode;
-    if (account['kind'] == 'teacher') {
-      final t = await _client
-          .from('teachers')
-          .select('teacher_code')
+  Future<Result<Profile>> myProfile() => _gateway.cached(
+    'profile',
+    () async {
+      final uid = _client.auth.currentUser?.id;
+      if (uid == null) throw const AuthException('no session');
+      final account = await _client
+          .from('accounts')
+          .select('display_name, kind')
           .eq('user_id', uid)
-          .maybeSingle();
-      teacherCode = t?['teacher_code'] as String?;
-    }
-    return Profile(
-      displayName: account['display_name'] as String? ?? '',
-      teacherCode: teacherCode,
-    );
-  });
+          .single();
+      String? teacherCode;
+      if (account['kind'] == 'teacher') {
+        final t = await _client
+            .from('teachers')
+            .select('teacher_code')
+            .eq('user_id', uid)
+            .maybeSingle();
+        teacherCode = t?['teacher_code'] as String?;
+      }
+      return {'name': account['display_name'], 'teacher_code': teacherCode};
+    },
+    (json) => Profile(
+      displayName: json['name'] as String? ?? '',
+      teacherCode: json['teacher_code'] as String?,
+    ),
+  );
 
   @override
   Future<void> signOut({bool everywhere = false}) async {

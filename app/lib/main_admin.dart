@@ -8,7 +8,7 @@ import 'package:centers_app/features/admin/presentation/admin_providers.dart';
 Future<void> main() => bootstrap(
   flavor: AppFlavor.admin,
   routerProvider: adminRouterProvider,
-  overrides: (gateway) => [
+  overrides: (gateway, _) => [
     adminRepositoryProvider.overrideWithValue(SupabaseAdminRepository(gateway)),
   ],
 );

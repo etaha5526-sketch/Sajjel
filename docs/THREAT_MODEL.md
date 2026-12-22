@@ -1,6 +1,6 @@
 # Threat Model (STRIDE)
 
-Updated every phase. Status: identity, catalog, teachers, enrollments and guardians and payments and online attendance are built; offline attendance and messaging are not.
+Updated every phase. Status: identity, catalog, teachers, enrollments, guardians, payments and attendance (online and offline) are built; messaging is not.
 
 ## Assets
 - Student personal data (includes minors), guardian contacts.
@@ -28,7 +28,7 @@ Updated every phase. Status: identity, catalog, teachers, enrollments and guardi
 | **I**nformation disclosure | PII in logs / crash reports / screenshots | Sentry scrubbing, logger without free text, `FLAG_SECURE` on password screens and the whole admin app (ADR-0025). *Done on Android; finance and student screens add it as they are built.* |
 | **I**nformation disclosure | Secret key shipped in the app | Only the publishable key in the app; secrets only in Edge Function secrets/Vault; gitleaks in CI. *Done: env templates, gitignore, CI secret scan.* |
 | **D**enial of service | Login brute force / Teacher ID enumeration | Per-account and per-IP limits with exponential lockout (A14); Teacher ID lookup limited and returns the name only; Auth sees the real client IP (`Sb-Forwarded-For`). *Done.* |
-| **D**enial of service | Attendance burst overloads DB | Batched idempotent sync RPC, partitioned tables, pooler, load tests. *Planned.* |
+| **D**enial of service | Attendance burst overloads DB | One short call per scan, batches of at most 200, partitioned tables; 300 scans a second in `loadtest/attendance.sh`. *Done locally; staging: step 19.* |
 | **E**levation of privilege | `SECURITY DEFINER` function hijacked via `search_path` | `set search_path = ''`, qualified names, `revoke execute from public`. *Rule recorded; enforced in review checklist.* |
 | **S**poofing | Calling the Auth password endpoint directly to skip the wrapper | Synthetic emails are peppered HMACs (ADR-0014); public signup disabled (ADR-0009). *Done.* |
 | **S**poofing | Stolen session token reused after password change or disabling | Password change revokes other sessions; reset and disabling revoke all; disabling also bans in Auth; 15-min access tokens. *Done.* |
@@ -40,7 +40,7 @@ Updated every phase. Status: identity, catalog, teachers, enrollments and guardi
 | **T**ampering | Staff hides cash or edits a receipt | Gapless receipt numbers, append-only payments and cashbox, void/refund needs its own permission and a reason, three ledgers checked at commit. *Done (day close: step 15).* |
 | **T**ampering | Double tap, retry or two staff collect twice | Row lock per subscription, unique `request_id`, over-payment refused; parallel test in CI. *Done.* |
 | **T**ampering | Leaked secret key used to erase history | `service_role` has no UPDATE/DELETE/TRUNCATE on append-only tables (ADR-0023). *Done.* |
-| **T**ampering | Attendance replayed, duplicated or silently changed | One row per student and session, client event id, no delete, reason and history for each correction. *Online done, with a parallel test in CI; offline sync: step 11.*
+| **T**ampering | Attendance replayed, duplicated or silently changed | One row per student and session, client event id, no delete, reason and history for each correction. The phone's batch follows the same rules. *Done, with parallel tests in CI.* |
 | **I**nformation disclosure | Teacher learns what a student owes from the scan result | The server leaves amounts out of the answer unless the caller has `payments.collect`; pgTAP checks it. *Done.* |
 | **R**epudiation | Somebody marks a friend present, or removes an absence later | Every record names its author; after 10 minutes or the end of the session a change needs `attendance.edit` and a reason, and is audited. *Done.* |
 | **T**ampering | A student's name runs as a formula in an exported file | CSV cells starting with `=`, `+`, `-` or `@` are quoted. *Done.* | |
@@ -55,6 +55,10 @@ Updated every phase. Status: identity, catalog, teachers, enrollments and guardi
 | **I**nformation disclosure | A teacher reads phones, guardians or staff notes | `my_teaching_students` returns number, name and grade; other columns are not granted; pgTAP. *Done.* |
 | **D**enial of service | A prepared spreadsheet unpacks to a huge size | 5 MB file limit, unpacked size, line and column limits, separate isolate. *Done.* |
 | **I**nformation disclosure | Printed or shared card PDFs with activation codes | Codes are single use and expire; printing is audited; the code screen blocks screenshots. The file itself is in the user's hands: accepted. |
+| **I**nformation disclosure | A lost or stolen phone holds names and grades of two days' students | SQLCipher-format file, key in Keystore/Keychain, deleted on sign-out, cards only as hashes, no phones or guardians; money only for who may collect. *Done.* |
+| **R**epudiation | Staff takes cash offline and makes it disappear | A cash record cannot be undone on the phone; what the server refuses is audited there with the amount. *Done.* A phone that never connects again hides it: accepted by the owner (A62); the student's debt stays visible. |
+| **T**ampering | A changed phone clock, or a made-up time, to record into an ended session | Only within 7 days, never outside the session's own day by more than a day, audited as a correction with the author. *Done.* |
+| **S**poofing | Another user of the same phone sends or sees somebody's records | Every row belongs to one user id; the batch runs with the sender's own session and permissions. *Done.* |
 
 ## Open risks
 - `IDENTITY_PEPPER` loss or change orphans every login; keep it in the secrets manager and the restore runbook (P1-5).

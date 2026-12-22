@@ -2,6 +2,9 @@ import 'package:centers_app/core/result/result.dart';
 import 'package:centers_app/core/time/center_time.dart';
 import 'package:centers_app/features/attendance/domain/attendance_models.dart';
 import 'package:centers_app/features/attendance/domain/attendance_repository.dart';
+import 'package:centers_app/features/attendance/domain/offline_attendance.dart';
+import 'package:centers_app/features/auth/domain/auth_status.dart';
+import 'package:centers_app/features/auth/presentation/auth_providers.dart';
 import 'package:centers_app/features/catalog/domain/catalog_models.dart';
 import 'package:centers_app/features/catalog/presentation/catalog_providers.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
@@ -17,6 +20,7 @@ abstract final class AttendanceRoutes {
   static String scan(String sessionId) => '${session(sessionId)}/scan';
   static String student(String id) => '/attendance/student/$id';
   static const mine = '/attendance/mine';
+  static const unsent = '/attendance/unsent';
 }
 
 /// Overridden in `main_public.dart`, and in tests with a fake.
@@ -24,19 +28,53 @@ final attendanceRepositoryProvider = Provider<AttendanceRepository>(
   (ref) => throw UnimplementedError('Overridden in main_public'),
 );
 
+/// Overridden in `main_public.dart` when the phone can keep data safely.
+final offlineAttendanceProvider = Provider<OfflineAttendance>(
+  (ref) => const NoOfflineAttendance(),
+);
+
+/// What waits on this phone, and whether there is internet.
+typedef Outbox = ({bool offline, List<LocalRecord> records});
+
+final outboxProvider = NotifierProvider<OutboxNotifier, Outbox>(
+  OutboxNotifier.new,
+);
+
+class OutboxNotifier extends Notifier<Outbox> {
+  @override
+  Outbox build() {
+    final source = ref.watch(offlineAttendanceProvider);
+    // Records belong to a user.
+    ref.watch(
+      authStatusProvider.select((s) => s is SignedIn ? s.userId : null),
+    );
+    Outbox now() => (offline: source.offline, records: source.records);
+    final sub = source.changes.listen((_) => state = now());
+    ref.onDispose(sub.cancel);
+    return now();
+  }
+}
+
+/// Loads again when the internet goes or comes back.
+void _followInternet(Ref ref) =>
+    ref.watch(outboxProvider.select((o) => o.offline));
+
 /// A null date is today, with earlier sessions nobody closed.
 typedef DayQuery = ({String centerId, String? date});
 
 final FutureProviderFamily<Result<List<DaySession>>, DayQuery> dayProvider =
-    FutureProvider.autoDispose.family(
-      (ref, q) =>
-          ref.watch(attendanceRepositoryProvider).day(q.centerId, date: q.date),
-    );
+    FutureProvider.autoDispose.family((ref, q) {
+      _followInternet(ref);
+      return ref
+          .watch(attendanceRepositoryProvider)
+          .day(q.centerId, date: q.date);
+    });
 
 final FutureProviderFamily<Result<SessionSheet>, String> sheetProvider =
-    FutureProvider.autoDispose.family(
-      (ref, id) => ref.watch(attendanceRepositoryProvider).sheet(id),
-    );
+    FutureProvider.autoDispose.family((ref, id) {
+      _followInternet(ref);
+      return ref.watch(attendanceRepositoryProvider).sheet(id);
+    });
 
 typedef MonthQuery = ({String? studentId, Month month});
 

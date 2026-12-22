@@ -4,6 +4,7 @@ import 'package:centers_app/features/attendance/presentation/report_screen.dart'
 import 'package:centers_app/features/attendance/presentation/session_screen.dart';
 import 'package:centers_app/features/attendance/presentation/sessions_screen.dart';
 import 'package:centers_app/features/attendance/presentation/student_month_screen.dart';
+import 'package:centers_app/features/attendance/presentation/unsent_screen.dart';
 import 'package:centers_app/features/auth/presentation/auth_providers.dart';
 import 'package:centers_app/features/auth/presentation/auth_routes.dart';
 import 'package:centers_app/features/auth/presentation/screens/change_password_screen.dart';
@@ -178,6 +179,10 @@ final publicRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AttendanceRoutes.mine,
         builder: (context, state) => const StudentMonthScreen(),
+      ),
+      GoRoute(
+        path: AttendanceRoutes.unsent,
+        builder: (context, state) => const UnsentScreen(),
       ),
     ],
   );

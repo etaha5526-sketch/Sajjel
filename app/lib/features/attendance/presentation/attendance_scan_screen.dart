@@ -10,6 +10,8 @@ import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/form_dialog.dart';
 import 'package:centers_app/features/attendance/domain/attendance_models.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
+import 'package:centers_app/features/attendance/presentation/offline_bar.dart';
+import 'package:centers_app/features/auth/presentation/app_lock.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
 import 'package:centers_app/features/students/presentation/scan_screen.dart';
@@ -48,6 +50,8 @@ class _State extends ConsumerState<AttendanceScanScreen> {
 
   void _scanned(String code) {
     if (_busy || !_repeats.accept(code)) return;
+    // Nobody touches the screen while scanning, but the phone is in use.
+    ref.read(appLockProvider.notifier).activity();
     _send((target: ByCard(code), eventId: newUuid(), unpaid: Unpaid.ask))
         .ignore();
   }
@@ -157,6 +161,7 @@ class _State extends ConsumerState<AttendanceScanScreen> {
         body: SafeArea(
           child: Column(
             children: [
+              const OfflineBar(short: true),
               Expanded(child: ref.watch(scannerViewProvider)(_scanned)),
               if (_busy) const LinearProgressIndicator(),
               ConstrainedBox(
@@ -263,8 +268,8 @@ class _Banner extends StatelessWidget {
         RecordResult.recorded => (
           AppColors.success,
           AppColors.white,
-          Icons.check_circle,
-          l10n.resultRecorded,
+          o.waiting ? Icons.cloud_upload : Icons.check_circle,
+          o.waiting ? l10n.resultWaiting : l10n.resultRecorded,
         ),
         RecordResult.already => (
           AppColors.primary,
@@ -300,6 +305,12 @@ class _Banner extends StatelessWidget {
           colors.onError,
           Icons.search_off,
           l10n.resultUnknown,
+        ),
+        RecordResult.notOnPhone => (
+          colors.error,
+          colors.onError,
+          Icons.cloud_off,
+          l10n.resultNotOnPhone,
         ),
       },
     };
@@ -378,7 +389,9 @@ class _Banner extends StatelessWidget {
                       ),
                     ],
                     // Money at the door is given back with a refund, not here.
-                    if (o.result == RecordResult.recorded && o.receipt == null)
+                    if (o.result == RecordResult.recorded &&
+                        o.receipt == null &&
+                        o.cash == null)
                       TextButton(
                         style: TextButton.styleFrom(foregroundColor: ink),
                         onPressed: onUndo == null ? null : () => onUndo!(o),
@@ -408,8 +421,12 @@ class _Banner extends StatelessWidget {
       if (o.result == RecordResult.mustPay) l10n.resultMustPayHint,
       if (o.result == RecordResult.noSubscription && staff)
         l10n.resultNoSubscriptionHint,
+      if (o.result == RecordResult.notOnPhone) l10n.resultNotOnPhoneHint,
       if (o.receipt case final number?) l10n.paidReceipt(number),
-      if (o.perSession && o.receipt == null) l10n.paidThisSession,
+      if (o.cash case final cash?)
+        l10n.cashWaiting(cash.format(locale: l10n.localeName)),
+      if (o.perSession && o.receipt == null && o.cash == null)
+        l10n.paidThisSession,
       if (o.sessionsLeft case final left?)
         l10n.sessionsLeft(left)
       else if (o.subscribed && o.endsOn != null)

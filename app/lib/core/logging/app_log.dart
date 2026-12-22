@@ -5,7 +5,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 
 /// Everything the app may log. Fixed names on purpose: a log line cannot
 /// carry a name, phone, code or token if it has no free text (CLAUDE.md §7).
-enum LogEvent { deviceIntegrity, captchaError }
+enum LogEvent { deviceIntegrity, captchaError, offlineStore }
 
 abstract final class AppLog {
   static final _code = RegExp(r'^[a-zA-Z0-9_.-]{1,40}$');

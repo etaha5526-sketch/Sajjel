@@ -11,6 +11,7 @@ import 'package:centers_app/features/attendance/domain/attendance_models.dart';
 import 'package:centers_app/features/attendance/domain/attendance_repository.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_widgets.dart';
+import 'package:centers_app/features/attendance/presentation/offline_bar.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
@@ -174,6 +175,11 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     setState(() => _busy = false);
     reportResult(context, result, switch (result) {
       Ok(value: RecordOutcome(:final receipt?)) => l10n.paidReceipt(receipt),
+      Ok(value: RecordOutcome(:final cash?)) => l10n.cashWaiting(
+        cash.format(locale: l10n.localeName),
+      ),
+      Ok(value: RecordOutcome(result: RecordResult.recorded, waiting: true)) =>
+        l10n.resultWaiting,
       Ok(value: RecordOutcome(result: RecordResult.recorded)) =>
         l10n.resultRecorded,
       Ok(value: RecordOutcome(result: RecordResult.already)) =>
@@ -451,6 +457,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                 )
               : Column(
                   children: [
+                    const OfflineBar(),
                     if (_busy) const LinearProgressIndicator(),
                     Expanded(
                       child: RefreshIndicator(
@@ -480,6 +487,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                                   statusText(l10n, s.status),
                                   if (s.at case final at?)
                                     time.time(at, l10n.localeName),
+                                  if (s.waiting) l10n.waitingToSend,
                                   if (s.otherGroup) l10n.otherGroupMark,
                                   if (s.unpaid case final due?)
                                     l10n.owes(

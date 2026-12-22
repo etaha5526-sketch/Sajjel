@@ -82,7 +82,8 @@ final class SheetStudent {
         final int due => Money.fromPiasters(due),
         _ => null,
       },
-      subscriptionId = j['subscription_id'] as String?;
+      subscriptionId = j['subscription_id'] as String?,
+      waiting = j['waiting'] as bool? ?? false;
 
   final StudentRow student;
 
@@ -100,6 +101,9 @@ final class SheetStudent {
   /// Left to pay on what covered this session; only for who may collect.
   final Money? unpaid;
   final String? subscriptionId;
+
+  /// Recorded on this phone and not sent yet.
+  final bool waiting;
 }
 
 final class SessionSheet {
@@ -135,7 +139,10 @@ enum RecordResult {
   mustPay('must_pay'),
   noSubscription('no_subscription'),
   notInSubject('not_in_subject'),
-  notFound('not_found');
+  notFound('not_found'),
+
+  /// Working without internet, and not among the students the phone knows.
+  notOnPhone('not_on_phone');
 
   new(this.wire);
 
@@ -169,7 +176,9 @@ final class RecordOutcome {
       ending = j['ending'] as bool? ?? false,
       price = _money(j['price_piasters']),
       due = _money(j['due_piasters']),
-      receipt = j['receipt_number'] as String?;
+      receipt = j['receipt_number'] as String?,
+      waiting = j['waiting'] as bool? ?? false,
+      cash = _money(j['cash_piasters']);
 
   static Money? _money(Object? piasters) =>
       piasters is int ? Money.fromPiasters(piasters) : null;
@@ -192,6 +201,12 @@ final class RecordOutcome {
   /// Everything the student owes the center.
   final Money? due;
   final String? receipt;
+
+  /// Recorded on this phone; the server has not confirmed it.
+  final bool waiting;
+
+  /// Taken at the door, and [waiting] for its receipt.
+  final Money? cash;
 }
 
 /// Who was scanned, typed or tapped.

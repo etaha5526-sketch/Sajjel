@@ -6,9 +6,12 @@ import 'package:centers_app/features/teachers/domain/teacher_models.dart';
 import 'package:centers_app/features/teachers/domain/teacher_repository.dart';
 
 class SupabaseTeacherRepository implements TeacherRepository {
-  const new(this._gateway);
+  const new(this._gateway, {this.onRecorder});
 
   final SupabaseGateway _gateway;
+
+  /// Told each center where the teacher may have sessions to record.
+  final void Function(String centerId)? onRecorder;
 
   static const _invitation =
       'id, center_name, teacher_name, status, expires_at, '
@@ -98,7 +101,7 @@ class SupabaseTeacherRepository implements TeacherRepository {
 
   @override
   Future<Result<TeacherOverview>> overview(String teacherId) =>
-      _gateway.guard(() async {
+      _gateway.cached('teaching', () async {
         final db = _gateway.client;
         final (centers, subjects, agreements, invitations, notices) = await (
           db
@@ -141,31 +144,47 @@ class SupabaseTeacherRepository implements TeacherRepository {
               .order('id')
               .limit(100),
         ).wait;
-        final all = jsonList(agreements, Agreement.fromJson);
-        return TeacherOverview(
-          centers: [
-            for (final c in centers)
-              TeacherCenter(
-                id: c['id'] as String,
-                name: c['name'] as String,
-                subjects: [
-                  for (final s in subjects)
-                    if (s['center_id'] == c['id']) Subject.fromJson(s),
-                ],
-                agreements: [
-                  for (final a in all)
-                    if (a.centerId == c['id']) a,
-                ],
-              ),
-          ],
-          invitations: jsonList(invitations, TeacherInvitation.fromJson),
-          changedShares: {
-            for (final n in notices)
-              if (n['kind'] == 'agreement_changed') n['center_id'] as String,
-          },
-          lastNoticeId: notices.isEmpty ? null : notices.first['id'] as int,
-        );
-      });
+        return {
+          'centers': centers,
+          'subjects': subjects,
+          'agreements': agreements,
+          'invitations': invitations,
+          'notices': notices,
+        };
+      }, _overview);
+
+  TeacherOverview _overview(Json json) {
+    final subjects = jsonList(json['subjects'], (s) => s);
+    final notices = jsonList(json['notices'], (n) => n);
+    final all = jsonList(json['agreements'], Agreement.fromJson);
+    final centers = jsonList(
+      json['centers'],
+      (c) => TeacherCenter(
+        id: c['id']! as String,
+        name: c['name']! as String,
+        subjects: [
+          for (final s in subjects)
+            if (s['center_id'] == c['id']) Subject.fromJson(s),
+        ],
+        agreements: [
+          for (final a in all)
+            if (a.centerId == c['id']) a,
+        ],
+      ),
+    );
+    for (final c in centers) {
+      if (c.subjects.isNotEmpty) onRecorder?.call(c.id);
+    }
+    return TeacherOverview(
+      centers: centers,
+      invitations: jsonList(json['invitations'], TeacherInvitation.fromJson),
+      changedShares: {
+        for (final n in notices)
+          if (n['kind'] == 'agreement_changed') n['center_id']! as String,
+      },
+      lastNoticeId: notices.isEmpty ? null : notices.first['id']! as int,
+    );
+  }
 
   @override
   Future<Result<void>> respond(String invitationId, {required bool accept}) =>

@@ -18,7 +18,11 @@ class AuthStatusNotifier extends Notifier<AuthStatus> {
   @override
   AuthStatus build() {
     final repo = ref.watch(authRepositoryProvider);
-    final sub = repo.watch().listen((s) => state = s);
+    final sub = repo.watch().listen(
+      (s) => state = s,
+      // A refresh that failed for lack of internet; the session stays.
+      onError: (_) {},
+    );
     ref.onDispose(sub.cancel);
     return repo.current;
   }

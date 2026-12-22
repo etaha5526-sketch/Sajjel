@@ -6,6 +6,7 @@ import 'package:centers_app/core/widgets/data_page.dart';
 import 'package:centers_app/core/widgets/form_dialog.dart';
 import 'package:centers_app/features/attendance/domain/attendance_models.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
+import 'package:centers_app/features/attendance/presentation/offline_bar.dart';
 import 'package:centers_app/features/catalog/domain/catalog_models.dart';
 import 'package:centers_app/features/catalog/presentation/schedule_text.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
@@ -149,6 +150,7 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
               l10n.localeName,
             ),
       value: value,
+      header: const OfflineBar(),
       onRefresh: () => ref.invalidate(dayProvider),
       actions: [
         IconButton(

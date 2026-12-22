@@ -16,6 +16,7 @@ class DataPage<T> extends StatelessWidget {
     this.actions,
     this.addLabel,
     this.onAdd,
+    this.header,
     super.key,
   });
 
@@ -31,6 +32,9 @@ class DataPage<T> extends StatelessWidget {
   /// Shows the add button when set.
   final VoidCallback? onAdd;
 
+  /// Stays above the list, whatever it shows.
+  final Widget? header;
+
   @override
   Widget build(BuildContext context) {
     final add = onAdd;
@@ -45,24 +49,32 @@ class DataPage<T> extends StatelessWidget {
               label: Text(addLabel ?? ''),
             ),
       body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () async => onRefresh(),
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            // Room for the add button under the last row.
-            padding: const EdgeInsets.only(bottom: 96),
-            children: loaded is Ok<T> && !(isEmpty?.call(loaded.value) ?? false)
-                ? builder(context, loaded.value)
-                : [
-                    AsyncResultView(
-                      value: value,
-                      onRetry: onRefresh,
-                      isEmpty: isEmpty,
-                      empty: EmptyView(message: emptyMessage),
-                      builder: (_, _) => const SizedBox.shrink(),
-                    ),
-                  ],
-          ),
+        child: Column(
+          children: [
+            ?header,
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: () async => onRefresh(),
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  // Room for the add button under the last row.
+                  padding: const EdgeInsets.only(bottom: 96),
+                  children:
+                      loaded is Ok<T> && !(isEmpty?.call(loaded.value) ?? false)
+                      ? builder(context, loaded.value)
+                      : [
+                          AsyncResultView(
+                            value: value,
+                            onRetry: onRefresh,
+                            isEmpty: isEmpty,
+                            empty: EmptyView(message: emptyMessage),
+                            builder: (_, _) => const SizedBox.shrink(),
+                          ),
+                        ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

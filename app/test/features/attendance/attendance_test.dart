@@ -3,9 +3,11 @@ import 'package:centers_app/core/error/failure.dart';
 import 'package:centers_app/core/export/table_export.dart';
 import 'package:centers_app/core/json.dart';
 import 'package:centers_app/features/attendance/domain/attendance_models.dart';
+import 'package:centers_app/features/attendance/domain/offline_attendance.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/auth/domain/app_role.dart';
 import 'package:centers_app/features/auth/domain/auth_repository.dart';
+import 'package:centers_app/features/auth/presentation/widgets/account_menu.dart';
 import 'package:centers_app/features/catalog/domain/catalog_models.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
 import 'package:centers_app/features/teachers/domain/teacher_models.dart';
@@ -18,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../support/fake_attendance.dart';
 import '../../support/fake_auth_repository.dart';
 import '../../support/fake_center.dart';
+import '../../support/fake_offline.dart';
 import '../../support/fake_students.dart';
 import '../../support/pump_app.dart';
 
@@ -30,6 +33,7 @@ Future<AppLocalizations> _open(
   AppRole role = AppRole.centerOwner,
   Set<StaffPermission> permissions = const {},
   FakeStudents? students,
+  FakeOffline? offline,
   String? route,
   double textScale = 1,
   Size size = const Size(1200, 4500),
@@ -61,6 +65,7 @@ Future<AppLocalizations> _open(
     center: center,
     students: students ?? FakeStudents(),
     attendance: attendance,
+    offline: offline,
     textScale: textScale,
   );
   if (route != null) {
@@ -426,6 +431,7 @@ void main() {
       AttendanceRoutes.session('cs1'),
       AttendanceRoutes.report(_center),
       AttendanceRoutes.student('st0'),
+      AttendanceRoutes.unsent,
       AttendanceRoutes.scan('cs1'),
     ]) {
       await _open(
@@ -434,6 +440,11 @@ void main() {
         students: students,
         route: route,
         textScale: 2,
+        offline: FakeOffline()
+          ..records = [
+            FakeOffline.record(1, cash: 5000),
+            FakeOffline.record(2, problem: SyncProblem.noSubscription),
+          ],
         size: const Size(1080, 1920),
       );
       expect(tester.takeException(), isNull, reason: route);
@@ -447,5 +458,117 @@ void main() {
   test('months', () {
     expect(Month.of('2026-01-31').plus(-1).first, '2025-12-01');
     expect(Month(2028, 2).last, '2028-02-29');
+  });
+
+  testWidgets('without internet: the bar, the list, and sending', (t) async {
+    final offline = FakeOffline()
+      ..records = [FakeOffline.record(1), FakeOffline.record(2, cash: 5000)];
+    final l10n = await _open(
+      t,
+      FakeAttendance(),
+      offline: offline,
+      route: AttendanceRoutes.day(_center),
+    );
+    expect(find.textContaining(l10n.offlineShort), findsOneWidget);
+    await t.tap(find.textContaining(l10n.waitingCount(2)));
+    await t.pumpAndSettle();
+    expect(find.text('منى سمير 1 · 1001'), findsOneWidget);
+    expect(find.textContaining('50'), findsWidgets);
+    await _tap(t, l10n.sendNow);
+    expect(find.text('منى سمير 1 · 1001'), findsOneWidget);
+    offline.offline = false;
+    await _tap(t, l10n.sendNow);
+    expect(find.text(l10n.nothingUnsent), findsOneWidget);
+  });
+
+  testWidgets('review: why, try again, and removing cash asks first', (
+    t,
+  ) async {
+    final offline = FakeOffline()
+      ..offline = false
+      ..records = [
+        for (final (i, p) in SyncProblem.values.indexed)
+          FakeOffline.record(
+            i,
+            problem: p,
+            cash: p == SyncProblem.cashLeft ? 5000 : null,
+          ),
+      ];
+    final l10n = await _open(
+      t,
+      FakeAttendance(),
+      offline: offline,
+      route: AttendanceRoutes.unsent,
+      size: const Size(1200, 9000),
+    );
+    expect(find.text(l10n.problemNoSubscriptionHint), findsOneWidget);
+    await tapOn(t, find.text(l10n.tryAgain).first);
+    await t.pumpAndSettle();
+    expect(offline.calls, ['again e0']);
+    final cash = find.ancestor(
+      of: find.text(l10n.problemCashLeft),
+      matching: find.byType(Card),
+    );
+    await tapOn(
+      t,
+      find.descendant(of: cash, matching: find.text(l10n.dismissRecord)),
+    );
+    await t.pumpAndSettle();
+    expect(find.textContaining('حساباتك'), findsOneWidget);
+    await _tap(t, l10n.dismissRecord);
+    expect(offline.calls.last, 'dismiss e7');
+    expect(find.text(l10n.problemCashLeft), findsNothing);
+  });
+
+  testWidgets('scan: saved on the phone, cash without a receipt', (t) async {
+    final fake = FakeAttendance()
+      ..answers.addAll([
+        _answer('recorded', {'waiting': true}),
+        _answer('recorded', {
+          'waiting': true,
+          'coverage': 'per_session',
+          'cash_piasters': 5000,
+        }),
+        const {'result': 'not_on_phone'},
+      ]);
+    final students = FakeStudents();
+    final l10n = await _open(
+      t,
+      fake,
+      students: students,
+      offline: FakeOffline(),
+      route: AttendanceRoutes.scan('cs1'),
+    );
+    students.scan('${_card}1');
+    await t.pumpAndSettle();
+    expect(find.text(l10n.resultWaiting), findsOneWidget);
+    expect(find.text(l10n.undoRecord), findsOneWidget);
+    students.scan('${_card}2');
+    await t.pumpAndSettle();
+    expect(find.textContaining('رقم الإيصال'), findsOneWidget);
+    expect(find.text(l10n.undoRecord), findsNothing);
+    students.scan('${_card}3');
+    await t.pumpAndSettle();
+    expect(find.text(l10n.resultNotOnPhone), findsOneWidget);
+  });
+
+  testWidgets('signing out warns about records not sent', (t) async {
+    final offline = FakeOffline()..records = [FakeOffline.record(1)];
+    final l10n = await _open(t, FakeAttendance(), offline: offline);
+    Future<void> leave() async {
+      await t.tap(find.byType(AccountMenu));
+      await t.pumpAndSettle();
+      await t.tap(find.text(l10n.signOut).last);
+      await t.pumpAndSettle();
+    }
+
+    await leave();
+    expect(find.text(l10n.signOutUnsent(1)), findsOneWidget);
+    await _tap(t, l10n.cancel);
+    expect(find.textContaining('Test'), findsWidgets);
+    offline.offline = false;
+    await leave();
+    expect(find.text(l10n.signOutUnsent(1)), findsNothing);
+    expect(find.textContaining('Test'), findsNothing);
   });
 }

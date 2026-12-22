@@ -10,6 +10,21 @@ class SupabaseAttendanceRepository implements AttendanceRepository {
 
   final SupabaseGateway _gateway;
 
+  /// Sessions and students of these days, for working without internet.
+  Future<Result<Json>> offlinePack(String centerId) => _gateway.rpc(
+    'offline_pack',
+    params: {'p_center_id': centerId},
+    parse: (data) => data! as Json,
+  );
+
+  /// Sends records made without internet; one answer per event.
+  Future<Result<List<Json>>> sync(String centerId, List<Json> events) =>
+      _gateway.rpc(
+        'sync_attendance',
+        params: {'p_center_id': centerId, 'p_events': events},
+        parse: (data) => jsonList(data, (a) => a),
+      );
+
   @override
   Future<Result<List<DaySession>>> day(String centerId, {String? date}) =>
       _gateway.rpc(

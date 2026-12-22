@@ -191,3 +191,17 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 - `share_plus` hands files to other apps. CSV cells that look like formulas are quoted, because names come from people.
 - The scan tones are made by Android's `ToneGenerator` through a small channel; no sound package is needed. iOS gets haptics only for now.
 **Consequences:** `sync_attendance` (step 11) must use the same private helpers, so offline and online records follow the same rules.
+
+## ADR-0030 — Attendance without internet (2026-12-22)
+**Context:** CLAUDE.md §10: attendance must work offline, lose nothing when the app is killed, and never count a student twice.
+**Decision:**
+- One encrypted SQLite file, opened with `sqlite3`. `sqlcipher_flutter_libs` is end-of-life; `sqlite3` now bundles SQLite3MultipleCiphers, used here with the SQLCipher 4 format. The key is random and lives in Keystore/Keychain. If the library cannot encrypt, the app keeps nothing on the phone and works online only.
+- No `drift`: two small tables (server answers as JSON, waiting records) do not justify generated code.
+- `offline_pack` returns the sessions of two days with their students in one call. Cards are sent as hashes, so a stolen phone cannot print cards, and a teacher's pack has no money or subscription details.
+- The app always asks the server first, for at most 4 seconds when the phone can answer itself, and then skips the network for 15 seconds. An outbox-only design would give up the server's fresh answer in the normal, connected case.
+- Every record keeps its event id from the first attempt to the last. `sync_attendance` answers per event, runs each one in its own subtransaction and uses the same `private.record_one` as an online scan. It locks sessions, students, subscriptions and the receipt counter in this order for the whole batch, so phones, desk and payments cannot deadlock (tested in CI).
+- A record that may have reached the server is taken back only by the server. A record that holds cash is never taken back on the phone.
+- Sending: after any successful request, when the app comes to the front, on a timer with growing pauses, and by a WorkManager task that waits for a network. If the app is running, the task asks it to sync; otherwise it syncs itself. Two processes refreshing one token would fight; two sending the same events are harmless.
+- `connectivity_plus` is not used: a connected Wi-Fi says nothing about internet. The answer of a request does.
+- Cached answers are deleted on sign-out. Waiting records stay encrypted for their user, after a warning.
+**Consequences:** Sessions of tomorrow exist a day early, so removing a timetable slot also removes its untouched future sessions, and a new teacher takes over planned ones. iOS background sync is part of P0-1.

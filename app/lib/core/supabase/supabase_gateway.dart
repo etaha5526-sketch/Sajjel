@@ -3,17 +3,26 @@ import 'dart:io';
 
 import 'package:centers_app/core/error/failure.dart';
 import 'package:centers_app/core/error/function_error_mapper.dart';
+import 'package:centers_app/core/json.dart';
+import 'package:centers_app/core/offline/json_cache.dart';
 import 'package:centers_app/core/result/result.dart';
+import 'package:http/http.dart' show ClientException;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Server calls shared by the repositories: one timeout, typed failures,
 /// never an exception.
 class SupabaseGateway {
-  const new(this.client);
+  const new(this.client, {this.cache});
 
   final SupabaseClient client;
 
+  /// Answers kept for working without internet; null keeps nothing.
+  final JsonCache? cache;
+
   static const timeout = Duration(seconds: 15);
+
+  /// How long to wait when an answer kept on the phone can be used instead.
+  static const cachedTimeout = Duration(seconds: 4);
 
   /// Calls an Edge Function and returns its JSON object.
   Future<Result<Map<String, Object?>>> invoke(
@@ -60,8 +69,39 @@ class SupabaseGateway {
     }
   }
 
+  /// Like [guard], but keeps the last answer under [key] and returns it when
+  /// there is no internet.
+  Future<Result<T>> cached<T>(
+    String key,
+    Future<Json> Function() fetch,
+    T Function(Json json) parse,
+  ) async {
+    final old = cache?.read(key);
+    final fresh = await guard(
+      () => old == null ? fetch() : fetch().timeout(cachedTimeout),
+    );
+    switch (fresh) {
+      case Ok(:final value):
+        cache?.write(key, value);
+        return Ok(parse(value));
+      case Err(failure: NetworkFailure()) when old != null:
+        return Ok(parse(old));
+      case Err(:final failure):
+        return Err(failure);
+    }
+  }
+
+  /// Linux and Darwin codes of a connection that was never made: network
+  /// down, network or host unreachable, refused.
+  static const _neverConnected = {50, 51, 61, 65, 100, 101, 111, 113};
+
   static Failure mapException(Object e) => switch (e) {
-    SocketException() || TimeoutException() => const NetworkFailure(),
+    SocketException(:final message, :final osError) => NetworkFailure(
+      notSent:
+          message.startsWith('Failed host lookup') ||
+          _neverConnected.contains(osError?.errorCode),
+    ),
+    TimeoutException() || ClientException() => const NetworkFailure(),
     AuthRetryableFetchException() => const NetworkFailure(),
     AuthApiException(code: 'mfa_verification_failed') =>
       const InvalidCredentialsFailure(),
@@ -73,6 +113,14 @@ class SupabaseGateway {
       'PT409' || '23505' => const ConflictFailure(),
       'PT422' || '23514' => const ValidationFailure(),
       'PT429' => const RateLimitedFailure(),
+      // The server or its database cannot be reached just now.
+      '502' ||
+      '503' ||
+      '504' ||
+      'PGRST000' ||
+      'PGRST001' ||
+      'PGRST002' ||
+      'PGRST003' => const NetworkFailure(),
       _ => const UnexpectedFailure(),
     },
     _ => const UnexpectedFailure(),

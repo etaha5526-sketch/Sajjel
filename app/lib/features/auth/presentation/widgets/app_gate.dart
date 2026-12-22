@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:centers_app/core/config/app_flavor.dart';
 import 'package:centers_app/core/logging/app_log.dart';
 import 'package:centers_app/core/security/platform_security.dart';
+import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/auth/domain/app_role.dart';
 import 'package:centers_app/features/auth/domain/auth_status.dart';
 import 'package:centers_app/features/auth/presentation/app_lock.dart';
 import 'package:centers_app/features/auth/presentation/auth_providers.dart';
+import 'package:centers_app/features/auth/presentation/widgets/sign_out.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,6 +47,7 @@ class _AppGateState extends ConsumerState<AppGate> {
       onShow: () {
         ref.read(appLockProvider.notifier).check();
         _verifySession();
+        ref.read(offlineAttendanceProvider).resumed();
       },
     );
     _timer = Timer.periodic(
@@ -52,6 +55,7 @@ class _AppGateState extends ConsumerState<AppGate> {
       (_) => ref.read(appLockProvider.notifier).check(),
     );
     _verifySession();
+    ref.read(offlineAttendanceProvider).resumed();
   }
 
   /// Signs out here if this session was ended elsewhere (password reset,
@@ -138,7 +142,7 @@ class LockScreen extends ConsumerWidget {
             label: Text(l10n.unlockWithBiometrics),
           ),
         OutlinedButton(
-          onPressed: () => ref.read(authRepositoryProvider).signOut(),
+          onPressed: () => signOut(context, ref),
           child: Text(l10n.signInAgain),
         ),
       ],

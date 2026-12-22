@@ -3,6 +3,7 @@ import 'package:centers_app/features/auth/domain/auth_status.dart';
 import 'package:centers_app/features/auth/presentation/app_lock.dart';
 import 'package:centers_app/features/auth/presentation/auth_providers.dart';
 import 'package:centers_app/features/auth/presentation/auth_routes.dart';
+import 'package:centers_app/features/auth/presentation/widgets/sign_out.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -36,7 +37,6 @@ class AccountMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final repo = ref.read(authRepositoryProvider);
     final status = ref.watch(authStatusProvider);
     final lockable = status is SignedIn && idleLimitFor(status.role) != null;
     final biometric = ref.watch(appLockProvider.select((s) => s.biometric));
@@ -44,8 +44,8 @@ class AccountMenu extends ConsumerWidget {
       onSelected: (action) => switch (action) {
         _Action.password => context.push(AuthRoutes.changePassword),
         _Action.biometric => _toggleBiometric(context, ref),
-        _Action.signOut => repo.signOut(),
-        _Action.signOutEverywhere => repo.signOut(everywhere: true),
+        _Action.signOut => signOut(context, ref),
+        _Action.signOutEverywhere => signOut(context, ref, everywhere: true),
       },
       itemBuilder: (context) => [
         PopupMenuItem(

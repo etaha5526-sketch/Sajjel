@@ -224,9 +224,30 @@ Follows the 20-step roadmap agreed with the owner; it covers part of the phase p
 | ID | Issue | Owner |
 |---|---|---|
 | S10-1 | Absence and "subscription ending" alerts are not sent (ADR-0029). | Step 17 |
-| S10-2 | Scanning needs internet. | Step 11 |
+| S10-2 | **Done in step 11.** Scanning needed internet. | Closed |
 | S10-3 | Scan speed, tones and sharing were not tried on a real phone. | Owner, with the dev APK |
 | S10-4 | No scan tone on iOS. | With the iOS build (P0-1) |
 
-## Next: roadmap step 11 — attendance offline
-Encrypted local cache of sessions and rosters, `sync_attendance`, conflict screen, k6 at 300 attendance writes per second.
+## Roadmap step 11 — Attendance offline
+
+### Done
+- Migration `20261226090000_attendance_offline`: `offline_pack` (what a phone keeps), `sync_attendance` (up to 200 records, one answer each, safe to repeat), planned sessions follow the timetable.
+- App: encrypted local database, sessions, sheets and scanning without internet, cash at the door without internet, "waiting" and "needs review" bar and screen, background sync, warning before signing out.
+- Tests: pgTAP 1,444; parallel recording with batches and payments in CI; 200 offline records with a lost answer and a killed app, cash, refusals, weak network, two users on one phone.
+- Load: 300 scans a second across 200 centers, p95 12 ms (`docs/PERF_BASELINE.md`).
+
+### Demo script
+1. Sign in as a center owner with internet and open "الحضور" once.
+2. Turn on airplane mode. Open today's session and tap "مسح الكارنيهات".
+3. Scan students. The app says "اتحفظ على الموبايل". Take cash from one who has to pay.
+4. Close the app completely, then open it again: the yellow bar still shows how many wait.
+5. Turn airplane mode off. The bar disappears after a moment, and the sheet shows everybody once with the receipt.
+
+### Open issues
+| ID | Issue | Owner |
+|---|---|---|
+| S11-1 | Airplane mode, background sync and battery savers were not tried on a real phone. | Owner, with the dev APK |
+| S11-2 | No background sync on iOS. | With the iOS build (P0-1) |
+
+## Next: roadmap step 12 — subscriptions and payments
+Screens to sell, collect, void and refund, the receipt as PDF, collecting after a scan, the student's balance.

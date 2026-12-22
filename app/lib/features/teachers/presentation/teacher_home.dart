@@ -1,6 +1,7 @@
 import 'package:centers_app/core/money/percent.dart';
 import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/async_result_view.dart';
+import 'package:centers_app/features/attendance/presentation/offline_bar.dart';
 import 'package:centers_app/features/teachers/domain/teacher_models.dart';
 import 'package:centers_app/features/teachers/presentation/teacher_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
@@ -21,6 +22,7 @@ class TeacherHome extends ConsumerWidget {
       builder: (context, overview) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const OfflineBar(),
           for (final c in overview.centers)
             if (overview.changedShares.contains(c.id))
               Card(

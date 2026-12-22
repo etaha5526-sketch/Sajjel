@@ -7,7 +7,11 @@ sealed class Failure {
 }
 
 final class NetworkFailure extends Failure {
-  const new();
+  const new({this.notSent = false});
+
+  /// Certain that nothing reached the server. Otherwise only the answer may
+  /// have been lost.
+  final bool notSent;
 }
 
 final class UnauthorizedFailure extends Failure {

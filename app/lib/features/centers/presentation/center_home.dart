@@ -1,6 +1,7 @@
 import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/async_result_view.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
+import 'package:centers_app/features/attendance/presentation/offline_bar.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
 import 'package:centers_app/features/students/presentation/student_providers.dart';
@@ -48,6 +49,7 @@ class CenterHome extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const OfflineBar(),
             Text(
               access.settings.name,
               style: Theme.of(context).textTheme.headlineSmall,

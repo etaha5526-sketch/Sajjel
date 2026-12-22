@@ -69,6 +69,27 @@ Same method, 500 centers and 50,000 students, about 580,000 attendance rows (4 w
 
 Parallel recording (`supabase/scripts/test-attendance-concurrency.sh`): 2,000 transactions, none failed, 19 ms on average, no student counted twice.
 
+### Offline attendance — 2026-12-22 (roadmap step 11)
+
+Same data and method. Earlier queries stayed within their budgets.
+
+| Query | Caller | Median ms | Worst ms | Buffers | Rows | Budget ms |
+|---|---|---|---|---|---|---|
+| Students: search by phone, guardian included | staff | 3.4 | 10.7 | 159 | 1 | 100 |
+| Attendance: phone sends 50 scans (RPC) | staff | 127.0 | 172.5 | 8628 | 1 | 500 |
+| Attendance: what a phone keeps, staff (RPC) | staff | 42.6 | 90.1 | 12417 | 1 | 500 |
+| Attendance: what a phone keeps, teacher (RPC) | teacher | 39.1 | 54.0 | 10253 | 1 | 500 |
+
+Load test through the API (`loadtest/attendance.sh`, 40 s on the 4-core local stack, k6 on the same machine): 300 scans a second across 200 centers, together with one batch of 50 and two packs a second.
+
+| Request | Median ms | p95 ms | p99 ms | Target p95 / p99 |
+|---|---|---|---|---|
+| Scan | 7 | 12 | 21 | 150 / 800 |
+| Batch of 50 | 119 | 163 | 190 | 800 |
+| Pack | 21 | 53 | 83 | 800 |
+
+12,123 requests, no error, nobody counted twice. The hosted database and a real network are measured in staging (step 19).
+
 Repeat it (local stack only, resets the local database, about 6 minutes):
 ```bash
 supabase/perf/generate.sh && supabase/perf/measure.py

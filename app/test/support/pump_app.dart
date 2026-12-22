@@ -23,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 import 'fake_attendance.dart';
 import 'fake_auth_repository.dart';
 import 'fake_center.dart';
+import 'fake_offline.dart';
 import 'fake_security.dart';
 import 'fake_students.dart';
 
@@ -39,6 +40,7 @@ Future<AppLocalizations> pumpApp(
   FakeCenter? center,
   FakeStudents? students,
   FakeAttendance? attendance,
+  FakeOffline? offline,
   List<Override> overrides = const [],
 }) async {
   final fake = center ?? FakeCenter();
@@ -86,6 +88,8 @@ Future<AppLocalizations> pumpApp(
           attendanceRepositoryProvider.overrideWithValue(
             attendance ?? FakeAttendance(),
           ),
+          if (offline != null)
+            offlineAttendanceProvider.overrideWithValue(offline),
           if (attendance != null)
             tableExportProvider.overrideWithValue(attendance),
           if (students != null)

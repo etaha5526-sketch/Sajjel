@@ -6,41 +6,55 @@ import 'package:centers_app/features/centers/domain/center_models.dart';
 import 'package:centers_app/features/centers/domain/center_repository.dart';
 
 class SupabaseCenterRepository implements CenterRepository {
-  const new(this._gateway);
+  const new(this._gateway, {this.onRecorder});
 
   final SupabaseGateway _gateway;
+
+  /// Told the center whose attendance the user may record.
+  final void Function(String centerId)? onRecorder;
 
   @override
   Future<Result<CenterAccess>> access({
     required String centerId,
     required String userId,
     required bool isOwner,
-  }) => _gateway.guard(() async {
-    final center = _gateway.client
-        .from('centers')
-        .select(CenterSettings.columns)
-        .eq('id', centerId)
-        .single();
-    // Row-level security returns only his own permissions to a staff member.
-    final permissions = isOwner
-        ? Future.syncValue(const <Json>[])
-        : _gateway.client
-              .from('staff_permissions')
-              .select('permission')
-              .eq('user_id', userId)
-              .then((rows) => rows);
-    final (centerRow, permissionRows) = await (
-      center.then((row) => row),
-      permissions,
-    ).wait;
-    return CenterAccess(
-      settings: CenterSettings.fromJson(centerRow),
-      isOwner: isOwner,
-      permissions: StaffPermission.parseAll([
-        for (final row in permissionRows) row['permission'],
-      ]),
-    );
-  });
+  }) => _gateway.cached(
+    'access',
+    () async {
+      final center = _gateway.client
+          .from('centers')
+          .select(CenterSettings.columns)
+          .eq('id', centerId)
+          .single();
+      // Row-level security returns only his own permissions to a staff member.
+      final permissions = isOwner
+          ? Future.syncValue(const <Json>[])
+          : _gateway.client
+                .from('staff_permissions')
+                .select('permission')
+                .eq('user_id', userId)
+                .then((rows) => rows);
+      final (centerRow, permissionRows) = await (
+        center.then((row) => row),
+        permissions,
+      ).wait;
+      return {
+        'center': centerRow,
+        'permissions': [for (final row in permissionRows) row['permission']],
+      };
+    },
+    (json) {
+      final access = CenterAccess(
+        settings: CenterSettings.fromJson(json['center']! as Json),
+        isOwner: isOwner,
+        permissions: StaffPermission.parseAll(json['permissions']! as List),
+      );
+      if (access.can(StaffPermission.attendanceRecord)) {
+        onRecorder?.call(centerId);
+      }
+      return access;
+    },
+  );
 
   @override
   Future<Result<void>> saveSettings(String centerId, CenterSettings settings) =>

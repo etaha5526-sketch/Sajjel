@@ -1100,5 +1100,87 @@
   "auditSessionClose": "إنهاء حصة",
   "auditSessionReopen": "فتح حصة تاني",
   "auditAttendanceCorrect": "تعديل حضور",
-  "sessionsTitle": "الحصص"
+  "sessionsTitle": "الحصص",
+  "offlineNotice": "مفيش نت. الحضور بيتحفظ على الموبايل ويتبعت لوحده لما النت يرجع.",
+  "waitingCount": "{count, plural, =1{طالب واحد مستني يتبعت} =2{طالبين مستنيين يتبعتوا} few{{count} طلبة مستنيين يتبعتوا} other{{count} طالب مستنيين يتبعتوا}}",
+  "@waitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewCount": "{count, plural, =1{طالب واحد محتاج مراجعة} =2{طالبين محتاجين مراجعة} few{{count} طلبة محتاجين مراجعة} other{{count} طالب محتاجين مراجعة}}",
+  "@reviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unsentTitle": "متسجل على الموبايل",
+  "nothingUnsent": "كل الحضور اتبعت. مفيش حاجة مستنية.",
+  "needsReview": "محتاج مراجعة",
+  "waitingToSend": "مستني يتبعت",
+  "sendNow": "ابعت دلوقتي",
+  "tryAgain": "جرّب تاني",
+  "dismissRecord": "شيله من القايمة",
+  "dismissRecordBody": "{name} مش هيتحسب حاضر في الحصة دي.",
+  "@dismissRecordBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dismissCashBody": "{name}: {amount} اتاخدوا كاش ومش محسوبين في حساباتك من هنا. شيله بس بعد ما ترجّعله الفلوس أو تسجلها في مكان تاني.",
+  "@dismissCashBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "resultWaiting": "اتحفظ على الموبايل",
+  "resultNotOnPhone": "مش موجود في الكشف اللي على الموبايل",
+  "resultNotOnPhoneHint": "مفيش نت، فماقدرناش ندوّر عليه عند السنتر. اكتب اسمه عندك وجرّب لما النت يرجع.",
+  "cashWaiting": "اتاخد {amount} كاش. رقم الإيصال هيطلع لما النت يرجع.",
+  "@cashWaiting": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashTaken": "كاش: {amount}",
+  "@cashTaken": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "problemNoSubscriptionHint": "اعمله اشتراك في المادة وبعدين دوس «جرّب تاني».",
+  "problemNotInSubjectHint": "ضيفه للمادة وبعدين دوس «جرّب تاني».",
+  "problemNotFound": "الطالب مابقاش موجود في السنتر",
+  "problemSessionNotFound": "الحصة مابقتش موجودة، أو مابقاش مسموحلك تسجل فيها",
+  "problemSessionCancelled": "الحصة اتلغت",
+  "problemSessionClosed": "الحصة كانت مقفولة وقت ما اتمسح الكارنيه",
+  "problemSessionClosedHint": "افتح الحصة تاني وبعدين دوس «جرّب تاني».",
+  "problemTooOld": "الحصة عدّى عليها أكتر من شهر",
+  "problemCashLeft": "حضوره اتسجل، بس في كاش زيادة مش محسوب",
+  "problemCashLeftHint": "ده بيحصل لو الطالب طلع مشترك، أو سعر الحصة اتغير، أو مالكش صلاحية تحصيل. رجّعله الفلوس أو سجلها على اشتراك، وبعدين شيله من القايمة.",
+  "problemRefused": "السيرفر رفض التسجيل",
+  "signOutUnsent": "{count, plural, =1{في طالب واحد متسجل على الموبايل ده ولسه مااتبعتش.} =2{في طالبين متسجلين على الموبايل ده ولسه مااتبعتوش.} few{في {count} طلبة متسجلين على الموبايل ده ولسه مااتبعتوش.} other{في {count} طالب متسجلين على الموبايل ده ولسه مااتبعتوش.}} لو خرجت، هيستنوا لحد ما تدخل بنفس الحساب على نفس الموبايل.",
+  "@signOutUnsent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineShort": "مفيش نت"
 }
