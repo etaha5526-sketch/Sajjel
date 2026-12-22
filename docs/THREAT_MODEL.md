@@ -40,6 +40,9 @@ Updated every phase. Status: identity, catalog, teachers, enrollments and guardi
 | **T**ampering | Staff hides cash or edits a receipt | Gapless receipt numbers, append-only payments and cashbox, void/refund needs its own permission and a reason, three ledgers checked at commit. *Done (day close: step 15).* |
 | **T**ampering | Double tap, retry or two staff collect twice | Row lock per subscription, unique `request_id`, over-payment refused; parallel test in CI. *Done.* |
 | **T**ampering | Leaked secret key used to erase history | `service_role` has no UPDATE/DELETE/TRUNCATE on append-only tables (ADR-0023). *Done.* |
+| **T**ampering | Attendance replayed, duplicated or silently changed | One row per student and session, client event id, no delete, reason and history for each correction. *Schema done; sync logic: step 10.* |
+| **I**nformation disclosure | Student reads unpublished or other students' grades, or a private note | Policies on publication and own student; pgTAP matrix of every role and staff permission. *Done.* |
+| **T**ampering | Closed month or issued invoice changed later | Frozen by triggers, no rewrite grants. *Done.* |
 | **E**levation of privilege | Admin screens reachable from public app | Separate entrypoint; architecture test blocks admin imports in public code (ADR-0004). *Done.* |
 
 ## Open risks

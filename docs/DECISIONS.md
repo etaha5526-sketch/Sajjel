@@ -122,3 +122,15 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 **Context:** `service_role` had default UPDATE/DELETE/TRUNCATE grants, and TRUNCATE skips row triggers.
 **Decision:** Revoke them on every append-only table, including `audit_log`; `service_role` also cannot insert into the money tables.
 **Consequences:** A new append-only table must do the same; `040_money.test.sql` lists them.
+
+## ADR-0024 — Attendance, outbox and billing tables (2026-12-22)
+**Context:** Last part of the Phase 1 schema. Partitioned tables cannot hold a unique key without the partition column.
+**Decision:**
+- `attendance` is partitioned by session date. A foreign key to `class_sessions (center_id, id, business_date, subject_id)` pins the date, so the unique key means "once per session"; `id` is the client's event id. A session with attendance cannot move to another day.
+- What paid for an attendance (`coverage`, `subscription_id`) is not readable through the API, because teachers read the table and must not see finance.
+- `notification_outbox` is partitioned by creation month; "never send twice" is a unique key in `private.outbox_dedupe`. It holds no phone number and no text.
+- A finished month is closed by one `monthly_closings` row, after which its `teacher_monthly_stats` are frozen. There is no `teacher_settlements` table: frozen stats plus payout entries in the cashbox say the same.
+- Invoice paid/overdue status is derived from append-only payments; invoices never change. `usage_snapshots` is `billing_usage`, `discount_tiers` is `platform_plan_tiers`.
+- AI-call consent reuses `guardian_consents` (channel `ai_call`) instead of a separate table.
+- RPCs whose logic is not built yet check authorization and input, then answer 501.
+**Consequences:** Writing RPCs come with each module; until then these tables are read-only for clients.

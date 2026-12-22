@@ -130,5 +130,13 @@ Follows the 20-step roadmap agreed with the owner; it covers part of the phase p
 - pgTAP: **493 tests** in total. New `supabase/scripts/test-money-concurrency.sh` (20 parallel clients) runs in CI.
 - Not here: using up sessions on attendance (steps 4 and 10), month close and payouts (step 13), cashbox day close and manual entries (step 15), receipt PDF and screens (step 12).
 
-## Next: roadmap step 4 — remaining tables and RPC skeletons
-Attendance (partitioned), exams and notes, outbox and notifications, rollups, platform billing.
+## Roadmap step 4 — Remaining tables and RPC skeletons (database)
+
+- Migrations `20261222170000` (groups, timetable, sessions, attendance, exams, notes, center settings), `20261222170100` (in-app notifications, WhatsApp outbox, stats, month close, platform billing, AI-call tables) and `20261222170200` (`sync_attendance`, `calc_report`: authorization only, then 501).
+- Owner decisions recorded as A30–A33.
+- The teacher is now notified in the app when he is invited or his terms change.
+- pgTAP: **818 tests** in total, including a read matrix of 23 tables × every role and every single staff permission.
+- Not here: writing RPCs for these tables; they come with their modules (steps 8 to 18).
+
+## Next: roadmap step 5 — synthetic data and performance baseline
+Local generator (500 centers, 50k students, about 5M attendance rows), then `EXPLAIN` of the hottest queries in `docs/PERF_BASELINE.md`.
