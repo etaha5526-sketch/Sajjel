@@ -51,6 +51,7 @@ class FakeStudents implements StudentRepository {
       },
     ],
   };
+  Json homeExtra = {};
   final files = FakeFiles();
   late ValueChanged<String> scan;
 
@@ -197,32 +198,35 @@ class FakeStudents implements StudentRepository {
   }
 
   @override
-  Future<Result<StudentHomeData>> myHome() async => Ok(
-    StudentHomeData.fromJson(const {
-      'full_name': 'طالب 1001',
-      'student_number': 1001,
-      'grade': 'تالتة ثانوي',
-      'qr_token': 'AAAAAAAAAAAAAAAA',
-      'center_name': 'سنتر النور',
-      'center_code': 'nour1',
-      'subjects': [
-        {
-          'name': 'فيزياء',
-          'grade': 'تالتة ثانوي',
-          'teacher': 'أستاذ أحمد',
-          'group': 'مجموعة السبت',
-          'slots': [
-            {
-              'id': 'sl1',
-              'group_id': 'g1',
-              'weekday': 6,
-              'starts_at': '16:00:00',
-              'duration_minutes': 120,
-            },
-          ],
-        },
-      ],
-    }),
+  Stream<Result<StudentHomeData>> myHome() => Stream.value(
+    Ok(
+      StudentHomeData.fromJson({
+        ...homeExtra,
+        'full_name': 'طالب 1001',
+        'student_number': 1001,
+        'grade': 'تالتة ثانوي',
+        'qr_token': 'AAAAAAAAAAAAAAAA',
+        'center_name': 'سنتر النور',
+        'center_code': 'nour1',
+        'subjects': [
+          {
+            'name': 'فيزياء',
+            'grade': 'تالتة ثانوي',
+            'teacher': 'أستاذ أحمد',
+            'group': 'مجموعة السبت',
+            'slots': [
+              {
+                'id': 'sl1',
+                'group_id': 'g1',
+                'weekday': 6,
+                'starts_at': '16:00:00',
+                'duration_minutes': 120,
+              },
+            ],
+          },
+        ],
+      }),
+    ),
   );
 }
 

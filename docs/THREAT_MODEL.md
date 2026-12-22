@@ -89,8 +89,14 @@ Updated every phase. Status: identity, catalog, teachers, enrollments, guardians
 | **T**ampering | Cash collected while somebody closes falls between two days | One lock for closing and posting. *Done (parallel test in CI).* |
 | **E**levation | Staff with other permissions read the center's profit | All functions and tables need `cashbox.manage`. *Done (pgTAP).* |
 
+### Dashboards (step 16)
+| Type | Example | Control |
+|---|---|---|
+| **I**nformation disclosure | Staff with only `reports.view` see the center's income | Each part is built only for its permission; the rest is null. *Done (pgTAP).* |
+| **I**nformation disclosure | Another person opens the kept answer on the phone | It lies in the encrypted store of the signed-in user, which is emptied at sign-out; the screen blocks screenshots. *Done.* |
+| **R**epudiation | Somebody guesses passwords and the owner never knows | The dashboard shows logins locked in the last seven days. *Done.* |
+
 ## Open risks
 - `IDENTITY_PEPPER` loss or change orphans every login; keep it in the secrets manager and the restore runbook (P1-5).
-- Lockout alerts to owners not yet sent (P1-2).
 - Legal review for Egypt PDPL (Law 151/2020) before launch — owner action.
 - iOS flavor hardening not yet configured (needs macOS build host).

@@ -37,6 +37,12 @@ class FakeAdminRepository implements AdminRepository {
     return result;
   }
 
+  List<Json> problemRows = [];
+
+  @override
+  Future<Result<List<JobProblem>>> problems() async =>
+      _answer([for (final p in problemRows) JobProblem.fromJson(p)]);
+
   @override
   Future<Result<DashboardStats>> dashboard() async => _answer(
     DashboardStats.fromJson(const {

@@ -111,8 +111,9 @@ QUERIES = [
     ("Unpaid subscriptions (page of 50)", "o1", READ_BUDGET_MS,
      f"""select id, student_id, price_piasters - paid_piasters from subscriptions
          where center_id = {C} and cancelled_at is null and paid_piasters < price_piasters order by id limit 50"""),
-    ("Owner dashboard: 30 days of stats", "o1", READ_BUDGET_MS,
-     f"select business_date, present_count, absent_count, collected_piasters from center_daily_stats where center_id = {C} and business_date > {TODAY} - 30 order by 1"),
+    ("Owner dashboard: this month (RPC)", "o1", READ_BUDGET_MS, f"select center_dashboard({MONTH}, {TODAY})"),
+    ("Owner dashboard: a year (RPC)", "o1", READ_BUDGET_MS, f"select center_dashboard({TODAY} - 365, {TODAY})"),
+    ("Teacher dashboard (RPC)", "t{tn}", READ_BUDGET_MS, "select teacher_dashboard()"),
     ("Outbox worker: next 100 due", "service", READ_BUDGET_MS,
      "select id, created_at from notification_outbox where status = 'pending' and next_attempt_at <= now() order by next_attempt_at limit 100 for update skip locked"),
     ("Subjects list with prices, groups, times", "o1", READ_BUDGET_MS,

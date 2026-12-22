@@ -247,3 +247,13 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 - `cashbox_days` rows are never edited. Reopening first copies the row to `cashbox_reopenings`; the trigger allows the delete only then.
 - `cashbox_daily_stats` is written by a statement trigger in the transaction of the entry. Payments of a center already queue on the receipt counter, so it adds no new waiting. Reports read only this table. The nightly check compares it with the ledger and recomputes every close.
 **Consequences:** The first close of a center that never closed reads its whole ledger (10 ms for a month of data).
+
+## ADR-0035 — Dashboards: rollups for past days, live for the last two (2026-12-22)
+**Context:** Dashboards must read rollups, but a counter row per center and day would make every scan at the door wait for the one before it.
+**Decision:**
+- `subject_daily_stats` and `center_daily_stats` hold the days before yesterday. A nightly job counts the last four days of every center; today and yesterday are counted live from the sessions of those two days.
+- A statement trigger marks an older day that changes (late phone, correction, cancelled session). A job counts marked days again every five minutes. The mark takes a row lock, so the job never runs past an open transaction.
+- Money comes from `cashbox_daily_stats`, exact at every moment; the planned money columns of `center_daily_stats` were dropped before any use.
+- One RPC per home. The app shows the answer kept in the encrypted store first, then the fresh one, and says when figures are old. Only the last period looked at is kept.
+- The renewals list became one set-based query (8 times fewer pages read), shared by the screen, the dashboard and later the reminders.
+**Consequences:** A correction older than yesterday reaches the dashboard within five minutes.

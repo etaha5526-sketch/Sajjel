@@ -100,7 +100,7 @@ cd app && flutter run --flavor admin -t lib/main_admin.dart --dart-define-from-f
 | ID | Issue | Owner |
 |---|---|---|
 | P1-1 | **App widget done (step 6).** Still open: real Turnstile site key and secret for staging and prod, and a check of the widget on a real phone. | Owner + Dev, before staging |
-| P1-2 | Alert the center owner about repeated lockouts (now only audited as `auth.lockout`). Needs the notification outbox (later phase). | Dev, notifications phase |
+| P1-2 | ~~Alert the center owner about repeated lockouts.~~ Done in step 16: shown on his dashboard. | — |
 | P1-3 | **Done on Android (step 6).** iOS part moves to P0-1. | Closed |
 | P1-4 | Admin UI for centers (create/suspend), staff management UI for owners, reset-password UI. Backend is done and tested. | Dev, Phase 2 |
 | P1-5 | **dev: secrets set, functions and migrations deployed (2026-12-21); Auth dashboard settings applied (2026-12-22). Still open on dev: first admin, to be created when the admin app can enroll TOTP right away.** Hosted projects: set `IDENTITY_PEPPER` (≥ 32 random chars, never change after accounts exist), `TURNSTILE_SECRET_KEY`, `APP_ENV`, `ALLOWED_ORIGINS`; enable the custom access token hook; enable `Sb-Forwarded-For` trust in Auth settings; turn on leaked-password protection if the plan allows. | Owner + Dev, with P0-5 |
@@ -296,7 +296,7 @@ Follows the 20-step roadmap agreed with the owner; it covers part of the phase p
 ### Open issues
 | ID | Issue | Owner |
 |---|---|---|
-| S13-1 | Problems found by the nightly jobs are only in the database; nobody is told. | Step 16 |
+| S13-1 | ~~Problems found by the nightly jobs are only in the database.~~ Done in step 16: the admin sees them. | — |
 
 ## Roadmap step 14 — Exams, grades and progress
 
@@ -343,7 +343,26 @@ Follows the 20-step roadmap agreed with the owner; it covers part of the phase p
 ### Open issues
 | ID | Issue | Owner |
 |---|---|---|
-| S15-1 | A close with a difference is shown in the lists, but nobody is told. | Step 16 |
+| S15-1 | ~~A close with a difference is shown in the lists, but nobody is told.~~ Done in step 16: shown on the dashboard. | — |
 
-## Next: roadmap step 16 — dashboards
+## Roadmap step 16 — Dashboards
+
+### Done
+- Migration `20261231090000_dashboards`: daily rollup per subject and center with nightly and late jobs, one RPC per home, nightly problems for the admin, faster renewals (ADR-0035, A90–A93).
+- App: center dashboard with period, notices, attendance and money charts; the teacher's day on his home; next sessions, subscriptions, grades and attendance on the student's home; kept answers show at once.
+- Tests: pgTAP 2,135, Flutter 250.
+- Speed: all within 100 ms at the largest center (`docs/PERF_BASELINE.md`).
+
+### Demo script
+1. Sign in as the owner and open "لوحة المتابعة".
+2. Step to the month before, or pick any period.
+3. Tap the line about ending subscriptions: the renewals list opens.
+4. Sign in as a teacher: today's sessions, attendance rates and the last exams are on the home page.
+5. Sign in as a student: next sessions, what is left of the subscriptions and the latest grades.
+6. Turn off the internet and open the app again: the same figures show with the time they were saved.
+
+### Open issues
+None new.
+
+## Next: roadmap step 17 — guardian follow-up and WhatsApp
 The owner has given the go-ahead for steps 16 to 18, one at a time, without questions; every choice made is in ASSUMPTIONS.md.

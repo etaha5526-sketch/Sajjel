@@ -1,4 +1,5 @@
 import 'package:centers_app/core/widgets/async_result_view.dart';
+import 'package:centers_app/core/widgets/stat_grid.dart';
 import 'package:centers_app/features/admin/admin_router.dart';
 import 'package:centers_app/features/admin/domain/admin_models.dart';
 import 'package:centers_app/features/admin/presentation/admin_providers.dart';
@@ -39,6 +40,11 @@ class AdminHomeScreen extends ConsumerWidget {
               (Icons.school_outlined, l10n.adminTeachers, AdminRoutes.teachers),
               (Icons.sell_outlined, l10n.adminPlans, AdminRoutes.plans),
               (Icons.history, l10n.adminAudit, AdminRoutes.audit),
+              (
+                Icons.fact_check_outlined,
+                l10n.jobProblems,
+                AdminRoutes.problems,
+              ),
             ])
               Card(
                 child: ListTile(
@@ -66,7 +72,6 @@ class _Stats extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final cells = [
       (l10n.statActiveCenters, stats.activeCenters),
       (l10n.statSuspendedCenters, stats.suspendedCenters),
@@ -76,31 +81,7 @@ class _Stats extends StatelessWidget {
       (l10n.statNewStudents, stats.newStudents),
       (l10n.statNewStudentsLastMonth, stats.newStudentsLastMonth),
     ];
-    return LayoutBuilder(
-      builder: (context, box) => Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final (label, value) in cells)
-            SizedBox(
-              width: (box.maxWidth - 8) / 2,
-              child: Card(
-                margin: EdgeInsets.zero,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('$value', style: theme.textTheme.headlineSmall),
-                      Text(label),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
+    return StatGrid([for (final (label, value) in cells) (label, '$value')]);
   }
 }
 

@@ -13,6 +13,7 @@ exception when others then perform tests.as_postgres(); return sqlstate; end $$;
 create temp table calls (sql text);
 insert into calls values
   ($$select public.admin_dashboard()$$),
+  ($$select * from public.admin_problems()$$),
   ($$select * from public.admin_centers()$$),
   ($$select public.admin_center(tests.id('A'))$$),
   ($$select public.admin_rename_center(tests.id('A'), 'Center A')$$),
@@ -30,7 +31,7 @@ select is(tests.err(w, 'aal2', sql), 'PT403', w || ' refused: ' || sql)
 from calls, unnest(array['ownerA', 'staffA2', 'teacherT', 'studentSA']) w;
 select is(tests.err('admin', 'aal1', sql), 'PT403', 'admin without TOTP refused: ' || sql) from calls;
 select is(tests.err('anon', '', sql), '42501', 'anon refused: ' || sql) from calls;
-select is(count(*)::int, 14, 'every admin_ function is in this matrix')
+select is(count(*)::int, 15, 'every admin_ function is in this matrix')
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'admin\_%';
 
 -- Centers

@@ -12,6 +12,7 @@ import 'package:centers_app/features/auth/presentation/auth_providers.dart';
 import 'package:centers_app/features/cashbox/presentation/cash_providers.dart';
 import 'package:centers_app/features/catalog/presentation/catalog_providers.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
+import 'package:centers_app/features/dashboards/presentation/dashboard_providers.dart';
 import 'package:centers_app/features/exams/presentation/exam_providers.dart';
 import 'package:centers_app/features/payments/presentation/payment_providers.dart';
 import 'package:centers_app/features/students/presentation/scan_screen.dart';
@@ -29,6 +30,7 @@ import 'fake_attendance.dart';
 import 'fake_auth_repository.dart';
 import 'fake_cash.dart';
 import 'fake_center.dart';
+import 'fake_dashboards.dart';
 import 'fake_exams.dart';
 import 'fake_offline.dart';
 import 'fake_payments.dart';
@@ -52,6 +54,7 @@ Future<AppLocalizations> pumpApp(
   FakePayments? payments,
   FakeAccounting? accounting,
   FakeExams? exams,
+  FakeDashboards? dashboards,
   FakeCash? cash,
   List<Override> overrides = const [],
 }) async {
@@ -103,6 +106,9 @@ Future<AppLocalizations> pumpApp(
             accounting ?? FakeAccounting(),
           ),
           cashRepositoryProvider.overrideWithValue(cash ?? FakeCash()),
+          dashboardRepositoryProvider.overrideWithValue(
+            dashboards ?? FakeDashboards(),
+          ),
           examRepositoryProvider.overrideWithValue(exams ?? FakeExams()),
           receiptOutputProvider.overrideWithValue(money),
           attendanceRepositoryProvider.overrideWithValue(

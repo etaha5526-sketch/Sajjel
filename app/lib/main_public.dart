@@ -14,6 +14,8 @@ import 'package:centers_app/features/catalog/data/supabase_catalog_repository.da
 import 'package:centers_app/features/catalog/presentation/catalog_providers.dart';
 import 'package:centers_app/features/centers/data/supabase_center_repository.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
+import 'package:centers_app/features/dashboards/data/supabase_dashboard_repository.dart';
+import 'package:centers_app/features/dashboards/presentation/dashboard_providers.dart';
 import 'package:centers_app/features/exams/data/supabase_exam_repository.dart';
 import 'package:centers_app/features/exams/presentation/exam_providers.dart';
 import 'package:centers_app/features/payments/data/receipt_pdf.dart';
@@ -53,6 +55,9 @@ Future<void> main() => bootstrap(
       SupabaseAccountingRepository(gateway),
     ),
     cashRepositoryProvider.overrideWithValue(SupabaseCashRepository(gateway)),
+    dashboardRepositoryProvider.overrideWithValue(
+      SupabaseDashboardRepository(gateway),
+    ),
     examRepositoryProvider.overrideWithValue(SupabaseExamRepository(gateway)),
     receiptOutputProvider.overrideWithValue(const DeviceReceiptOutput()),
   ],

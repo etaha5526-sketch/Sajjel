@@ -2257,5 +2257,138 @@
       }
     }
   },
-  "columnSection": "القسم"
+  "columnSection": "القسم",
+  "dashboardTitle": "لوحة المتابعة",
+  "savedAt": "أرقام محفوظة من {time}",
+  "@savedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lockoutsNotice": "{count, plural, =1{حساب اتقفل مؤقتًا الأسبوع ده بسبب باسوورد غلط كذا مرة} =2{مرتين حساب اتقفل مؤقتًا الأسبوع ده بسبب باسوورد غلط كذا مرة} few{{count} مرات حساب اتقفل مؤقتًا الأسبوع ده بسبب باسوورد غلط كذا مرة} other{{count} مرة حساب اتقفل مؤقتًا الأسبوع ده بسبب باسوورد غلط كذا مرة}}",
+  "@lockoutsNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renewalsNotice": "{count, plural, =1{اشتراك واحد قرب يخلص أو خلص} =2{اشتراكين قربوا يخلصوا أو خلصوا} few{{count} اشتراكات قربت تخلص أو خلصت} other{{count} اشتراك قرب يخلص أو خلص}}",
+  "@renewalsNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renewalsMany": "100 اشتراك أو أكتر قربوا يخلصوا أو خلصوا",
+  "drawerNotice": "عد الدرج في الفترة دي: {difference}",
+  "@drawerNotice": {
+    "placeholders": {
+      "difference": {
+        "type": "String"
+      }
+    }
+  },
+  "newInPeriod": "الجديد في الفترة",
+  "newStudents": "طلبة جداد",
+  "newSubscriptions": "اشتراكات جديدة",
+  "noAttendanceYet": "مفيش حضور في الفترة دي.",
+  "attendanceRateLabel": "نسبة الحضور",
+  "sessionsLabel": "الحصص",
+  "presentLabel": "حضور",
+  "absentLabel": "غياب",
+  "mostAbsence": "أكتر مواد فيها غياب",
+  "absenceLine": "{rate} غياب ({count})",
+  "@absenceLine": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "incomeLabel": "الدخل",
+  "spentLabel": "المصروف ومستحقات المدرسين",
+  "teacherDuesNow": "مستحقات المدرسين دلوقتي",
+  "teachersOwed": "{count, plural, =0{مفيش مدرس ليه فلوس} =1{لمدرس واحد} =2{لمدرسين اتنين} few{لـ {count} مدرسين} other{لـ {count} مدرس}}",
+  "@teachersOwed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teachersWaiting": "{count, plural, =1{مدرس واحد نسبته لسه متحددتش} =2{مدرسين نسبتهم لسه متحددتش} few{{count} مدرسين نسبتهم لسه متحددتش} other{{count} مدرس نسبتهم لسه متحددتش}}",
+  "@teachersWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pairChart": "رسم بياني: {first} و{second} من {from} لـ {to}. الأرقام مكتوبة جنبه.",
+  "@pairChart": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "todaySessions": "حصص النهارده",
+  "noTodaySessions": "مفيش حصص ليك النهارده.",
+  "presentOf": "حضر {present} من {expected}",
+  "@presentOf": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "expected": {
+        "type": "int"
+      }
+    }
+  },
+  "attendance30": "نسبة الحضور في آخر 30 يوم",
+  "studentsN": "{count, plural, =0{مفيش طلبة} =1{طالب واحد} =2{طالبين} few{{count} طلبة} other{{count} طالب}}",
+  "@studentsN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastExams": "آخر الامتحانات",
+  "notPublishedYet": "لسه متعلنتش للطلبة",
+  "nextSessions": "الحصص الجاية",
+  "noNextSessions": "مفيش حصص ليك في الأسبوع الجاي.",
+  "mySubscriptions": "اشتراكاتي",
+  "noLiveSubscriptions": "مفيش اشتراك ساري. كلم السنتر عشان تشترك.",
+  "endingSoon": "قرب يخلص",
+  "attendanceCounts": "الشهر ده: حضرت {present} · غبت {absent}",
+  "@attendanceCounts": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "absent": {
+        "type": "int"
+      }
+    }
+  },
+  "lastGrades": "آخر الدرجات",
+  "jobProblems": "مشاكل المراجعة الليلية",
+  "noJobProblems": "المراجعة الليلية ملقتش أي مشكلة في آخر 30 يوم."
 }

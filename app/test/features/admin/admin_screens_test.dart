@@ -50,6 +50,21 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  testWidgets('what the nightly jobs found', (tester) async {
+    final admin = FakeAdminRepository()
+      ..problemRows = [
+        {
+          'at': '2026-12-22T02:00:00Z',
+          'job': 'reconcile',
+          'center_name': 'سنتر النور',
+          'detail': 'day 2026-12-20: rollup differs',
+        },
+      ];
+    final l10n = await _open(tester, admin, route: AdminRoutes.problems);
+    expect(find.textContaining('rollup differs'), findsOneWidget);
+    expect(find.text(l10n.noJobProblems), findsNothing);
+  });
+
   testWidgets('dashboard shows the numbers and retries after a failure', (
     tester,
   ) async {

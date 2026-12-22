@@ -186,7 +186,37 @@ final class StudentHomeData {
           slots: jsonList(s['slots'], ScheduleSlot.fromJson)
             ..sort(ScheduleSlot.byWeek),
         ),
-      );
+      ),
+      nextSessions = jsonList(
+        j['next_sessions'],
+        (s) => (
+          subject: s['subject']! as String,
+          startsAt: DateTime.parse(s['starts_at']! as String),
+        ),
+      ),
+      subscriptions = jsonList(
+        j['subscriptions'],
+        (s) => (
+          title: s['title']! as String,
+          endsOn: s['ends_on']! as String,
+          sessionsLeft: s['sessions_left'] as int?,
+          ending: s['ending'] == true,
+        ),
+      ),
+      present = (j['attendance'] as Json?)?['present'] as int? ?? 0,
+      absent = (j['attendance'] as Json?)?['absent'] as int? ?? 0,
+      grades = jsonList(
+        j['grades'],
+        (g) => (
+          title: g['title']! as String,
+          subject: g['subject']! as String,
+          score: g['score'] as num?,
+          max: g['max_score']! as num,
+          rank: g['rank'] as int?,
+          tied: g['tied'] == true,
+        ),
+      ),
+      saved = savedAt(j);
 
   final String centerName;
   final String centerCode;
@@ -195,4 +225,22 @@ final class StudentHomeData {
     ({String name, String? teacher, String? group, List<ScheduleSlot> slots})
   >
   subjects;
+
+  /// At most three, within a week.
+  final List<({String subject, DateTime startsAt})> nextSessions;
+  final List<({String title, String endsOn, int? sessionsLeft, bool ending})>
+  subscriptions;
+
+  /// Attendance of this month.
+  final int present;
+  final int absent;
+
+  /// The last three published.
+  final List<
+    ({String title, String subject, num? score, num max, int? rank, bool tied})
+  >
+  grades;
+
+  /// Set when this is the answer kept on the phone.
+  final DateTime? saved;
 }

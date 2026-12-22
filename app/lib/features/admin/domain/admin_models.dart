@@ -243,3 +243,18 @@ final class AuditEntry {
   final String? actor;
   final String action;
 }
+
+final class JobProblem {
+  new fromJson(Json j)
+    : at = DateTime.parse(j['at']! as String),
+      center = j['center_name']! as String,
+      job = j['job']! as String,
+      detail = j['detail']! as String;
+
+  final DateTime at;
+  final String center;
+  final String job;
+
+  /// Technical, in English.
+  final String detail;
+}

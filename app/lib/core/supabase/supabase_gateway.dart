@@ -91,6 +91,31 @@ class SupabaseGateway {
     }
   }
 
+  /// What the phone kept under [key] at once, then the fresh answer. Without
+  /// internet the kept one stays; it carries when it was saved ([savedAt]).
+  /// A kept answer that does not [fits] is not used.
+  Stream<Result<T>> live<T>(
+    String key,
+    Future<Json> Function() fetch,
+    T Function(Json json) parse, {
+    bool Function(Json kept)? fits,
+  }) async* {
+    var old = cache?.read(key);
+    if (old != null && fits != null && !fits(old)) old = null;
+    if (old != null) yield Ok(parse(old));
+    final fresh = await guard(fetch);
+    switch (fresh) {
+      case Ok(:final value):
+        cache?.write(key, {
+          ...value,
+          savedAtKey: DateTime.now().toUtc().toIso8601String(),
+        });
+        yield Ok(parse(value));
+      case Err(:final failure):
+        if (old == null || failure is! NetworkFailure) yield Err(failure);
+    }
+  }
+
   /// Linux and Darwin codes of a connection that was never made: network
   /// down, network or host unreachable, refused.
   static const _neverConnected = {50, 51, 61, 65, 100, 101, 111, 113};

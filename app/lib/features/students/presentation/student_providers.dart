@@ -34,8 +34,8 @@ final FutureProviderFamily<Result<StudentDetails>, String> studentProvider =
       (ref, id) => ref.watch(studentRepositoryProvider).details(id),
     );
 
-final FutureProvider<Result<StudentHomeData>> studentHomeProvider =
-    FutureProvider.autoDispose(
+final StreamProvider<Result<StudentHomeData>> studentHomeProvider =
+    StreamProvider.autoDispose(
       (ref) => ref.watch(studentRepositoryProvider).myHome(),
     );
 

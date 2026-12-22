@@ -26,6 +26,8 @@ import 'package:centers_app/features/catalog/presentation/subjects_screen.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
 import 'package:centers_app/features/centers/presentation/center_settings_screen.dart';
 import 'package:centers_app/features/centers/presentation/staff_screen.dart';
+import 'package:centers_app/features/dashboards/presentation/center_dashboard_screen.dart';
+import 'package:centers_app/features/dashboards/presentation/dashboard_providers.dart';
 import 'package:centers_app/features/exams/presentation/exam_providers.dart';
 import 'package:centers_app/features/exams/presentation/exam_screen.dart';
 import 'package:centers_app/features/exams/presentation/exams_screen.dart';
@@ -258,6 +260,10 @@ final publicRouterProvider = Provider<GoRouter>((ref) {
         path: AccountingRoutes.mineIn(':id'),
         builder: (context, state) =>
             TeacherReportScreen(centerId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: DashboardRoutes.center,
+        builder: (_, _) => const CenterDashboardScreen(),
       ),
       GoRoute(path: CashRoutes.box, builder: (_, _) => const CashboxScreen()),
       GoRoute(

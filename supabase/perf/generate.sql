@@ -168,11 +168,8 @@ insert into public.notification_outbox (created_at, center_id, student_id, guard
   select now() - make_interval(secs => n % 3600), pg_temp.k('c' || c), id, pg_temp.k('g' || n), 'weekly_report',
          case when n % 10 = 0 then 'pending' else 'sent' end::public.outbox_status, now() from st, generate_series(1, 4)
   where date_trunc('month', now() - interval '1 hour') = date_trunc('month', now()) or n % 3600 = 0;
-insert into public.center_daily_stats (center_id, business_date, present_count, absent_count)
-  select center_id, business_date, count(*) filter (where status = 'present'), count(*) filter (where status = 'absent') from public.attendance group by 1, 2;
-insert into public.center_daily_stats (center_id, business_date, collected_piasters)
-  select center_id, business_date, sum(amount_piasters) from public.cashbox_transactions group by 1, 2
-  on conflict (center_id, business_date) do update set collected_piasters = excluded.collected_piasters;
+select count(private.refresh_center_stats(c.id, :'today'::date - 40, :'today'::date - 1)) from public.centers c;
+delete from private.stats_dirty;
 -- Each teacher took half of every finished month, on its last day.
 insert into public.cashbox_transactions (center_id, business_date, kind, method, amount_piasters, teacher_user_id, created_by)
   select center_id, (date_trunc('month', business_date) + interval '1 month')::date - 1, 'teacher_payout', 'cash', -sum(teacher_piasters) / 2, teacher_user_id, center_owner

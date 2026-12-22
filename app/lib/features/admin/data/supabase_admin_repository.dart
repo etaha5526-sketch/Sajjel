@@ -22,6 +22,12 @@ class SupabaseAdminRepository implements AdminRepository {
   );
 
   @override
+  Future<Result<List<JobProblem>>> problems() => _gateway.rpc(
+    'admin_problems',
+    parse: (d) => jsonList(d, JobProblem.fromJson),
+  );
+
+  @override
   Future<Result<List<CenterRow>>> centers({
     String search = '',
     CenterRow? after,

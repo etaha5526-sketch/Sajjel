@@ -8,6 +8,7 @@ import 'package:centers_app/features/auth/presentation/widgets/account_menu.dart
 import 'package:centers_app/features/auth/presentation/widgets/auth_form.dart';
 import 'package:centers_app/features/centers/presentation/center_home.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
+import 'package:centers_app/features/dashboards/presentation/dashboard_providers.dart';
 import 'package:centers_app/features/students/presentation/student_home.dart';
 import 'package:centers_app/features/students/presentation/student_providers.dart';
 import 'package:centers_app/features/teachers/presentation/teacher_home.dart';
@@ -47,6 +48,7 @@ class HomeScreen extends ConsumerWidget {
         ..invalidate(profileProvider)
         ..invalidate(centerAccessProvider)
         ..invalidate(teacherOverviewProvider)
+        ..invalidate(teacherDashboardProvider)
         ..invalidate(studentHomeProvider),
       children: [
         AsyncResultView(

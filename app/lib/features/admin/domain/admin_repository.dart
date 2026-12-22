@@ -7,6 +7,9 @@ import 'package:centers_app/features/admin/domain/admin_models.dart';
 abstract interface class AdminRepository {
   Future<Result<DashboardStats>> dashboard();
 
+  /// What the nightly jobs found in the last 30 days, newest first.
+  Future<Result<List<JobProblem>>> problems();
+
   /// Pages of [pageSize]; [after] is the last row already shown.
   Future<Result<List<CenterRow>>> centers({String search, CenterRow? after});
   Future<Result<CenterDetails>> center(String id);

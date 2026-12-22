@@ -220,8 +220,9 @@ class SupabaseStudentRepository implements StudentRepository {
   );
 
   @override
-  Future<Result<StudentHomeData>> myHome() => _gateway.rpc(
-    'my_student_home',
-    parse: (data) => StudentHomeData.fromJson(data! as Json),
+  Stream<Result<StudentHomeData>> myHome() => _gateway.live(
+    'student-home',
+    () => _gateway.client.rpc<Json>('my_student_home'),
+    StudentHomeData.fromJson,
   );
 }

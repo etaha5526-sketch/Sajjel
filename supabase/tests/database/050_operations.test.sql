@@ -97,6 +97,7 @@ insert into public.ai_call_summaries (job_id, center_id, summary) values (tests.
 
 -- Stats and month close
 insert into public.center_daily_stats (center_id, business_date) values (tests.id('A'), current_date);
+insert into public.subject_daily_stats (center_id, business_date, subject_id) values (tests.id('A'), current_date, tests.id('phy'));
 select throws_ok($$insert into public.teacher_monthly_stats (center_id, month, teacher_user_id, gross_piasters) values (tests.id('A'), '2026-01-01', tests.id('teacherT'), 5)$$,
   '23514', null, 'stats must balance');
 insert into public.teacher_monthly_stats (center_id, month, teacher_user_id, gross_piasters, teacher_piasters, center_piasters)
@@ -165,6 +166,7 @@ insert into m values
   ('message_templates',         '{guardians.manage}',                              false, 0, 0, 1),
   ('notification_outbox',       '{guardians.manage}',                              false, 0, 0, 0),
   ('center_daily_stats',        '{reports.view}',                                  false, 0, 0, 0),
+  ('subject_daily_stats',       '{reports.view}',                                  false, 1, 0, 0),
   ('teacher_monthly_stats',     '{accounting.view}',                               false, 0, 0, 0),
   ('teacher_subject_monthly_stats', '{accounting.view}',                           false, 0, 0, 0),
   ('monthly_closings',          '{accounting.view}',                               false, 0, 0, 0),

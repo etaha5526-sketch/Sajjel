@@ -73,5 +73,6 @@ abstract interface class StudentRepository {
     StudentRow? after,
   });
 
-  Future<Result<StudentHomeData>> myHome();
+  /// The kept answer at once, then the fresh one.
+  Stream<Result<StudentHomeData>> myHome();
 }

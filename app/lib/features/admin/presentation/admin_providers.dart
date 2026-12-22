@@ -14,6 +14,11 @@ final FutureProvider<Result<DashboardStats>> dashboardProvider =
       (ref) => ref.watch(adminRepositoryProvider).dashboard(),
     );
 
+final FutureProvider<Result<List<JobProblem>>> problemsProvider =
+    FutureProvider.autoDispose(
+      (ref) => ref.watch(adminRepositoryProvider).problems(),
+    );
+
 final FutureProviderFamily<Result<CenterDetails>, String> centerProvider =
     FutureProvider.autoDispose.family(
       (ref, id) => ref.watch(adminRepositoryProvider).center(id),

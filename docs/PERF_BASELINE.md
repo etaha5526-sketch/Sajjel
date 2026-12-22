@@ -171,3 +171,19 @@ Same method and data, plus four expenses a day. The earlier queries stayed withi
 | Cashbox: report of a month | staff | 1.3 | 8.6 | 81 | 1 | 100 |
 | Cashbox: report of a year | staff | 1.5 | 8.4 | 136 | 1 | 300 |
 | Cashbox: record an expense | staff | 2.7 | 15.3 | 101 | 1 | 50 |
+
+### Dashboards — 2026-12-22 (roadmap step 16)
+
+Same method and data. The marks for the rollup did not slow down recording attendance. The nightly count of 500 centers takes 1.2 s.
+
+| Query | Caller | Median ms | Worst ms | Buffers | Rows | Budget ms |
+|---|---|---|---|---|---|---|
+| Attendance: record one student | server | 0.4 | 6.8 | 33 | 1 | 50 |
+| Student home (RPC) | student | 4.9 | 16.8 | 378 | 1 | 100 |
+| Attendance: scan a card (RPC) | staff | 4.2 | 22.1 | 176 | 1 | 50 |
+| Attendance: scan a card, teacher | teacher | 4.9 | 16.6 | 195 | 1 | 50 |
+| Owner dashboard: this month (RPC) | owner | 80.6 | 210.6 | 14742 | 1 | 100 |
+| Owner dashboard: a year (RPC) | owner | 60.1 | 156.8 | 14795 | 1 | 100 |
+| Teacher dashboard (RPC) | teacher | 30.2 | 61.3 | 6455 | 1 | 100 |
+| Admin: dashboard (all centers) | admin | 174.3 | 197.4 | 129762 | 1 | 200 |
+| Money: students to renew (page of 50) | staff | 57.7 | 187.6 | 9393 | 50 | 100 |

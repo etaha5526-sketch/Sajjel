@@ -80,3 +80,23 @@ SQL
 )
 echo "$result"
 [[ "$result" == OK* ]]
+
+# The dashboard jobs, run as cron runs them (they commit, so pgTAP cannot).
+# Three old days are marked by hand; every day must then equal its raw rows.
+result=$(db <<'SQL'
+insert into private.stats_dirty (center_id, business_date)
+select tests.id('A'), private.center_today(tests.id('A')) - n from generate_series(8, 10) n;
+call private.refresh_dirty_stats();
+call private.refresh_all_stats();
+select case when not exists (select 1 from private.stats_dirty)
+  and (select count(*) from public.center_daily_stats where center_id = tests.id('A')) = 7
+  and not exists (
+    select 1 from public.center_daily_stats d where d.center_id = tests.id('A') and d.present_count <>
+      (select count(*) from public.attendance a join public.class_sessions s on s.id = a.session_id and s.status <> 'cancelled'
+       where a.center_id = d.center_id and a.business_date = d.business_date and a.status = 'present'))
+  and not exists (select 1 from private.job_problems where job = 'center-stats')
+  then 'OK dashboard jobs' else 'MISMATCH in the dashboard rollup' end;
+SQL
+)
+echo "$result"
+[[ "$result" == OK* ]]

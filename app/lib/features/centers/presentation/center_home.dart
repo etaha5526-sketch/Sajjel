@@ -6,6 +6,7 @@ import 'package:centers_app/features/attendance/presentation/offline_bar.dart';
 import 'package:centers_app/features/cashbox/presentation/cash_providers.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
+import 'package:centers_app/features/dashboards/presentation/dashboard_providers.dart';
 import 'package:centers_app/features/exams/presentation/exam_providers.dart';
 import 'package:centers_app/features/payments/presentation/payment_providers.dart';
 import 'package:centers_app/features/students/presentation/student_providers.dart';
@@ -27,6 +28,10 @@ class CenterHome extends ConsumerWidget {
       builder: (context, access) {
         final centerId = ref.watch(centerIdProvider);
         final sections = [
+          if (access.can(StaffPermission.reportsView) ||
+              access.can(StaffPermission.accountingView) ||
+              access.can(StaffPermission.cashboxManage))
+            (Icons.dashboard, l10n.dashboardTitle, DashboardRoutes.center),
           if (centerId != null &&
               (access.can(StaffPermission.attendanceRecord) ||
                   access.can(StaffPermission.attendanceEdit) ||
