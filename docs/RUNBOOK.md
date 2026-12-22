@@ -57,7 +57,7 @@ Separate Supabase projects for `dev`, `staging`, `prod`. Real data never leaves 
 
 | Env | Project ref | State |
 |---|---|---|
-| dev | `tpryfgfsyovzavteujwl` (eu-west-1, Free) | Migrations through `20261221214500` applied; 7 functions deployed (`verify_jwt` off, ADR-0015); secrets `APP_ENV`, `IDENTITY_PEPPER`, `TURNSTILE_SECRET_KEY` set by the owner. Smoke test passed 2026-12-21. |
+| dev | `tpryfgfsyovzavteujwl` (eu-west-1, Free) | Migrations: see the Deployments table in PROGRESS.md; deploy only after CI is green on the exact commit; 7 functions deployed (`verify_jwt` off, ADR-0015); secrets `APP_ENV`, `IDENTITY_PEPPER`, `TURNSTILE_SECRET_KEY` set by the owner. Smoke test passed 2026-12-21. |
 | staging | — | not created |
 | prod | — | not created (needs a paid plan for PITR) |
 

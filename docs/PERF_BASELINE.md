@@ -21,3 +21,38 @@ Release gates from CLAUDE.md §8. Every hot-path change is compared against the 
 | 2026-12-21 | 0 | — | No hot paths exist yet | Baseline starts with the first data phase |
 | 2026-12-21 | 0 | Release APK size (universal, all ABIs, R8 + obfuscation) | 45.0 MB public / 45.0 MB admin | Store builds use AAB with per-ABI splits; measure the per-ABI download size at the first AAB build |
 | 2026-12-21 | 1 | Release APK size (universal, all ABIs, R8 + obfuscation) | 50.3 MB public / 50.2 MB admin | +5.3 MB from `supabase_flutter` (and its native plugins), `flutter_secure_storage`, `qr_flutter`. Expected one-time cost of the backend client; per-ABI AAB downloads will be about a third of this |
+
+## Hot queries — baseline 2026-12-22 (roadmap step 5)
+
+500 centers, 50,000 students, 5,079,052 attendance rows, 1,200,220 payments, 5.4 GB. Local stack (4 cores, 128 MB `shared_buffers`), real roles with RLS on, largest center (2,000 students), 7 runs each. Time is planning plus execution in the database, one client at a time; network, PostgREST and parallel load are not included (k6 comes in steps 11 and 19).
+
+| Query | Caller | Median ms | Worst ms | Buffers | Rows | Budget ms |
+|---|---|---|---|---|---|---|
+| Today's sessions of a center | staff | 0.7 | 2.8 | 25 | 1 | 100 |
+| Session roster (group of the session) | staff | 3.3 | 7.3 | 1485 | 468 | 100 |
+| Scan: student by number | staff | 1.1 | 4.6 | 43 | 1 | 100 |
+| Scan: active subscriptions of a student | staff | 0.8 | 3.5 | 30 | 3 | 100 |
+| Attendance: record one student | server | 0.4 | 3.9 | 33 | 1 | 50 |
+| Attendance: batch of 200 (offline sync) | server | 9.6 | 15.4 | 3608 | 200 | 150 |
+| Students list (keyset page of 50) | staff | 1.4 | 6.7 | 44 | 50 | 100 |
+| Teacher: his students (RPC) | teacher | 4.0 | 9.1 | 2879 | 50 | 100 |
+| Teacher: attendance of one session | teacher | 2.8 | 8.4 | 545 | 468 | 100 |
+| Student home: last 30 attendances | student | 6.6 | 15.1 | 295 | 30 | 100 |
+| Student: grade history | student | 5.6 | 12.5 | 530 | 27 | 100 |
+| Payments list (keyset page of 50) | owner | 0.9 | 3.3 | 45 | 50 | 100 |
+| احسبلي: money of one teacher, open month | owner | 1.7 | 4.4 | 131 | 1 | 100 |
+| احسبلي: attendance of one subject, open month | owner | 4.7 | 10.8 | 436 | 1 | 100 |
+| Unpaid subscriptions (page of 50) | owner | 1.3 | 4.5 | 673 | 50 | 100 |
+| Owner dashboard: 30 days of stats | owner | 0.7 | 4.5 | 53 | 29 | 100 |
+| Outbox worker: next 100 due | server | 0.4 | 1.9 | 223 | 100 | 100 |
+
+- No sequential scan on a hot table that holds data.
+- Found and fixed here: `my_published_exam_ids` read a whole index (grade history 19.6 ms → about 6 ms, and it would have grown with the platform).
+- Size at this volume: attendance 2.3 GB, payments 0.8 GB, subscriptions 0.7 GB, for about eight months of data. Plan the hosted disk from these numbers.
+- "Student home" touches every attendance partition; the RPC in step 10 should limit it to recent months.
+
+Repeat it (local stack only, resets the local database, about 6 minutes):
+```bash
+supabase/perf/generate.sh && supabase/perf/measure.py
+```
+Sessions are generated for the day the script runs, so generate and measure on the same day. CI runs both at a small volume to keep them working.

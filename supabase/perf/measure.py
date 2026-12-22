@@ -3,7 +3,8 @@
 with RLS on, in the largest center (worst case).
 
 Prints a Markdown table. Exits 1 if a hot table is scanned sequentially or a
-query passes its budget. `--plans` also prints every plan.
+query passes its budget. `--plans` also prints every plan. `--small` allows
+sequential scans, which are right for the small volume used in CI.
 Budgets are database time only; the API targets also cover network and PostgREST.
 """
 import json
@@ -119,9 +120,10 @@ for name, caller, budget, sql in QUERIES:
     rows = top["Actual Rows"]
     if top["Node Type"] == "ModifyTable":
         rows = top.get("Tuples Inserted", rows)
-    scans = {re.sub(r"_y\d{4}m\d\d$", "", n["Relation Name"]) for n in walk(top) if n["Node Type"] == "Seq Scan"} & HOT
+    scans = {re.sub(r"_y\d{4}m\d\d$", "", n["Relation Name"]) for n in walk(top) 
+             if n["Node Type"] == "Seq Scan" and n["Shared Hit Blocks"] + n["Shared Read Blocks"] > 0} & HOT  # empty partitions are fine
     slow = statistics.median(ms) > budget
-    failed |= bool(scans) or slow
+    failed |= slow or (bool(scans) and "--small" not in sys.argv)
     note = (" **SEQ SCAN: " + ", ".join(sorted(scans)) + "**" if scans else "") + (" **OVER BUDGET**" if slow else "")
     print(f"| {name}{note} | {label} | {statistics.median(ms):.1f} | {max(ms):.1f} | "
           f"{top['Shared Hit Blocks'] + top['Shared Read Blocks']} | {rows:g} | {budget} |")

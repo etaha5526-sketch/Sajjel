@@ -114,6 +114,7 @@ cd app && flutter run --flavor admin -t lib/main_admin.dart --dart-define-from-f
 | 2026-12-22 | dev | Auth dashboard settings by owner | Verified with live requests: direct signup refused (`signup_disabled`), token lifetime 900 s, `app_role` claim present (hook on), TOTP enrollment works, session IP is the client's (forwarding on), own-row read through RLS works. Not verifiable from outside: minimum length 8 and leaked-password protection (our functions enforce the length and a local blocklist themselves). Test account removed. |
 | 2026-12-22 | dev | Migrations `20261222110000`, `20261222110100` (roadmap step 2) | Functions, policies and columns match the local database (same fingerprints). All public tables RLS forced, 0 anon grants, 0 anon-executable functions, 3 cron jobs. Live anon calls to a new table and RPC refused (401). Advisors: only 0029 for the new RPCs (accepted, ADR-0018) and unused indexes on an empty DB. CI green on `a67e4c5`; the migrations were applied before that run was confirmed. |
 | 2026-12-22 | dev | Migrations `20261222140000`, `20261222140100` (roadmap step 3) | Applied after CI was green on `77de69a`. Functions, policies, columns, constraints and indexes match the local database. RLS forced everywhere, 0 anon grants or functions, no history table rewritable by `service_role`, 4 cron jobs. Live anon calls refused (401). Advisors: only 0029 (accepted) and unused indexes. |
+| 2026-12-22 | dev | Migrations `20261222170000`, `20261222170100`, `20261222170200` (roadmap step 4) | Applied after CI was green on `70cb714` (the Android build was re-run once: Maven Central had answered 429). Functions, policies, columns, constraints, indexes and trigger count match the local database. RLS forced everywhere, 0 anon grants or functions, no history table rewritable by `service_role`. Live anon calls refused (401). Advisors: only 0029 (accepted) and unused indexes. |
 
 ## Roadmap step 2 — Catalog, teachers, enrollments, guardians (database)
 
@@ -138,5 +139,12 @@ Follows the 20-step roadmap agreed with the owner; it covers part of the phase p
 - pgTAP: **818 tests** in total, including a read matrix of 23 tables × every role and every single staff permission.
 - Not here: writing RPCs for these tables; they come with their modules (steps 8 to 18).
 
-## Next: roadmap step 5 — synthetic data and performance baseline
-Local generator (500 centers, 50k students, about 5M attendance rows), then `EXPLAIN` of the hottest queries in `docs/PERF_BASELINE.md`.
+## Roadmap step 5 — Synthetic data and performance baseline
+
+- `supabase/perf/generate.sh` loads the CLAUDE.md §8 volume into the local stack only, then checks every foreign key and that payments, allocations and cashbox agree. `supabase/perf/measure.py` times 17 hot queries and fails on a sequential scan or a missed budget.
+- Baseline recorded in `docs/PERF_BASELINE.md`; every query is within budget.
+- Migration `20261222200000`: faster lookup of a student's published exams.
+- Not here: load with many clients at once (k6, steps 11 and 19).
+
+## Next: roadmap step 6 — app gaps
+CAPTCHA widget, password strength meter, idle lock with biometrics, forced logout, screenshot protection, root/jailbreak checks, Sentry, PII-free logger, Cairo dates, shared loading/empty/error widgets, Dependabot.

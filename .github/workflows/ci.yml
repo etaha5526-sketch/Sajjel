@@ -84,6 +84,8 @@ jobs:
         run: supabase/scripts/test-money-concurrency.sh
       - name: Edge Function contract tests (resets the DB, then runs every flow end to end)
         run: supabase/scripts/test-functions.sh
+      - name: Synthetic data and hot queries still work (small volume)
+        run: supabase/perf/generate.sh 20 2000 10 && supabase/perf/measure.py --small
       - name: Stop
         if: always()
         run: supabase stop --no-backup
