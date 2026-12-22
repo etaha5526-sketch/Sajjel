@@ -110,6 +110,8 @@ Deno.test({
         refused = true;
       }
       assert(refused, 'a second bootstrap must be refused');
+      // Without the two temporary secrets the hosted variant does nothing.
+      assertEquals((await call('admin-bootstrap', {})).status, 404);
     });
 
     await t.step('admin login (aal1) cannot create centers; with TOTP (aal2) can', async () => {

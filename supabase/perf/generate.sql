@@ -34,6 +34,7 @@ alter table st add typ int; update st set typ = num % 10;
 create unique index on st (n); analyze st;
 
 create temp table people as
+  select pg_temp.k('a1') id, 'platform_admin' kind, 'perf.admin' as username, 'Admin' as name union all
   select pg_temp.k('o' || i) id, 'center_owner' kind, 'perf.o' || i as username, 'Owner ' || i as name from c
   union all select pg_temp.k('w' || i || '.' || x), 'center_staff', 'perf.w' || i || '.' || x, 'Staff ' || i || '.' || x from c, generate_series(1, 2) x
   union all select pg_temp.k('t' || t), 'teacher', 'perf.t' || t, 'Teacher ' || t from generate_series(1, :centers * 2) t

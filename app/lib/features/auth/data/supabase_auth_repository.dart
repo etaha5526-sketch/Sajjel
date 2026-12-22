@@ -1,20 +1,19 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:centers_app/core/error/failure.dart';
 import 'package:centers_app/core/result/result.dart';
-import 'package:centers_app/features/auth/data/function_error_mapper.dart';
+import 'package:centers_app/core/supabase/supabase_gateway.dart';
 import 'package:centers_app/features/auth/domain/auth_repository.dart';
 import 'package:centers_app/features/auth/domain/auth_status.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// [AuthRepository] backed by the Edge Function wrappers and Supabase Auth.
 class SupabaseAuthRepository implements AuthRepository {
-  const new(this._client);
+  const new(this._gateway);
 
-  final SupabaseClient _client;
+  final SupabaseGateway _gateway;
 
-  static const _timeout = Duration(seconds: 15);
+  SupabaseClient get _client => _gateway.client;
 
   @override
   AuthStatus get current => _statusOf(_client.auth.currentSession);
@@ -58,7 +57,7 @@ class SupabaseAuthRepository implements AuthRepository {
     required String phone,
     String? captchaToken,
   }) async {
-    final res = await _invoke('teacher-signup', {
+    final res = await _gateway.invoke('teacher-signup', {
       'username': username.trim(),
       'password': password,
       'full_name': fullName.trim(),
@@ -95,19 +94,19 @@ class SupabaseAuthRepository implements AuthRepository {
     required String oldPassword,
     required String newPassword,
   }) async {
-    final res = await _invoke('account-change-password', {
+    final res = await _gateway.invoke('account-change-password', {
       'old_password': oldPassword,
       'new_password': newPassword,
     });
     if (res case Err(:final failure)) return Err(failure);
     // New claims (must_change_password=false) arrive with a refreshed token.
-    return await _guard(() async {
+    return await _gateway.guard(() async {
       await _client.auth.refreshSession();
     });
   }
 
   @override
-  Future<Result<Profile>> myProfile() => _guard(() async {
+  Future<Result<Profile>> myProfile() => _gateway.guard(() async {
     final uid = _client.auth.currentUser?.id;
     if (uid == null) throw const AuthException('no session');
     final account = await _client
@@ -148,7 +147,7 @@ class SupabaseAuthRepository implements AuthRepository {
     // when the refresh token was revoked.
     if (session == null || session.isExpired) return;
     try {
-      await _client.auth.getUser().timeout(_timeout);
+      await _client.auth.getUser().timeout(SupabaseGateway.timeout);
     } on AuthException catch (e) {
       const ended = {'session_not_found', 'user_not_found', 'user_banned'};
       final same =
@@ -160,13 +159,13 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<Result<String?>> verifiedTotpFactor() => _guard(() async {
+  Future<Result<String?>> verifiedTotpFactor() => _gateway.guard(() async {
     final factors = await _client.auth.mfa.listFactors();
     return factors.totp.isEmpty ? null : factors.totp.first.id;
   });
 
   @override
-  Future<Result<TotpEnrollment>> enrollTotp() => _guard(() async {
+  Future<Result<TotpEnrollment>> enrollTotp() => _gateway.guard(() async {
     // Drop half-finished enrollments so a new QR code can be issued.
     final user = _client.auth.currentUser;
     for (final f in user?.factors ?? const <Factor>[]) {
@@ -183,7 +182,7 @@ class SupabaseAuthRepository implements AuthRepository {
   Future<Result<void>> verifyTotp({
     required String factorId,
     required String code,
-  }) => _guard(() async {
+  }) => _gateway.guard(() async {
     await _client.auth.mfa.challengeAndVerify(
       factorId: factorId,
       code: code.trim(),
@@ -193,7 +192,7 @@ class SupabaseAuthRepository implements AuthRepository {
   // ---------------------------------------------------------------- helpers
 
   Future<Result<void>> _signIn(String fn, Map<String, Object?> body) async {
-    final res = await _invoke(fn, body);
+    final res = await _gateway.invoke(fn, body);
     return switch (res) {
       Err(:final failure) => Err(failure),
       Ok(:final value) => await _adoptSession(value),
@@ -207,49 +206,11 @@ class SupabaseAuthRepository implements AuthRepository {
     if (session is! Map) {
       return Future.syncValue(const Err(UnexpectedFailure()));
     }
-    return _guard(() async {
+    return _gateway.guard(() async {
       await _client.auth.setSession(
         session['refresh_token']! as String,
         accessToken: session['access_token'] as String?,
       );
     });
   }
-
-  Future<Result<Map<String, Object?>>> _invoke(
-    String fn,
-    Map<String, Object?> body,
-  ) async {
-    try {
-      final res = await _client.functions
-          .invoke(fn, body: body)
-          .timeout(_timeout);
-      final data = res.data;
-      return Ok(
-        data is Map<String, Object?> ? data : const <String, Object?>{},
-      );
-    } on FunctionException catch (e) {
-      return Err(mapFunctionError(e.status, e.details));
-    } on Object catch (e) {
-      return Err(_mapException(e));
-    }
-  }
-
-  Future<Result<T>> _guard<T>(Future<T> Function() run) async {
-    try {
-      return Ok(await run().timeout(_timeout));
-    } on Object catch (e) {
-      return Err(_mapException(e));
-    }
-  }
-
-  static Failure _mapException(Object e) => switch (e) {
-    SocketException() || TimeoutException() => const NetworkFailure(),
-    AuthRetryableFetchException() => const NetworkFailure(),
-    AuthApiException(code: 'mfa_verification_failed') =>
-      const InvalidCredentialsFailure(),
-    AuthException(statusCode: '429') => const RateLimitedFailure(),
-    AuthException() => const UnauthorizedFailure(),
-    PostgrestException() => const UnexpectedFailure(),
-    _ => const UnexpectedFailure(),
-  };
 }

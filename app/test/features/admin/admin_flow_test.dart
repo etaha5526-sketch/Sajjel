@@ -1,11 +1,14 @@
+import 'package:centers_app/core/security/lock_store.dart';
 import 'package:centers_app/features/admin/admin_router.dart';
 import 'package:centers_app/features/admin/presentation/admin_home_screen.dart';
 import 'package:centers_app/features/admin/presentation/admin_mfa_screen.dart';
+import 'package:centers_app/features/admin/presentation/admin_providers.dart';
 import 'package:centers_app/features/auth/domain/app_role.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../support/fake_admin_repository.dart';
 import '../../support/fake_auth_repository.dart';
 import '../../support/pump_app.dart';
 
@@ -13,7 +16,15 @@ void main() {
   testWidgets('admin: login → TOTP enrollment → verify → home', (tester) async {
     final repo = FakeAuthRepository()
       ..onSignIn = signedIn(AppRole.platformAdmin);
-    final l10n = await pumpApp(tester, repo, adminRouterProvider);
+    final l10n = await pumpApp(
+      tester,
+      repo,
+      adminRouterProvider,
+      overrides: [
+        adminRepositoryProvider.overrideWithValue(FakeAdminRepository()),
+        initialLockRecordProvider.overrideWithValue(null),
+      ],
+    );
 
     await tester.enterText(
       find.widgetWithText(TextFormField, l10n.usernameLabel),

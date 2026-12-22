@@ -10,7 +10,6 @@
     }
   },
   "adminWelcomeTitle": "لوحة تحكم المنصة",
-  "adminWelcomeBody": "النسخة دي خاصة بإدارة المنصة بس.",
   "environmentLabel": "البيئة: {env}",
   "@environmentLabel": {
     "placeholders": {
@@ -119,5 +118,210 @@
   "deviceWarning": "الجهاز ده معمول له روت، وده بيقلل حماية بيانات السنتر.",
   "understood": "فهمت",
   "emptyList": "مفيش حاجة هنا لسه.",
-  "captchaLoadFailed": "مقدرناش نحمّل خطوة التأكد إنك مش روبوت. اتأكد من النت."
+  "captchaLoadFailed": "مقدرناش نحمّل خطوة التأكد إنك مش روبوت. اتأكد من النت.",
+  "cancel": "إلغاء",
+  "save": "حفظ",
+  "saved": "اتحفظ.",
+  "adminCenters": "السناتر",
+  "adminTeachers": "المدرسين",
+  "adminPlans": "الباقات والأسعار",
+  "adminAudit": "سجل العمليات",
+  "statActiveCenters": "سناتر شغالة",
+  "statSuspendedCenters": "سناتر موقوفة",
+  "statStudents": "كل الطلبة",
+  "statTeachers": "المدرسين",
+  "statActiveSubscriptions": "اشتراكات سارية",
+  "statNewStudents": "طلبة جداد الشهر ده",
+  "statNewStudentsLastMonth": "طلبة جداد الشهر اللي فات",
+  "createCenter": "إضافة سنتر",
+  "searchCenters": "دوّر باسم السنتر أو الكود",
+  "noCenters": "مفيش سناتر.",
+  "centerLine": "كود {code} · {count} طالب",
+  "@centerLine": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "suspended": "موقوف",
+  "disabled": "مقفول",
+  "nameTooShort": "اكتب الاسم (حرفين على الأقل).",
+  "centerNameLabel": "اسم السنتر",
+  "ownerNameLabel": "اسم صاحب السنتر",
+  "ownerUsernameLabel": "اسم المستخدم لصاحب السنتر",
+  "centerCodeOptional": "كود السنتر (اختياري)",
+  "centerCodeRule": "من 4 لـ 12 حرف إنجليزي أو رقم.",
+  "createCenterHint": "لو سبت الكود فاضي هنعمل كود من 6 أرقام. كلمة السر هتظهر لك مرة واحدة بعد الإضافة.",
+  "credentialsTitle": "بيانات الدخول",
+  "credentialsOnce": "البيانات دي هتظهر مرة واحدة بس. ابعتها لصاحب الحساب دلوقتي، وهيغيّر كلمة السر أول ما يدخل.",
+  "credentialsSaved": "حفظت البيانات",
+  "resetPassword": "كلمة سر جديدة",
+  "resetPasswordBody": "هنعمل كلمة سر مؤقتة لـ {name}، وهيخرج من كل الأجهزة.",
+  "@resetPasswordBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "disableAccount": "قفل الحساب",
+  "enableAccount": "تفعيل الحساب",
+  "disableAccountBody": "{name} هيخرج فورًا ومش هيقدر يدخل لحد ما تفعّل الحساب تاني. البيانات مش هتتمسح.",
+  "@disableAccountBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountActions": "إجراءات حساب {name}",
+  "@accountActions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "centerTitle": "السنتر",
+  "renameCenter": "تغيير اسم السنتر",
+  "collectedThisMonth": "المتحصل الشهر ده",
+  "studentsCount": "الطلبة ({count})",
+  "@studentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noPlan": "مفيش باقة متحددة",
+  "discountLine": "خصم {percent}%",
+  "@discountLine": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "centerPeople": "صاحب السنتر والموظفين والمدرسين",
+  "suspendCenter": "إيقاف السنتر",
+  "reactivateCenter": "تشغيل السنتر",
+  "suspendCenterBody": "صاحب {name} والموظفين والطلبة هيخرجوا فورًا ومش هيقدروا يدخلوا لحد ما تشغّله تاني. البيانات مش هتتمسح.",
+  "@suspendCenterBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reactivateCenterBody": "كل اللي في {name} هيقدروا يدخلوا تاني.",
+  "@reactivateCenterBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "centerPlan": "باقة السنتر",
+  "noPlansYet": "مفيش باقات لسه. ضيف باقة من الباقات والأسعار.",
+  "discountLabel": "نسبة الخصم %",
+  "discountRule": "اكتب نسبة من 0 لـ 100.",
+  "fromNextMonth": "أي تغيير بيتحسب من أول الشهر الجاي. فاتورة الشهر ده بالسعر القديم.",
+  "studentsTitle": "الطلبة",
+  "searchStudents": "دوّر بالاسم أو الرقم أو التليفون",
+  "noStudents": "مفيش طلبة.",
+  "studentTitle": "بيانات الطالب",
+  "studentNotActivated": "الطالب لسه مفعّلش حسابه، فمفيش كلمة سر تتغيّر.",
+  "gradeLabel": "الصف",
+  "dueLabel": "المتبقي عليه",
+  "guardiansTitle": "أولياء الأمور",
+  "subjectsTitle": "المواد",
+  "paymentsTitle": "آخر المدفوعات",
+  "attendanceTitle": "آخر الحضور",
+  "examsTitle": "آخر الامتحانات",
+  "attendancePresent": "حضر",
+  "attendanceAbsent": "غاب",
+  "attendanceExcused": "غاب بعذر",
+  "attendanceVoid": "ملغي",
+  "paymentReceived": "دفعة",
+  "paymentVoid": "إلغاء",
+  "paymentRefund": "استرجاع",
+  "examMissed": "محضرش",
+  "searchTeachers": "دوّر بالاسم أو رقم المدرس أو التليفون",
+  "noTeachers": "مفيش مدرسين.",
+  "teacherNoCenters": "مش شغال في أي سنتر",
+  "newPlan": "باقة جديدة",
+  "editPlan": "تعديل الباقة",
+  "archivePlan": "حذف الباقة",
+  "archivePlanBody": "باقة {name} مش هتظهر تاني. الفواتير القديمة مش هتتأثر.",
+  "@archivePlanBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tierBase": "{price} لكل اشتراك",
+  "@tierBase": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "tierAbove": "بعد أول {count}: {price} لكل اشتراك",
+  "@tierAbove": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "planCenters": "عدد السناتر: {count}",
+  "@planCenters": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planNameLabel": "اسم الباقة",
+  "tiersTitle": "سعر الاشتراك",
+  "tiersHint": "السعر لكل طالب في كل مادة في الشهر. الشريحة الأرخص بتتحسب على الاشتراكات الزيادة بس.",
+  "tierBasePrice": "السعر الأساسي بالجنيه",
+  "tierAboveLabel": "بعد أول كام اشتراك",
+  "tierAboveRule": "لازم يكون أكبر من اللي قبله.",
+  "tierPrice": "السعر بالجنيه",
+  "removeTier": "مسح الشريحة",
+  "addTier": "إضافة شريحة خصم",
+  "whatsappPrice": "سعر رسالة الواتساب بالجنيه",
+  "aiCallPrice": "سعر المكالمة الآلية بالجنيه",
+  "priceRule": "اكتب سعر صحيح، زي 10 أو 7.50",
+  "auditSecurityOnly": "عمليات الأمان بس",
+  "auditSecurityHint": "قفل الدخول بعد محاولات غلط، وتغيير كلمات السر، وقفل الحسابات.",
+  "auditLogin": "تسجيل دخول",
+  "auditLockout": "قفل دخول بعد محاولات غلط",
+  "auditPasswordChange": "المستخدم غيّر كلمة السر",
+  "auditPasswordReset": "كلمة سر جديدة من الإدارة",
+  "auditDisable": "قفل حساب",
+  "auditEnable": "تفعيل حساب",
+  "auditBootstrap": "إنشاء حساب إدارة المنصة",
+  "auditStudentsList": "الإدارة فتحت قائمة الطلبة",
+  "auditStudentView": "الإدارة فتحت بيانات طالب",
+  "auditCenterCreate": "إضافة سنتر",
+  "auditCenterUpdate": "تعديل بيانات السنتر",
+  "auditCenterPlan": "تغيير باقة السنتر",
+  "auditPlanSave": "حفظ باقة",
+  "auditPlanArchive": "حذف باقة",
+  "auditStaffCreate": "إضافة موظف",
+  "auditStudentRegister": "تسجيل طالب",
+  "auditStudentActivate": "تفعيل حساب طالب",
+  "auditStudentUpdate": "تعديل بيانات طالب",
+  "auditTeacherSignup": "تسجيل مدرس جديد"
 }

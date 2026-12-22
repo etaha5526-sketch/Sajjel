@@ -156,5 +156,14 @@ Follows the 20-step roadmap agreed with the owner; it covers part of the phase p
 - Not verified on a device yet: Turnstile page, biometrics, screenshot blocking and root checks. They need a phone; first chance is the APK after step 7.
 - Open: iOS side (P0-1), Sentry DSN and real Turnstile keys from the owner.
 
-## Next: roadmap step 7 — admin screens
-First admin on dev, centers (create, suspend), student password reset by center code and number.
+## Roadmap step 7 — Admin screens
+
+- Owner decisions A39 (admin reads everything, audited), A40 (prices from next month), A41 (suspension is a full lock), A42 (student card and scanner, built in steps 9 to 14).
+- Migration `20261223090000`: twelve `admin_*` RPCs, suspension ends sessions, tighter `students_select`. Function `admin-bootstrap`.
+- App (admin flavor): dashboard; centers (search, create, rename, suspend, plan and discount, people); students of a center with full details; teachers directory; plans with discount tiers; activity log with a security filter; password reset and account lock for any login.
+- pgTAP: **959 tests**; Flutter: **92 tests**; seven admin queries added to `measure.py`, all within budget at 50,000 students.
+- Try it: `supabase db reset`, run the bootstrap script, then `flutter run --flavor admin -t lib/main_admin.dart`.
+- Not here: feature-flag switches (steps 17 and 18), invoices (step 18).
+
+## Next: roadmap step 8 — center setup
+Subjects, prices, packages, groups and timetable, staff and permissions, teacher invitations.

@@ -5,17 +5,21 @@ import 'package:centers_app/core/config/app_providers.dart';
 import 'package:centers_app/core/logging/app_log.dart';
 import 'package:centers_app/core/security/lock_store.dart';
 import 'package:centers_app/core/supabase/secure_session_storage.dart';
+import 'package:centers_app/core/supabase/supabase_gateway.dart';
 import 'package:centers_app/features/auth/data/supabase_auth_repository.dart';
 import 'package:centers_app/features/auth/presentation/auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Shared startup for both entrypoints.
+/// Shared startup for both entrypoints. The admin entrypoint adds its own
+/// repositories through [overrides], so this file never imports admin code.
 Future<void> bootstrap({
   required AppFlavor flavor,
   required Provider<GoRouter> routerProvider,
+  List<Override> Function(SupabaseGateway gateway)? overrides,
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
   final env = AppEnv.fromDefines();
@@ -27,7 +31,7 @@ Future<void> bootstrap({
   await AppLog.run(
     dsn: env.sentryDsn,
     environment: env.environment.name,
-    app: () => _start(env, flavor, routerProvider),
+    app: () => _start(env, flavor, routerProvider, overrides),
   );
 }
 
@@ -35,6 +39,7 @@ Future<void> _start(
   AppEnv env,
   AppFlavor flavor,
   Provider<GoRouter> routerProvider,
+  List<Override> Function(SupabaseGateway gateway)? overrides,
 ) async {
   final supabase = await Supabase.initialize(
     url: env.supabaseUrl,
@@ -46,6 +51,7 @@ Future<void> _start(
     ),
     debug: false,
   );
+  final gateway = SupabaseGateway(supabase.client);
   final lockRecord = await const SecureLockStore().read();
   runApp(
     ProviderScope(
@@ -54,8 +60,9 @@ Future<void> _start(
         appFlavorProvider.overrideWithValue(flavor),
         initialLockRecordProvider.overrideWithValue(lockRecord),
         authRepositoryProvider.overrideWithValue(
-          SupabaseAuthRepository(supabase.client),
+          SupabaseAuthRepository(gateway),
         ),
+        ...?overrides?.call(gateway),
       ],
       child: CentersApp(routerProvider: routerProvider),
     ),

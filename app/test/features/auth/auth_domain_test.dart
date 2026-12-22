@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:centers_app/core/error/failure.dart';
-import 'package:centers_app/features/auth/data/function_error_mapper.dart';
+import 'package:centers_app/core/error/function_error_mapper.dart';
 import 'package:centers_app/features/auth/domain/app_role.dart';
 import 'package:centers_app/features/auth/domain/auth_status.dart';
 import 'package:centers_app/features/auth/domain/password_hints.dart';

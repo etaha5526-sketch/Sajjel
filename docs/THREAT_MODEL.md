@@ -44,6 +44,8 @@ Updated every phase. Status: identity, catalog, teachers, enrollments and guardi
 | **I**nformation disclosure | Student reads unpublished or other students' grades, or a private note | Policies on publication and own student; pgTAP matrix of every role and staff permission. *Done.* |
 | **T**ampering | Closed month or issued invoice changed later | Frozen by triggers, no rewrite grants. *Done.* |
 | **E**levation of privilege | Admin screens reachable from public app | Separate entrypoint; architecture test blocks admin imports in public code (ADR-0004). *Done.* |
+| **I**nformation disclosure | Admin account opens students' and guardians' data of all centers (A39) | AAL2, read-only RPCs, tables closed, an audit row the center owner sees, private app with screenshot blocking and idle lock. *Done. Accepted by the owner; contracts must tell the centers.* |
+| **E**levation of privilege | Someone else calls `admin-bootstrap` first | No input: login comes from dashboard secrets; without them 404; refused once an admin exists; stubbed after use. *Done.* |
 
 ## Open risks
 - `IDENTITY_PEPPER` loss or change orphans every login; keep it in the secrets manager and the restore runbook (P1-5).

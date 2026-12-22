@@ -50,6 +50,15 @@ SUPABASE_URL=<project url> SUPABASE_SECRET_KEY=<secret key> IDENTITY_PEPPER=<sam
 ```
 Then sign in to the admin app and enroll TOTP immediately.
 
+Without a computer (hosted projects):
+1. Deploy the function `admin-bootstrap`.
+2. The owner adds the Edge Function secrets `BOOTSTRAP_ADMIN_USERNAME` and `BOOTSTRAP_ADMIN_PASSWORD` (12+ characters) in the dashboard.
+3. Send one empty POST to `/functions/v1/admin-bootstrap`; it answers 201 once.
+4. The owner signs in, changes the password and enrolls TOTP, then deletes both secrets and the function.
+
+## Test APK for dev
+Run the workflow `Dev APK` by hand with a fresh RSA public key. It uploads the APKs encrypted (1 day). Decrypt: `openssl pkeyutl -decrypt -inkey <private key> -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in key.enc -out key`, then `openssl enc -d -aes-256-ctr -pbkdf2 -in apk.enc -out apk.tar -pass file:key`, and compare `apk.sha256`. Debug-signed (P0-2): a phone must uninstall the previous test build first.
+
 ## Edge Function secrets (per environment)
 | Secret | Notes |
 |---|---|
@@ -63,7 +72,7 @@ Separate Supabase projects for `dev`, `staging`, `prod`. Real data never leaves 
 
 | Env | Project ref | State |
 |---|---|---|
-| dev | `tpryfgfsyovzavteujwl` (eu-west-1, Free) | Migrations: see the Deployments table in PROGRESS.md; deploy only after CI is green on the exact commit; 7 functions deployed (`verify_jwt` off, ADR-0015); secrets `APP_ENV`, `IDENTITY_PEPPER`, `TURNSTILE_SECRET_KEY` set by the owner. Smoke test passed 2026-12-21. |
+| dev | `tpryfgfsyovzavteujwl` (eu-west-1, Free) | Migrations: see the Deployments table in PROGRESS.md; deploy only after CI is green on the exact commit; 8 functions deployed (`verify_jwt` off, ADR-0015); secrets `APP_ENV`, `IDENTITY_PEPPER`, `TURNSTILE_SECRET_KEY` set by the owner. Smoke test passed 2026-12-21. |
 | staging | — | not created |
 | prod | — | not created (needs a paid plan for PITR) |
 

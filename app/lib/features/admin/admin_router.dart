@@ -1,5 +1,11 @@
 import 'package:centers_app/features/admin/presentation/admin_home_screen.dart';
 import 'package:centers_app/features/admin/presentation/admin_mfa_screen.dart';
+import 'package:centers_app/features/admin/presentation/audit_screen.dart';
+import 'package:centers_app/features/admin/presentation/center_screen.dart';
+import 'package:centers_app/features/admin/presentation/centers_screen.dart';
+import 'package:centers_app/features/admin/presentation/plans_screens.dart';
+import 'package:centers_app/features/admin/presentation/students_screens.dart';
+import 'package:centers_app/features/admin/presentation/teachers_screen.dart';
 import 'package:centers_app/features/auth/domain/app_role.dart';
 import 'package:centers_app/features/auth/domain/auth_status.dart';
 import 'package:centers_app/features/auth/presentation/auth_providers.dart';
@@ -15,6 +21,16 @@ abstract final class AdminRoutes {
   static const mfa = '/mfa';
   static const notAdmin = '/not-admin';
   static const home = '/';
+  static const centers = '/centers';
+  static const newCenter = '/centers/new';
+  static const teachers = '/teachers';
+  static const plans = '/plans';
+  static const audit = '/audit';
+
+  static String center(String id) => '/centers/$id';
+  static String students(String centerId) => '/centers/$centerId/students';
+  static String centerAudit(String centerId) => '/centers/$centerId/audit';
+  static String student(String id) => '/students/$id';
 }
 
 /// Admin flavor routing: only a platform admin with a TOTP-verified (AAL2)
@@ -69,6 +85,46 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AdminRoutes.home,
         builder: (context, state) => const AdminHomeScreen(),
+      ),
+      GoRoute(
+        path: AdminRoutes.centers,
+        builder: (context, state) => const CentersScreen(),
+      ),
+      GoRoute(
+        path: AdminRoutes.newCenter, // before /centers/:id
+        builder: (context, state) => const CreateCenterScreen(),
+      ),
+      GoRoute(
+        path: AdminRoutes.center(':id'),
+        builder: (context, state) =>
+            CenterScreen(centerId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AdminRoutes.students(':id'),
+        builder: (context, state) =>
+            AdminStudentsScreen(centerId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AdminRoutes.centerAudit(':id'),
+        builder: (context, state) =>
+            AuditScreen(centerId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: AdminRoutes.student(':id'),
+        builder: (context, state) =>
+            AdminStudentScreen(studentId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AdminRoutes.teachers,
+        builder: (context, state) => const AdminTeachersScreen(),
+      ),
+      GoRoute(
+        path: AdminRoutes.plans,
+        builder: (context, state) => const PlansScreen(),
+      ),
+      GoRoute(
+        path: AdminRoutes.audit,
+        builder: (context, state) => const AuditScreen(),
       ),
     ],
   );

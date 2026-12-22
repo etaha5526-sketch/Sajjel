@@ -73,6 +73,13 @@ QUERIES = [
      f"select business_date, present_count, absent_count, collected_piasters from center_daily_stats where center_id = {C} and business_date > {TODAY} - 30 order by 1"),
     ("Outbox worker: next 100 due", "service", READ_BUDGET_MS,
      "select id, created_at from notification_outbox where status = 'pending' and next_attempt_at <= now() order by next_attempt_at limit 100 for update skip locked"),
+    ("Admin: dashboard (all centers)", "a1", 200, "select admin_dashboard()"),
+    ("Admin: centers (page of 30)", "a1", READ_BUDGET_MS, "select * from admin_centers()"),
+    ("Admin: one center", "a1", READ_BUDGET_MS, f"select admin_center({C})"),
+    ("Admin: search a center's students", "a1", READ_BUDGET_MS, f"select * from admin_students({C}, '10', 0)"),
+    ("Admin: one student", "a1", READ_BUDGET_MS, "select admin_student('{student}')"),
+    ("Admin: teachers (page of 30)", "a1", READ_BUDGET_MS, "select * from admin_teachers()"),
+    ("Admin: audit log (page of 50)", "a1", READ_BUDGET_MS, "select * from admin_audit()"),
 ]
 
 
@@ -109,9 +116,10 @@ for name, caller, budget, sql in QUERIES:
         login = ""
         label = "server"
     else:
+        aal = "aal2" if caller == "a1" else "aal1"
         login = (f"select set_config('request.jwt.claims', json_build_object('sub', {k(chr(39) + caller + chr(39))}, "
-                 "'role', 'authenticated', 'aal', 'aal1')::text, true) \\g /dev/null\nset local role authenticated;\n")
-        label = {"w": "staff", "o": "owner", "t": "teacher", "s": "student"}[caller[0]]
+                 f"'role', 'authenticated', 'aal', '{aal}')::text, true) \\g /dev/null\nset local role authenticated;\n")
+        label = {"w": "staff", "o": "owner", "t": "teacher", "s": "student", "a": "admin"}[caller[0]]
     out = psql(("begin;\n" + login + f"explain (analyze, buffers, format json) {sql};\nrollback;\n") * RUNS)
     plans = [json.loads(p)[0] for p in re.findall(r"^\[.*?^\]", out, re.S | re.M)]
     assert len(plans) == RUNS, out

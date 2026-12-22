@@ -1,0 +1,248 @@
+import 'package:centers_app/core/error/failure_message.dart';
+import 'package:centers_app/core/result/result.dart';
+import 'package:centers_app/features/admin/domain/admin_models.dart';
+import 'package:centers_app/features/admin/presentation/admin_providers.dart';
+import 'package:centers_app/l10n/gen/app_localizations.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Asks before an action and says exactly what will happen (CLAUDE.md §11).
+Future<bool> confirmAction(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String action,
+}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(AppLocalizations.of(context).cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(action),
+          ),
+        ],
+      ),
+    ) ??
+    false;
+
+/// Shows [done] or the failure in a snack bar; true when it worked.
+bool reportResult(BuildContext context, Result<void> result, String done) {
+  final l10n = AppLocalizations.of(context);
+  final text = switch (result) {
+    Ok() => done,
+    Err(:final failure) => failureMessage(l10n, failure),
+  };
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  return result is Ok;
+}
+
+/// Login details, shown this one time only.
+Future<void> showCredentials(BuildContext context, NewCredentials c) =>
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        final l10n = AppLocalizations.of(context);
+        final code = c.centerCode;
+        return AlertDialog(
+          title: Text(l10n.credentialsTitle),
+          content: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l10n.credentialsOnce),
+                const SizedBox(height: 16),
+                if (code != null) _CopyLine(l10n.centerCodeLabel, code),
+                _CopyLine(l10n.usernameLabel, c.login),
+                _CopyLine(l10n.temporaryPasswordLabel, c.password),
+              ],
+            ),
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.credentialsSaved),
+            ),
+          ],
+        );
+      },
+    );
+
+class _CopyLine extends StatelessWidget {
+  const new(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: theme.textTheme.bodySmall),
+              Text(
+                value,
+                textDirection: TextDirection.ltr,
+                style: theme.textTheme.titleMedium,
+              ),
+            ],
+          ),
+        ),
+        IconButton(
+          tooltip: AppLocalizations.of(context).copy,
+          icon: const Icon(Icons.copy),
+          onPressed: () => Clipboard.setData(ClipboardData(text: value)),
+        ),
+      ],
+    );
+  }
+}
+
+/// Reset password and disable/enable for one login.
+class AccountActions extends ConsumerWidget {
+  const new({
+    required this.userId,
+    required this.name,
+    required this.login,
+    required this.disabled,
+    required this.onChanged,
+    super.key,
+  });
+
+  final String userId;
+  final String name;
+  final String login;
+  final bool disabled;
+  final VoidCallback onChanged;
+
+  Future<void> _reset(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final sure = await confirmAction(
+      context,
+      title: l10n.resetPassword,
+      body: l10n.resetPasswordBody(name),
+      action: l10n.resetPassword,
+    );
+    if (!sure || !context.mounted) return;
+    final result = await ref
+        .read(adminRepositoryProvider)
+        .resetPassword(userId);
+    if (!context.mounted) return;
+    switch (result) {
+      case Ok(:final value):
+        await showCredentials(
+          context,
+          NewCredentials(login: login, password: value),
+        );
+      case Err():
+        reportResult(context, result, '');
+    }
+  }
+
+  Future<void> _toggle(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    if (!disabled) {
+      final sure = await confirmAction(
+        context,
+        title: l10n.disableAccount,
+        body: l10n.disableAccountBody(name),
+        action: l10n.disableAccount,
+      );
+      if (!sure || !context.mounted) return;
+    }
+    final result = await ref
+        .read(adminRepositoryProvider)
+        .setAccountDisabled(userId, disabled: !disabled);
+    if (!context.mounted) return;
+    if (reportResult(context, result, l10n.saved)) onChanged();
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return PopupMenuButton<VoidCallback>(
+      tooltip: l10n.accountActions(name),
+      onSelected: (run) => run(),
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          value: () => _reset(context, ref),
+          child: Text(l10n.resetPassword),
+        ),
+        PopupMenuItem(
+          value: () => _toggle(context, ref),
+          child: Text(disabled ? l10n.enableAccount : l10n.disableAccount),
+        ),
+      ],
+    );
+  }
+}
+
+/// "Suspended" / "disabled" mark: icon and text, never color alone.
+class StatusMark extends StatelessWidget {
+  const new(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 4,
+      children: [
+        Icon(Icons.block, size: 16, color: colors.error),
+        Text(text, style: TextStyle(color: colors.error)),
+      ],
+    );
+  }
+}
+
+class SectionTitle extends StatelessWidget {
+  const new(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
+    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+  );
+}
+
+/// Label and value on one line.
+class InfoTile extends StatelessWidget {
+  const new(this.label, this.value, {this.ltr = false, super.key});
+
+  final String label;
+  final String value;
+  final bool ltr;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    title: Text(label),
+    trailing: ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.sizeOf(context).width * .55,
+      ),
+      child: Text(
+        value,
+        textDirection: ltr ? TextDirection.ltr : null,
+        textAlign: TextAlign.end,
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
+    ),
+  );
+}

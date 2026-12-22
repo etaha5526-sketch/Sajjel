@@ -466,6 +466,7 @@
     "account-change-password": { "verify_jwt": false },
     "account-reset-password": { "verify_jwt": false },
     "admin-create-center": { "verify_jwt": false },
+    "admin-bootstrap": { "verify_jwt": false },
     "owner-create-staff": { "verify_jwt": false }
   },
   "edge_runtime": {

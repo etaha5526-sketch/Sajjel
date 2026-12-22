@@ -76,14 +76,14 @@ Roles: `platform_admin`, `center_owner`, `center_staff`, `teacher`, `student`. (
 | Teacher invitations | No | Create/cancel | Only with `teachers.invite` | Accept/reject own | No |
 | Teacher agreements (revenue share) | Read | Set | No | Read own | No |
 | Subjects / packages / prices | Read | Manage | With `catalog.manage` | Read own subjects | Read own enrolled |
-| Student personal data | No direct access (audited support view only) | Full | By permission | Name, number, grade of students in OWN subjects only; never guardian phone or finance | Own record |
+| Student personal data | Read all, every look audited (owner decision A39) | Full | By permission | Name, number, grade of students in OWN subjects only; never guardian phone or finance | Own record |
 | Attendance: record | No | Yes | With `attendance.record` | Own sessions (if center allows) | No |
-| Attendance: read | Aggregates only | All | By permission | Own subjects | Own |
-| Subscriptions / collect payment | No | Yes | With `payments.collect` | No | Read own balance & receipts |
+| Attendance: read | Read all (audited) | All | By permission | Own subjects | Own |
+| Subscriptions / collect payment | Read all (audited) | Yes | With `payments.collect` | No | Read own balance & receipts |
 | Void/refund a payment | No | Yes | With `payments.void` | No | No |
 | Teacher accounting + "احسبلي" | No | All teachers | With `accounting.view` | Own dues only (across his centers) | No |
 | Exams & grades: write | No | Yes | With `exams.manage` | Own subjects | No |
-| Exams & grades: read | Aggregates only | All | By permission | Own subjects | Own |
+| Exams & grades: read | Read all (audited) | All | By permission | Own subjects | Own |
 | Teacher notes | No | All | By permission | Write own; visibility flags | Only notes flagged student-visible |
 | Cashbox (الخزنة) | No | Yes | With `cashbox.manage` | No | No |
 | Parent reports & WhatsApp settings | No | Yes | With `guardians.manage` | No | No |

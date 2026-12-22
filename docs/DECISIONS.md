@@ -145,3 +145,14 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 - Turnstile runs in a web view limited to its own page and `challenges.cloudflare.com`. A build for a hosted project without a site key refuses to start, and so does prod with a Cloudflare test key.
 - `AppLog` accepts only fixed event names and short codes, no free text. Sentry removes user, request, breadcrumbs, device name and exception messages; with an empty DSN it is off.
 **Consequences:** Crash reports show the type and place of an error, not its message. Crashes in Android's own code are reported by Sentry's native part and do not pass the Dart filter; review them before launch (step 19). iOS has no screenshot blocking or jailbreak check yet (P0-1).
+
+## ADR-0026 — Admin module (2026-12-22)
+**Context:** The owner decided that the platform admin reads all data of every center (A39) and must manage centers, accounts and prices from his own app.
+**Decision:**
+- Student data reaches the admin only through read-only `admin_*` RPCs that check AAL2 and write an audit row. RLS on those tables stays closed to him, so a query outside the RPCs still returns nothing.
+- "From next month" needs no scheduling: price versions and center plans keep their creation time, and the month close asks which one was in force when the month began.
+- Suspension deletes the auth sessions of the center's owner, staff and students. RLS already returns nothing for a suspended center, so an access token still alive (15 minutes at most) is useless. `students_select` was tightened for this: a student used to read his own row until the token expired.
+- `admin-bootstrap` creates the first admin of a hosted project from two temporary dashboard secrets, because the owner works from a phone and the secret key must not leave the dashboard. It takes no input, refuses once an admin exists and forces a new password at first login. It is replaced by a stub right after use.
+- The admin repository is injected from `main_admin.dart`, so shared startup code never imports admin code.
+- The repository is public, so test APKs are built by hand (`dev-apk.yml`) and encrypted to a one-time key.
+**Consequences:** New center data that the admin should see must be added to an `admin_*` RPC. Feature-flag switches come with the features they control (steps 17 and 18).

@@ -1,0 +1,255 @@
+import 'package:centers_app/core/money/money.dart';
+
+typedef Json = Map<String, Object?>;
+
+List<T> _list<T>(Object? value, T Function(Json) parse) => [
+  for (final item in value as List? ?? const []) parse(item as Json),
+];
+
+final class DashboardStats {
+  new fromJson(Json j)
+    : activeCenters = j['active_centers']! as int,
+      suspendedCenters = j['suspended_centers']! as int,
+      students = j['students']! as int,
+      newStudents = j['new_students']! as int,
+      newStudentsLastMonth = j['new_students_last_month']! as int,
+      activeSubscriptions = j['active_subscriptions']! as int,
+      teachers = j['teachers']! as int;
+
+  final int activeCenters;
+  final int suspendedCenters;
+  final int students;
+  final int newStudents;
+  final int newStudentsLastMonth;
+  final int activeSubscriptions;
+  final int teachers;
+}
+
+final class CenterRow {
+  new fromJson(Json j)
+    : id = j['id']! as String,
+      code = j['code']! as String,
+      name = j['name']! as String,
+      suspended = j['status'] == 'suspended',
+      students = j['students_count']! as int;
+
+  final String id;
+  final String code;
+  final String name;
+  final bool suspended;
+  final int students;
+}
+
+enum MemberRole {
+  owner,
+  staff,
+  teacher;
+
+  static MemberRole parse(Object? value) => switch (value) {
+    'center_owner' => MemberRole.owner,
+    'teacher' => MemberRole.teacher,
+    _ => MemberRole.staff,
+  };
+}
+
+final class CenterMember {
+  new fromJson(Json j)
+    : userId = j['user_id']! as String,
+      role = MemberRole.parse(j['role']),
+      username = j['username'] as String? ?? '',
+      name = j['name']! as String,
+      disabled = j['disabled']! as bool;
+
+  final String userId;
+  final MemberRole role;
+  final String username;
+  final String name;
+  final bool disabled;
+}
+
+final class CenterDetails {
+  new fromJson(Json j)
+    : id = j['id']! as String,
+      code = j['code']! as String,
+      name = j['name']! as String,
+      suspended = j['status'] == 'suspended',
+      members = _list(j['members'], CenterMember.fromJson),
+      students = j['students']! as int,
+      activeSubscriptions = j['active_subscriptions']! as int,
+      collectedThisMonth = Money.fromPiasters(
+        j['collected_this_month']! as int,
+      ),
+      planId = (j['plan'] as Json?)?['plan_id'] as String?,
+      planName = (j['plan'] as Json?)?['name'] as String?,
+      discountBp = (j['plan'] as Json?)?['discount_bp'] as int? ?? 0;
+
+  final String id;
+  final String code;
+  final String name;
+  final bool suspended;
+  final List<CenterMember> members;
+  final int students;
+  final int activeSubscriptions;
+  final Money collectedThisMonth;
+  final String? planId;
+  final String? planName;
+  final int discountBp;
+}
+
+/// Login details shown once after creating a center or resetting a password.
+final class NewCredentials {
+  const new({required this.login, required this.password, this.centerCode});
+
+  final String login;
+  final String password;
+  final String? centerCode;
+}
+
+final class CreatedCenter {
+  const new({required this.id, required this.credentials});
+
+  final String id;
+  final NewCredentials credentials;
+}
+
+final class StudentRow {
+  new fromJson(Json j)
+    : id = j['id']! as String,
+      number = j['student_number']! as int,
+      name = j['full_name']! as String,
+      grade = j['grade'] as String?,
+      phone = j['phone'] as String?,
+      activated = j['activated']! as bool,
+      disabled = j['disabled']! as bool;
+
+  final String id;
+  final int number;
+  final String name;
+  final String? grade;
+  final String? phone;
+  final bool activated;
+  final bool disabled;
+}
+
+final class StudentDetails {
+  new fromJson(Json j)
+    : id = j['id']! as String,
+      number = j['student_number']! as int,
+      name = j['full_name']! as String,
+      grade = j['grade'] as String?,
+      phone = j['phone'] as String?,
+      userId = j['user_id'] as String?,
+      disabled = j['disabled']! as bool,
+      due = Money.fromPiasters(j['due_piasters']! as int),
+      guardians = _list(
+        j['guardians'],
+        (g) => (name: g['name']! as String, phone: g['phone']! as String),
+      ),
+      subjects = _list(
+        j['subjects'],
+        (s) => (name: s['name']! as String, teacher: s['teacher'] as String?),
+      ),
+      payments = _list(
+        j['payments'],
+        (p) => (
+          receipt: p['receipt_number']! as String,
+          kind: p['kind']! as String,
+          amount: Money.fromPiasters(p['amount_piasters']! as int),
+          date: p['business_date']! as String,
+        ),
+      ),
+      attendance = _list(
+        j['attendance'],
+        (a) => (
+          date: a['business_date']! as String,
+          status: a['status']! as String,
+          subject: a['subject']! as String,
+        ),
+      ),
+      exams = _list(
+        j['exams'],
+        (e) => (
+          title: e['title']! as String,
+          date: e['held_on']! as String,
+          score: e['score'] as num?,
+          maxScore: e['max_score']! as num,
+        ),
+      );
+
+  final String id;
+  final int number;
+  final String name;
+  final String? grade;
+  final String? phone;
+
+  /// Null until the student activates his account.
+  final String? userId;
+  final bool disabled;
+  final Money due;
+  final List<({String name, String phone})> guardians;
+  final List<({String name, String? teacher})> subjects;
+  final List<({String receipt, String kind, Money amount, String date})>
+  payments;
+  final List<({String date, String status, String subject})> attendance;
+  final List<({String title, String date, num? score, num maxScore})> exams;
+}
+
+final class TeacherRow {
+  new fromJson(Json j)
+    : userId = j['user_id']! as String,
+      code = j['teacher_code']! as String,
+      name = j['full_name']! as String,
+      phone = j['phone'] as String? ?? '',
+      username = j['username'] as String? ?? '',
+      disabled = j['disabled']! as bool,
+      centers = [for (final c in j['centers'] as List? ?? const []) '$c'];
+
+  final String userId;
+  final String code;
+  final String name;
+  final String phone;
+  final String username;
+  final bool disabled;
+  final List<String> centers;
+}
+
+/// `unit` is the price of each subscription after the first `above` ones.
+typedef PlanTier = ({int above, Money unit});
+
+final class PlatformPlan {
+  new fromJson(Json j)
+    : id = j['id']! as String,
+      name = j['name']! as String,
+      whatsapp = Money.fromPiasters(j['whatsapp_piasters']! as int),
+      aiCall = Money.fromPiasters(j['ai_call_piasters']! as int),
+      centers = j['centers']! as int,
+      tiers = _list(
+        j['tiers'],
+        (t) => (
+          above: t['above']! as int,
+          unit: Money.fromPiasters(t['unit_piasters']! as int),
+        ),
+      );
+
+  final String id;
+  final String name;
+  final Money whatsapp;
+  final Money aiCall;
+  final int centers;
+  final List<PlanTier> tiers;
+}
+
+final class AuditEntry {
+  new fromJson(Json j)
+    : id = j['id']! as int,
+      at = DateTime.parse(j['created_at']! as String),
+      center = j['center_name'] as String?,
+      actor = j['actor_name'] as String?,
+      action = j['action']! as String;
+
+  final int id;
+  final DateTime at;
+  final String? center;
+  final String? actor;
+  final String action;
+}
