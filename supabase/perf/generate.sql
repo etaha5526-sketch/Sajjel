@@ -150,6 +150,10 @@ insert into public.revenue_allocations (center_id, payment_id, origin_payment_id
   order by p.d;
 insert into public.cashbox_transactions (center_id, business_date, kind, method, amount_piasters, payment_id, created_by)
   select pg_temp.k('c' || c), d, 'payment', 'cash', price, pid, pg_temp.k('w' || c || '.1') from pay order by d;
+-- New receipts continue after the generated ones.
+insert into private.counters (center_id, name, value)
+  select center_id, 'receipt:' || receipt_year, max(receipt_seq) from public.payments group by center_id, receipt_year
+  on conflict (center_id, name) do update set value = excluded.value;
 
 -- ------------------------------------------------- exams, messages, stats
 insert into public.exams (id, center_id, subject_id, title, max_score, held_on, published_at)

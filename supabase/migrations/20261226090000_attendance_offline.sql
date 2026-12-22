@@ -191,7 +191,7 @@ declare
   v_paid bigint;
   v_receipt text;
   v_result text;
-  v_answers jsonb := '{}';
+  v_answers jsonb := jsonb_build_object();
   ev record;
   s public.class_sessions%rowtype;
   x public.subscriptions%rowtype;
