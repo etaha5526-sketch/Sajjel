@@ -1,6 +1,5 @@
 # Builds an installable APK for the dev project, by hand only. The repository
-# is public, so anyone signed in to GitHub can download an artifact: the APK is
-# encrypted to a one-time public key whose private half never comes here.
+# is public, so the APK is encrypted to a one-time public key whose private half never comes here.
 name: Dev APK
 
 on:
@@ -25,7 +24,7 @@ on:
         required: true
 
 permissions:
-  contents: read
+  contents: write # draft release
 
 jobs:
   apk:
@@ -74,9 +73,9 @@ jobs:
           sha256sum < "$RUNNER_TEMP/apk.tar" > "$RUNNER_TEMP/out/apk.sha256"
           openssl pkeyutl -encrypt -pubin -inkey "$RUNNER_TEMP/recipient.pem" -pkeyopt rsa_padding_mode:oaep \
             -pkeyopt rsa_oaep_md:sha256 -in "$RUNNER_TEMP/key" -out "$RUNNER_TEMP/out/key.enc"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: apk
-          path: ${{ runner.temp }}/out
-          retention-days: 1
-          if-no-files-found: error
+      # A draft release is visible only to people with write access. Delete it
+      # after the download.
+      - name: Upload to a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "dev-apk-$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --draft --title "Dev APK (encrypted)" --notes "" "$RUNNER_TEMP"/out/*

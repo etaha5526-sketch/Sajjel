@@ -57,7 +57,7 @@ Without a computer (hosted projects):
 4. The owner signs in, changes the password and enrolls TOTP, then deletes both secrets and the function.
 
 ## Test APK for dev
-Run the workflow `Dev APK` by hand with a fresh RSA public key. It uploads the APKs encrypted (1 day). Decrypt: `openssl pkeyutl -decrypt -inkey <private key> -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in key.enc -out key`, then `openssl enc -d -aes-256-ctr -pbkdf2 -in apk.enc -out apk.tar -pass file:key`, and compare `apk.sha256`. Debug-signed (P0-2): a phone must uninstall the previous test build first.
+Run the workflow `Dev APK` by hand with a fresh RSA public key. It puts the APKs, encrypted, on a draft release; delete that draft after the download. Decrypt: `openssl pkeyutl -decrypt -inkey <private key> -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in key.enc -out key`, then `openssl enc -d -aes-256-ctr -pbkdf2 -in apk.enc -out apk.tar -pass file:key`, and compare `apk.sha256`. Debug-signed (P0-2): a phone must uninstall the previous test build first.
 
 ## Edge Function secrets (per environment)
 | Secret | Notes |
