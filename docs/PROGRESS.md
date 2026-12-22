@@ -123,6 +123,7 @@ cd app && flutter run --flavor admin -t lib/main_admin.dart --dart-define-from-f
 | 2026-12-22 | dev | Migration `20261226090000` (step 11) | Applied after CI was green on `5752032`. All fingerprints match the local database, RLS forced everywhere, 0 anon grants or functions; calls without a session answer 401. Security advisors: 0029 (69 RPCs, accepted) and leaked-password protection (paid plan). |
 | 2026-12-22 | dev | Migration `20261227090000` (step 12) | Applied after CI was green on `5fb95d3`. All fingerprints match the local database, RLS forced everywhere, 0 anon grants or functions; calls without a session answer 401. Security advisors: 0029 (75 RPCs, accepted) and leaked-password protection (paid plan). |
 | 2026-12-22 | dev | Migration `20261228090000` (step 13) | Applied after CI was green on `30e9cf7`. All fingerprints match the local database, RLS forced everywhere, 0 anon grants or functions, 6 cron jobs; calls without a session answer 401. Security advisors: 0029 (81 RPCs, accepted), leaked-password protection (paid plan), and three accepted ones in the unexposed `private` schema: `job_problems` has RLS and no policy on purpose, and the two nightly procedures cannot carry `set search_path` because they commit per center (every name in them is qualified, only the owner may run them). |
+| 2026-12-22 | dev | Migration `20261229090000` (step 14) | Applied after CI was green on `f275d42`. All fingerprints match the local database, 56 triggers, RLS forced everywhere, 0 anon grants or functions, 6 cron jobs; calls without a session answer 401. Security advisors as before (0029 now 93 RPCs, accepted). |
 
 ## Roadmap step 2 — Catalog, teachers, enrollments, guardians (database)
 
@@ -323,4 +324,4 @@ Follows the 20-step roadmap agreed with the owner; it covers part of the phase p
 | S14-2 | Card scanning for grades was not tried on a real phone. | Owner, with the dev APK |
 
 ## Next: roadmap step 15 — cashbox
-Needs the owner's go-ahead.
+The owner has given the go-ahead for steps 15 to 18, one at a time, without questions; every choice made is in ASSUMPTIONS.md.
