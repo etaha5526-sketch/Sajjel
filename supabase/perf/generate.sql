@@ -7,7 +7,7 @@ set session_replication_role = replica;
 set work_mem = '256MB';
 set maintenance_work_mem = '512MB';
 set synchronous_commit = off;
-set max_parallel_workers_per_gather = 2;
+set max_parallel_workers_per_gather = 0; -- Docker gives only 64 MB of shared memory
 select setseed(0.42);
 
 -- Stable id from a readable key.
