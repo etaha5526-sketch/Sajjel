@@ -157,9 +157,10 @@ insert into m values
   ('class_sessions',            null,                                              true,  1, 1, 0),
   ('attendance',                '{attendance.record,attendance.edit,reports.view}', false, 1, 1, 0),
   ('attendance_changes',        '{attendance.edit}',                               false, 0, 0, 0),
-  ('exams',                     '{exams.manage,reports.view}',                     false, 2, 1, 0),
-  ('exam_results',              '{exams.manage,reports.view}',                     false, 3, 1, 0),
-  ('teacher_notes',             '{guardians.manage,reports.view}',                 false, 2, 1, 0),
+  ('exams',                     '{exams.manage,reports.view}',                     false, 2, 0, 0),
+  ('exam_results',              '{exams.manage,reports.view}',                     false, 3, 0, 0),
+  ('exam_grade_changes',        '{exams.manage,reports.view}',                     false, 1, 0, 0),
+  ('teacher_notes',             '{guardians.manage,reports.view}',                 false, 2, 0, 0),
   ('user_notifications',        '{}',                                              false, 1, 0, 0),
   ('message_templates',         '{guardians.manage}',                              false, 0, 0, 1),
   ('notification_outbox',       '{guardians.manage}',                              false, 0, 0, 0),
@@ -182,7 +183,7 @@ select ok(not has_table_privilege('authenticated', 'public.' || t, 'INSERT,UPDAT
       and not has_any_column_privilege('authenticated', 'public.' || t, 'INSERT,UPDATE')
       and not has_any_column_privilege('anon', 'public.' || t, 'SELECT,INSERT,UPDATE'), 'no direct writes, nothing for anon: ' || t) from m;
 select ok(not has_table_privilege('service_role', 'public.' || t, 'UPDATE,DELETE,TRUNCATE'), 'service role cannot rewrite: ' || t)
-from unnest(array['attendance_changes', 'monthly_closings', 'platform_plan_versions', 'platform_plan_tiers', 'center_plans',
+from unnest(array['attendance_changes', 'exam_grade_changes', 'monthly_closings', 'platform_plan_versions', 'platform_plan_tiers', 'center_plans',
                   'billing_usage', 'platform_invoices', 'platform_invoice_payments']) t;
 select ok(not has_table_privilege('service_role', 'public.attendance', 'DELETE,TRUNCATE'), 'service role cannot delete attendance');
 
@@ -192,8 +193,8 @@ select tests.as_user('teacherT2');
 select is(tests.visible(t), 0::bigint, 'teacher outside the center: ' || t) from m;
 select tests.as_user('studentSA');
 select is(tests.visible(t), student::bigint, 'student: ' || t) from m;
-select is((select score from public.exam_results), 41::numeric, 'student: only his own published grade');
-select is((select body from public.teacher_notes), 'Good work', 'student: only the note shown to him');
+select results_eq($$select e ->> 'title', (e ->> 'score')::numeric from jsonb_array_elements(public.student_exams() -> 'exams') e$$, $$values ('Exam 1', 41::numeric)$$, 'student: only his own published grade');
+select results_eq('select body, in_guardian_report from public.student_notes()', $$values ('Good work', null::boolean)$$, 'student: only the note shown to him');
 select tests.as_user('studentSB');
 select is(tests.visible(t), 0::bigint, 'student of center B: ' || t) from m;
 select tests.as_user('admin', 'aal2');
