@@ -1,6 +1,8 @@
 import 'package:centers_app/app/bootstrap.dart';
 import 'package:centers_app/app/public_router.dart';
 import 'package:centers_app/core/config/app_flavor.dart';
+import 'package:centers_app/features/attendance/data/supabase_attendance_repository.dart';
+import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/catalog/data/supabase_catalog_repository.dart';
 import 'package:centers_app/features/catalog/presentation/catalog_providers.dart';
 import 'package:centers_app/features/centers/data/supabase_center_repository.dart';
@@ -27,6 +29,9 @@ Future<void> main() => bootstrap(
     ),
     studentRepositoryProvider.overrideWithValue(
       SupabaseStudentRepository(gateway),
+    ),
+    attendanceRepositoryProvider.overrideWithValue(
+      SupabaseAttendanceRepository(gateway),
     ),
     studentFilesProvider.overrideWithValue(const DeviceFiles()),
   ],

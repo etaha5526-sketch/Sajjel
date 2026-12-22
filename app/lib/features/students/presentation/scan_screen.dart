@@ -1,10 +1,10 @@
 import 'package:centers_app/core/error/failure.dart';
 import 'package:centers_app/core/error/failure_message.dart';
 import 'package:centers_app/core/result/result.dart';
+import 'package:centers_app/core/scan_feedback.dart';
 import 'package:centers_app/features/students/domain/student_models.dart';
 import 'package:centers_app/features/students/presentation/student_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -16,6 +16,22 @@ final scannerViewProvider = Provider<ScannerView>(
   (ref) =>
       (onCode) => _Camera(onCode: onCode),
 );
+
+/// The card in front of the camera is read many times a second: lets each
+/// card through once until it was gone for three seconds.
+class RepeatFilter {
+  String? _last;
+  DateTime _lastAt = DateTime(0);
+
+  bool accept(String code) {
+    final now = DateTime.now();
+    final repeated =
+        code == _last && now.difference(_lastAt) < const Duration(seconds: 3);
+    _last = code;
+    _lastAt = now;
+    return !repeated;
+  }
+}
 
 /// Reads student cards one after another. [onStudent] opens the student; the
 /// camera goes on when it completes.
@@ -34,19 +50,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   bool _busy = false;
   bool _loading = false;
   String? _message;
-
-  /// The card in front of the camera is read many times a second.
-  String? _last;
-  DateTime _lastAt = DateTime(0);
+  final _repeats = RepeatFilter();
 
   Future<void> _read(String code) async {
-    final now = DateTime.now();
-    if (_busy ||
-        code == _last && now.difference(_lastAt) < const Duration(seconds: 3)) {
-      _lastAt = _busy ? _lastAt : now;
-      return;
-    }
-    _last = code;
+    if (_busy || !_repeats.accept(code)) return;
     setState(() {
       _busy = _loading = true;
       _message = null;
@@ -59,19 +66,18 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     setState(() => _loading = false);
     switch (result) {
       case Ok(:final value):
-        HapticFeedback.mediumImpact().ignore();
+        ScanFeedback.good();
         await widget.onStudent(context, value);
       case Err(:final failure):
-        HapticFeedback.vibrate().ignore();
+        ScanFeedback.bad();
         _message = failure is NotFoundFailure
             ? l10n.cardUnknown
             : failureMessage(l10n, failure);
     }
     if (!mounted) return;
-    setState(() {
-      _busy = false;
-      _lastAt = DateTime.now();
-    });
+    // The same card is still there after closing his page.
+    _repeats.accept(code);
+    setState(() => _busy = false);
   }
 
   @override

@@ -1,5 +1,6 @@
 import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/async_result_view.dart';
+import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
 import 'package:centers_app/features/students/presentation/student_providers.dart';
@@ -19,7 +20,17 @@ class CenterHome extends ConsumerWidget {
       value: ref.watch(centerAccessProvider),
       onRetry: () => ref.invalidate(centerAccessProvider),
       builder: (context, access) {
+        final centerId = ref.watch(centerIdProvider);
         final sections = [
+          if (centerId != null &&
+              (access.can(StaffPermission.attendanceRecord) ||
+                  access.can(StaffPermission.attendanceEdit) ||
+                  access.can(StaffPermission.reportsView)))
+            (
+              Icons.how_to_reg,
+              l10n.attendanceSection,
+              AttendanceRoutes.day(centerId),
+            ),
           if (access.can(StaffPermission.studentsRead) ||
               access.can(StaffPermission.studentsWrite)) ...[
             (Icons.groups, l10n.studentsTitle, StudentRoutes.list),

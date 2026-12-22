@@ -49,7 +49,10 @@ bool reportResult(
     Err(failure: UnauthorizedFailure()) when forbidden != null => forbidden,
     Err(:final failure) => failureMessage(l10n, failure),
   };
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  // The latest result matters; an older one must not make it wait.
+  ScaffoldMessenger.of(context)
+    ..removeCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
   return result is Ok;
 }
 

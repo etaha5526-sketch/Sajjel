@@ -49,7 +49,25 @@ Release gates from CLAUDE.md §8. Every hot-path change is compared against the 
 - No sequential scan on a hot table that holds data.
 - Found and fixed here: `my_published_exam_ids` read a whole index (grade history 19.6 ms → about 6 ms, and it would have grown with the platform).
 - Size at this volume: attendance 2.3 GB, payments 0.8 GB, subscriptions 0.7 GB, for about eight months of data. Plan the hosted disk from these numbers.
-- "Student home" touches every attendance partition; the RPC in step 10 should limit it to recent months.
+- A student now reads his attendance month by month (step 10), so one partition per request.
+
+### Online attendance — 2026-12-22 (roadmap step 10)
+
+Same method, 500 centers and 50,000 students, about 580,000 attendance rows (4 weeks). The earlier queries stayed within their budgets.
+
+| Query | Caller | Median ms | Worst ms | Buffers | Rows | Budget ms |
+|---|---|---|---|---|---|---|
+| Attendance: scan a card (RPC) | staff | 3.7 | 16.1 | 175 | 1 | 50 |
+| Attendance: scan a card, teacher | teacher | 3.4 | 12.5 | 194 | 1 | 50 |
+| Attendance: today's sessions with counts (RPC) | staff | 6.1 | 18.6 | 1592 | 1 | 100 |
+| Attendance: today, teacher | teacher | 5.8 | 23.0 | 1632 | 1 | 100 |
+| Attendance: sheet of a session (RPC) | staff | 12.2 | 24.7 | 3691 | 1 | 100 |
+| Attendance: close a session | staff | 23.5 | 33.1 | 19653 | 1 | 150 |
+| Attendance: a student's month (RPC) | student | 1.7 | 10.6 | 130 | 1 | 100 |
+| Attendance: a subject's month (RPC) | staff | 7.0 | 12.7 | 2964 | 934 | 100 |
+| Attendance: absence list of the center, 3 months | staff | 16.5 | 26.5 | 10893 | 1575 | 300 |
+
+Parallel recording (`supabase/scripts/test-attendance-concurrency.sh`): 2,000 transactions, none failed, 19 ms on average, no student counted twice.
 
 Repeat it (local stack only, resets the local database, about 6 minutes):
 ```bash

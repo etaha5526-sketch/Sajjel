@@ -2,9 +2,11 @@ import 'package:centers_app/app/app.dart';
 import 'package:centers_app/core/config/app_env.dart';
 import 'package:centers_app/core/config/app_flavor.dart';
 import 'package:centers_app/core/config/app_providers.dart';
+import 'package:centers_app/core/export/table_export.dart';
 import 'package:centers_app/core/security/biometrics.dart';
 import 'package:centers_app/core/security/lock_store.dart';
 import 'package:centers_app/core/security/platform_security.dart';
+import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/auth/presentation/auth_providers.dart';
 import 'package:centers_app/features/catalog/presentation/catalog_providers.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
@@ -18,6 +20,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'fake_attendance.dart';
 import 'fake_auth_repository.dart';
 import 'fake_center.dart';
 import 'fake_security.dart';
@@ -35,6 +38,7 @@ Future<AppLocalizations> pumpApp(
   Biometrics? biometrics,
   FakeCenter? center,
   FakeStudents? students,
+  FakeAttendance? attendance,
   List<Override> overrides = const [],
 }) async {
   final fake = center ?? FakeCenter();
@@ -79,6 +83,11 @@ Future<AppLocalizations> pumpApp(
           studentFilesProvider.overrideWithValue(
             (students ?? FakeStudents()).files,
           ),
+          attendanceRepositoryProvider.overrideWithValue(
+            attendance ?? FakeAttendance(),
+          ),
+          if (attendance != null)
+            tableExportProvider.overrideWithValue(attendance),
           if (students != null)
             scannerViewProvider.overrideWithValue(students.scanner),
           ...overrides,

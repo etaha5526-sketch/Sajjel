@@ -1,9 +1,11 @@
 import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/async_result_view.dart';
+import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/catalog/presentation/schedule_text.dart';
 import 'package:centers_app/features/students/presentation/student_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -51,6 +53,14 @@ class StudentHome extends ConsumerWidget {
                   },
                 ],
               ),
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.how_to_reg),
+              title: Text(l10n.myAttendance),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(AttendanceRoutes.mine),
             ),
           ),
           SectionTitle(l10n.mySubjects),

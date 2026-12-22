@@ -24,6 +24,7 @@ dependencies:
   printing: ^6.0.0
   qr_flutter: ^4.1.0
   sentry_flutter: ^10.9.0
+  share_plus: ^13.3.1
   supabase_flutter: ^2.18.5
   timezone: ^0.11.2
   webview_flutter: ^4.14.1

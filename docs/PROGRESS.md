@@ -203,5 +203,29 @@ Follows the 20-step roadmap agreed with the owner; it covers part of the phase p
 | S9-1 | Scanning distance, printing and file picking were not tried on a real phone (no device in the cloud). | Owner, with the dev APK |
 | S9-2 | The center's logo is not on the card; there is no logo upload yet. | Later step |
 
-## Next: roadmap step 10 — attendance online
-Sessions from the timetable, attendance by scan (reuse `ScanScreen`) or list, corrections with a reason.
+## Roadmap step 10 — Attendance online
+
+### Done
+- Migration `20261225090000_attendance_online`: sessions from the timetable, extra sessions, end, reopen and cancel, recording by card, number or list with cash at the door, corrections with a reason, session sheet, student month, report and absence list.
+- App (`features/attendance/`): the day's sessions, continuous scan with sound, vibration and a colored result, session sheet, monthly report, student month (staff, teacher, the student himself), export to PDF and CSV.
+- Tests: pgTAP 1,376; parallel recording in CI; app tests for scan results per role, retry, undo, corrections, ending, report, export and large text.
+
+### Demo script
+1. Sign in as a center owner, open "المواد", and give a subject a price and a weekly time for today.
+2. Add two students to the subject and print their cards.
+3. Open "الحضور": today's session is there. Tap "مسح الكارنيهات" and scan the first card.
+4. The app says the student must pay. Choose cash, or let him in on his account.
+5. Go back, open the session and tap "إنهاء الحصة": the second student becomes absent.
+6. Tap the share button and open the sheet as PDF.
+7. Open "كشف الحضور والغياب" for the month and turn on "الغياب بس".
+
+### Open issues
+| ID | Issue | Owner |
+|---|---|---|
+| S10-1 | Absence and "subscription ending" alerts are not sent (ADR-0029). | Step 17 |
+| S10-2 | Scanning needs internet. | Step 11 |
+| S10-3 | Scan speed, tones and sharing were not tried on a real phone. | Owner, with the dev APK |
+| S10-4 | No scan tone on iOS. | With the iOS build (P0-1) |
+
+## Next: roadmap step 11 — attendance offline
+Encrypted local cache of sessions and rosters, `sync_attendance`, conflict screen, k6 at 300 attendance writes per second.

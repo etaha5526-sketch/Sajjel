@@ -3,6 +3,7 @@ import 'package:centers_app/core/money/percent.dart';
 import 'package:centers_app/core/result/result.dart';
 import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/data_page.dart';
+import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/catalog/presentation/schedule_text.dart';
 import 'package:centers_app/features/students/presentation/student_providers.dart';
 import 'package:centers_app/features/teachers/domain/teacher_models.dart';
@@ -79,6 +80,13 @@ class TeacherCenterScreen extends ConsumerWidget {
                   null => null,
                 },
               ),
+          if (c.subjects.isNotEmpty)
+            ListTile(
+              leading: const Icon(Icons.how_to_reg),
+              title: Text(l10n.attendanceSection),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(AttendanceRoutes.day(id)),
+            ),
           ListTile(
             leading: const Icon(Icons.groups),
             title: Text(l10n.studentsTitle),

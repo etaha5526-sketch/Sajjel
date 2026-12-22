@@ -1,3 +1,9 @@
+import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
+import 'package:centers_app/features/attendance/presentation/attendance_scan_screen.dart';
+import 'package:centers_app/features/attendance/presentation/report_screen.dart';
+import 'package:centers_app/features/attendance/presentation/session_screen.dart';
+import 'package:centers_app/features/attendance/presentation/sessions_screen.dart';
+import 'package:centers_app/features/attendance/presentation/student_month_screen.dart';
 import 'package:centers_app/features/auth/presentation/auth_providers.dart';
 import 'package:centers_app/features/auth/presentation/auth_routes.dart';
 import 'package:centers_app/features/auth/presentation/screens/change_password_screen.dart';
@@ -143,6 +149,35 @@ final publicRouterProvider = Provider<GoRouter>((ref) {
         path: TeacherRoutes.center(':id'),
         builder: (context, state) =>
             TeacherCenterScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AttendanceRoutes.day(':id'),
+        builder: (context, state) =>
+            SessionsScreen(centerId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AttendanceRoutes.report(':id'),
+        builder: (context, state) =>
+            AttendanceReportScreen(centerId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AttendanceRoutes.session(':id'),
+        builder: (context, state) =>
+            SessionScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AttendanceRoutes.scan(':id'),
+        builder: (context, state) =>
+            AttendanceScanScreen(sessionId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AttendanceRoutes.student(':id'),
+        builder: (context, state) =>
+            StudentMonthScreen(id: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: AttendanceRoutes.mine,
+        builder: (context, state) => const StudentMonthScreen(),
       ),
     ],
   );

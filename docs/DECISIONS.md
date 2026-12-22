@@ -178,3 +178,16 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 - Rows are sent in chunks of 100. The id of an imported student is derived from the center and the row, so a lost answer is solved by sending the chunk again.
 - `mobile_scanner` ships its barcode model inside the app: it works offline and without Google services, at the price of a larger app.
 **Consequences:** Attendance (step 10), payments (12) and grades (14) reuse `ScanScreen` with their own action after the scan.
+
+## ADR-0029 — Online attendance (2026-12-22)
+**Context:** Step 10 turns the timetable into sessions and records attendance by card, number or list.
+**Decision:**
+- Sessions are created when somebody opens a day, not by a nightly job: a center nobody opens costs nothing, and a timetable changed in the morning counts the same day. A unique key makes two simultaneous openings safe.
+- A scan is one call. `record_attendance` finds the student, takes the student lock, picks what covers the session, records it and, if asked, collects the cash. The answer holds all the screen shows. Every money and attendance path takes its locks in the same order, so parallel scans and payments cannot deadlock.
+- The event id is made on the phone and kept for a retry, so a lost answer never records or charges twice.
+- The attendance row itself says who recorded it, when and how. Only corrections and session changes also go to `audit_log`; a second row per scan would double the writes of the hottest path.
+- The answer depends on the caller: amounts only with `payments.collect`, and none for a teacher.
+- Absence and "subscription ending" alerts are not written to the outbox yet. Without a sender they would pile up and be sent late; they come with WhatsApp in step 17.
+- `share_plus` hands files to other apps. CSV cells that look like formulas are quoted, because names come from people.
+- The scan tones are made by Android's `ToneGenerator` through a small channel; no sound package is needed. iOS gets haptics only for now.
+**Consequences:** `sync_attendance` (step 11) must use the same private helpers, so offline and online records follow the same rules.

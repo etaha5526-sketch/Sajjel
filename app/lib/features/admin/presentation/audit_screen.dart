@@ -113,5 +113,10 @@ String auditActionLabel(AppLocalizations l10n, String action) =>
       'teacher.invite_reject' => l10n.auditTeacherInviteReject,
       'teacher.agreement_set' => l10n.auditTeacherShare,
       'teacher.remove' => l10n.auditTeacherRemove,
+      'session.create' => l10n.auditSessionCreate,
+      'session.cancel' => l10n.auditSessionCancel,
+      'session.close' => l10n.auditSessionClose,
+      'session.reopen' => l10n.auditSessionReopen,
+      'attendance.correct' => l10n.auditAttendanceCorrect,
       _ => action,
     };

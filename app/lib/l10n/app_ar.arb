@@ -874,5 +874,231 @@
   "auditStudentCards": "إصدار كارنيهات",
   "auditEnrollment": "تعديل مواد طالب",
   "auditGuardian": "تعديل ولي أمر",
-  "auditConsent": "تسجيل موافقة ولي أمر"
+  "auditConsent": "تسجيل موافقة ولي أمر",
+  "attendanceSection": "الحضور",
+  "sessionsToday": "حصص النهارده",
+  "sessionsStillOpen": "حصص لسه ماتقفلتش",
+  "noSessionsToday": "مفيش حصص في اليوم ده. الحصص بتيجي لوحدها من المواعيد الأسبوعية، وتقدر تضيف حصة زيادة.",
+  "noSessionsReadOnly": "مفيش حصص في اليوم ده.",
+  "addSession": "حصة زيادة",
+  "sessionExists": "في حصة بنفس الميعاد للمجموعة دي.",
+  "sessionTime": "من {from} لـ {to}",
+  "@sessionTime": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionCounts": "حضر {present} من {expected}",
+  "@sessionCounts": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "expected": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionCountsClosed": "حضر {present} · غاب {absent}",
+  "@sessionCountsClosed": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "absent": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionClosedMark": "مقفولة",
+  "sessionCancelledMark": "ملغية",
+  "otherDay": "يوم تاني",
+  "scanAttendance": "مسح الكارنيهات",
+  "closeSession": "إنهاء الحصة",
+  "closeSessionBody": "{absent, plural, =0{مفيش حد هيتحسب غايب.} =1{طالب واحد ماتسجلش وهيتحسب غايب.} =2{طالبين ماتسجلوش وهيتحسبوا غايبين.} few{{absent} طلبة ماتسجلوش وهيتحسبوا غايبين.} other{{absent} طالب ماتسجلوش وهيتحسبوا غايبين.}}",
+  "@closeSessionBody": {
+    "placeholders": {
+      "absent": {
+        "type": "int"
+      }
+    }
+  },
+  "closeEmptySession": "محدش اتسجل حضوره. لو الحصة ماتعملتش، ارجع واختار «إلغاء الحصة» بدل ما الكل يتحسب غايب.",
+  "sessionClosedDone": "الحصة اتقفلت. الغايبين: {absent}.",
+  "@sessionClosedDone": {
+    "placeholders": {
+      "absent": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionNotStarted": "الحصة لسه ماابتدتش.",
+  "reopenSession": "فتح الحصة تاني",
+  "reopenSessionBody": "الغياب اللي اتسجل عند الإنهاء هيتشال، وتقدر تكمل تسجيل الحضور. الحضور هيفضل زي ما هو.",
+  "reopenForbidden": "فتح حصة يوم تاني محتاج صلاحية «يعدّل الحضور».",
+  "cancelSession": "إلغاء الحصة",
+  "cancelSessionBody": "الحصة ماتعملتش: مفيش حضور ولا غياب هيتحسب.",
+  "sessionHasAttendance": "في طلبة متسجل حضورهم في الحصة دي، فمينفعش تتلغي.",
+  "reasonLabel": "السبب",
+  "reasonRule": "اكتب السبب، 3 حروف على الأقل.",
+  "notRecorded": "لسه ماتسجلش",
+  "otherGroupMark": "من مجموعة تانية",
+  "everyone": "الكل",
+  "noStudentsInSession": "مفيش طلبة في الحصة دي.",
+  "noMatches": "مفيش طلبة بالبحث ده.",
+  "markPresent": "حضر",
+  "markExcused": "غاب بعذر",
+  "markAbsent": "غاب",
+  "undoRecord": "إلغاء التسجيل",
+  "undoReason": "اتسجل بالغلط",
+  "undoTooLate": "عدّى وقت التراجع. التعديل محتاج صلاحية «يعدّل الحضور».",
+  "undone": "التسجيل اتلغى.",
+  "collectAmount": "استلام {amount} كاش",
+  "@collectAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "collectBody": "هيتسجل إن {name} دفع {amount} كاش، وهيطلعله إيصال.",
+  "@collectBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidReceipt": "اتدفع. إيصال رقم {number}.",
+  "@paidReceipt": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "letIn": "يدخل ويتحسب عليه",
+  "scanNumberLabel": "أو اكتب رقم الطالب",
+  "recordNumber": "تسجيل",
+  "scannedCount": "اتسجل دلوقتي: {count}",
+  "@scannedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultRecorded": "حضوره اتسجل",
+  "resultAlready": "متسجل قبل كده",
+  "resultAlreadyAt": "متسجل قبل كده الساعة {time}",
+  "@resultAlreadyAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "resultMustPay": "لازم يدفع {amount}",
+  "@resultMustPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "resultMustPayHint": "مفيش اشتراك شغال. لسه ماتسجلش.",
+  "resultNoSubscription": "ماتسجلش: مفيش اشتراك شغال",
+  "resultNoSubscriptionHint": "المادة مالهاش سعر للحصة الواحدة. لازم يشترك الأول.",
+  "resultSeeOffice": "ماتسجلش: يراجع الإدارة",
+  "resultNotInSubject": "ماتسجلش: مش في المادة دي",
+  "resultUnknown": "مفيش طالب بالرقم أو الكارنيه ده",
+  "addToSubject": "ضيفه للمادة وسجل حضوره",
+  "sessionsLeft": "{count, plural, =0{دي كانت آخر حصة في اشتراكه} =1{فاضله حصة واحدة} =2{فاضله حصتين} few{فاضله {count} حصص} other{فاضله {count} حصة}}",
+  "@sessionsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscribedUntil": "مشترك لحد {date}",
+  "@subscribedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionEnding": "الاشتراك قرّب يخلص",
+  "paidThisSession": "حصة واحدة",
+  "owes": "عليه {amount}",
+  "@owes": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionNotOpen": "الحصة مقفولة أو ملغية. ماتسجلش حاجة.",
+  "attendanceReport": "كشف الحضور والغياب",
+  "absenceList": "الغياب بس",
+  "reportEmpty": "مفيش حضور ولا غياب في الشهر ده.",
+  "presentCount": "حضر {count}",
+  "@presentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "absentCount": "غاب {count}",
+  "@absentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "excusedCount": "بعذر {count}",
+  "@excusedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportLimit": "ظاهر أول {count} طالب بس. اختار مادة عشان تشوف الباقي.",
+  "@reportLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "previousMonth": "الشهر اللي فات",
+  "nextMonth": "الشهر اللي بعده",
+  "exportPdf": "ملف PDF",
+  "exportCsv": "ملف إكسل (CSV)",
+  "exportFile": "إرسال أو طباعة",
+  "exportFailed": "الملف ماطلعش. حاول تاني.",
+  "columnNumber": "الرقم",
+  "columnName": "الاسم",
+  "columnStatus": "الحالة",
+  "columnTime": "الوقت",
+  "myAttendance": "حضوري",
+  "studentAttendance": "حضور وغياب الطالب",
+  "auditSessionCreate": "إضافة حصة",
+  "auditSessionCancel": "إلغاء حصة",
+  "auditSessionClose": "إنهاء حصة",
+  "auditSessionReopen": "فتح حصة تاني",
+  "auditAttendanceCorrect": "تعديل حضور",
+  "sessionsTitle": "الحصص"
 }
