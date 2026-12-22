@@ -120,6 +120,7 @@ cd app && flutter run --flavor admin -t lib/main_admin.dart --dart-define-from-f
 | 2026-12-22 | dev | Migration `20261223150000` and function `owner-create-staff` (step 8) | Applied after CI was green on `12da854`. All fingerprints match the local database, RLS forced everywhere, 0 anon grants or functions; calls without a session answer 401. Security advisors: 0029 (48 RPCs, intended) and leaked-password protection off (needs a paid plan; our local blocklist applies). No admin sign-in has reached dev yet. |
 | 2026-12-22 | dev | Migration `20261224090000` (step 9) | Applied after CI was green on `abb1928`. All fingerprints match the local database, RLS forced everywhere, 0 anon grants or functions; calls without a session answer 401. Security advisors: 0029 (58 RPCs, accepted) and leaked-password protection (paid plan). |
 | 2026-12-22 | dev | Migration `20261225090000` (step 10) | Applied after CI was green on `d96c361`. All fingerprints match the local database, RLS forced everywhere, 0 anon grants or functions; calls without a session answer 401. Security advisors: 0029 (68 RPCs, accepted) and leaked-password protection (paid plan). |
+| 2026-12-22 | dev | Migration `20261226090000` (step 11) | Applied after CI was green on `5752032`. All fingerprints match the local database, RLS forced everywhere, 0 anon grants or functions; calls without a session answer 401. Security advisors: 0029 (69 RPCs, accepted) and leaked-password protection (paid plan). |
 
 ## Roadmap step 2 — Catalog, teachers, enrollments, guardians (database)
 
