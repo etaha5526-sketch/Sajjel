@@ -59,3 +59,61 @@ SQL
 )
 echo "$result"
 [[ "$result" == OK* ]]
+
+# The desk sells bundles and collects everything owed while the same students are
+# let in on credit at the door. No deadlock, no session counted twice or lost.
+db >/dev/null <<'SQL'
+grant insert on tests.fx to authenticated;
+begin;
+select tests.as_user('ownerA');
+insert into tests.fx select 'chem', public.save_subject('Chemistry');
+insert into tests.fx select 'one', public.set_subject_price(tests.id('chem'), 'per_session', 5000);
+insert into tests.fx select 'bundle', public.set_subject_price(tests.id('chem'), 'session_bundle', 20000, 4, 30);
+insert into tests.fx select 'st' || n, (select student_id from public.register_student('Student ' || n,
+  p_enrollments => jsonb_build_array(jsonb_build_object('subject_id', tests.id('chem'))))) from generate_series(1, 5) n;
+insert into tests.fx select 'se' || n, public.create_session(tests.id('chem'), date_trunc('day', now(), 'Africa/Cairo') + make_interval(mins => n), 60) from generate_series(1, 60) n;
+commit;
+create function tests.quiet(p_sql text) returns void language plpgsql as $$
+begin execute p_sql; exception when sqlstate 'PT422' or sqlstate 'PT409' then null; end $$;
+grant execute on function tests.quiet(text) to authenticated;
+SQL
+docker exec -i supabase_db_centers_app sh -c 'cat > /tmp/door.sql' <<'SQL'
+\set s random(1, 5)
+\set e random(1, 60)
+begin;
+select tests.as_user('ownerA');
+select public.record_attendance(tests.id('se' || :e), gen_random_uuid(), p_student_id => tests.id('st' || :s), p_method => 'manual', p_let_in => true);
+commit;
+SQL
+docker exec -i supabase_db_centers_app sh -c 'cat > /tmp/desk.sql' <<'SQL'
+\set s random(1, 5)
+begin;
+select tests.as_user('ownerA');
+select tests.quiet(format('select * from public.sell_subscription(%L, gen_random_uuid(), %L, p_pay_piasters => 1000)', tests.id('st' || :s), tests.id('bundle')));
+commit;
+SQL
+docker exec -i supabase_db_centers_app sh -c 'cat > /tmp/dues.sql' <<'SQL'
+\set s random(1, 5)
+begin;
+select tests.as_user('ownerA');
+select tests.quiet(format('select * from public.collect_dues(%L, 3000, ''cash'', gen_random_uuid())', tests.id('st' || :s)));
+commit;
+SQL
+bench -t 60 -f /tmp/door.sql@6 -f /tmp/desk.sql@1 -f /tmp/dues.sql@3 | tee /tmp/mix.txt | grep -E "actually processed|latency average|failed" | head -3
+grep -q "failed transactions: 0 " /tmp/mix.txt # a deadlock counts as failed
+result=$(db <<'SQL'
+with x as (select u.*, (select count(*) from public.attendance a where a.subscription_id = u.id and a.status = 'present') as attended
+           from public.subscriptions u where u.subject_id = tests.id('chem'))
+select case when
+  not exists (select 1 from x where cancelled_at is null and sessions_used <> attended)
+  and not exists (select 1 from x where cancelled_at is not null and (attended > 0 or paid_piasters > 0))
+  and exists (select 1 from x where cancelled_at is not null)
+  and (select max(receipt_seq) = count(*) from public.payments)
+  and (select sum(amount_piasters) from public.payments) = (select sum(paid_piasters) from public.subscriptions)
+  and (select sum(amount_piasters) from public.payments) = (select sum(gross_piasters) from public.revenue_allocations)
+  then 'OK ' || (select count(*) filter (where cancelled_at is not null) || ' sessions covered later, ' || count(*) filter (where kind = 'session_bundle') || ' bundles' from x)
+  else 'MISMATCH' end;
+SQL
+)
+echo "$result"
+[[ "$result" == OK* ]]
