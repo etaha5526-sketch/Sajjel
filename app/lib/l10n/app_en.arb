@@ -359,5 +359,6 @@
   "auditTeacherInviteAccept": "Teacher accepted an invitation",
   "auditTeacherInviteReject": "Teacher rejected an invitation",
   "auditTeacherShare": "Teacher share changed",
-  "auditTeacherRemove": "Teacher removed from a center"
+  "auditTeacherRemove": "Teacher removed from a center",
+  "startupFailed": "The app could not start. Send this code to support: {code}"
 }

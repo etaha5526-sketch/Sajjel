@@ -639,5 +639,13 @@
   "auditTeacherInviteAccept": "مدرس قبل الدعوة",
   "auditTeacherInviteReject": "مدرس رفض الدعوة",
   "auditTeacherShare": "تغيير نسبة مدرس",
-  "auditTeacherRemove": "إزالة مدرس من سنتر"
+  "auditTeacherRemove": "إزالة مدرس من سنتر",
+  "startupFailed": "التطبيق مقدرش يفتح. ابعت الكود ده للدعم الفني: {code}",
+  "@startupFailed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  }
 }

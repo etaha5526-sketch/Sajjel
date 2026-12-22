@@ -5,6 +5,7 @@
 *.env.json
 # Template with placeholder values only (no secrets).
 !app/env/example.env.json
+!app/env/hosted.example.env.json
 *.keystore
 *.jks
 key.properties

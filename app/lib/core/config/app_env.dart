@@ -16,13 +16,15 @@ enum AppEnvironment {
 }
 
 final class AppEnv {
+  // No defaults: `dart fix` drops an argument equal to its default, and every
+  // define looks empty to it. That once shipped an app that could not start.
   const new({
     required this.environment,
     required this.supabaseUrl,
     required this.supabasePublishableKey,
     required this.sentryDsn,
-    this.turnstileSiteKey = '',
-    this.turnstileOrigin = '',
+    required this.turnstileSiteKey,
+    required this.turnstileOrigin,
   });
 
   factory fromDefines() => AppEnv(
@@ -34,6 +36,8 @@ final class AppEnv {
       'SUPABASE_PUBLISHABLE_KEY',
     ),
     sentryDsn: const String.fromEnvironment('SENTRY_DSN'),
+    turnstileSiteKey: const String.fromEnvironment('TURNSTILE_SITE_KEY'),
+    turnstileOrigin: const String.fromEnvironment('TURNSTILE_ORIGIN'),
   );
 
   final AppEnvironment environment;

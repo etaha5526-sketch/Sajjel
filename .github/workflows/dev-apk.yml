@@ -57,10 +57,15 @@ jobs:
         run: |
           jq -n '{APP_ENV: "dev", SUPABASE_URL: env.SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: env.PUBLISHABLE_KEY, SENTRY_DSN: "", TURNSTILE_SITE_KEY: env.SITE_KEY, TURNSTILE_ORIGIN: env.SUPABASE_URL}' > env/dev.env.json
           flutter build apk --release --flavor "$FLAVOR" -t "lib/main_$FLAVOR.dart" \
-            --target-platform android-arm,android-arm64 --split-per-abi \
+            --target-platform android-arm,android-arm64,android-x64 --split-per-abi \
             --dart-define-from-file=env/dev.env.json \
             --obfuscate --split-debug-info=build/debug-info
           ls -l build/app/outputs/flutter-apk/
+      # An APK nobody has opened is not delivered.
+      - name: Open it on an emulator
+        env:
+          FLAVOR: ${{ inputs.flavor }}
+        run: bash tool/launch_check.sh "$FLAVOR" "build/app/outputs/flutter-apk/app-x86_64-$FLAVOR-release.apk"
       - name: Encrypt
         env:
           RECIPIENT: ${{ inputs.recipient }}
@@ -68,7 +73,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/out"
           printf '%s' "$RECIPIENT" | base64 -d > "$RUNNER_TEMP/recipient.pem"
           openssl rand -hex 32 > "$RUNNER_TEMP/key"
-          tar -C build/app/outputs/flutter-apk -cf "$RUNNER_TEMP/apk.tar" $(cd build/app/outputs/flutter-apk && ls ./*-release.apk)
+          tar -C build/app/outputs/flutter-apk -cf "$RUNNER_TEMP/apk.tar" $(cd build/app/outputs/flutter-apk && ls ./*-release.apk ./launch.png | grep -v x86_64)
           openssl enc -aes-256-ctr -pbkdf2 -in "$RUNNER_TEMP/apk.tar" -out "$RUNNER_TEMP/out/apk.enc" -pass "file:$RUNNER_TEMP/key"
           sha256sum < "$RUNNER_TEMP/apk.tar" > "$RUNNER_TEMP/out/apk.sha256"
           openssl pkeyutl -encrypt -pubin -inkey "$RUNNER_TEMP/recipient.pem" -pkeyopt rsa_padding_mode:oaep \

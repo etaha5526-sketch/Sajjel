@@ -49,6 +49,8 @@ jobs:
         run: flutter analyze --fatal-infos --fatal-warnings
       - name: Test
         run: flutter test --coverage
+      - name: Test that a hosted build reads its configuration
+        run: flutter test --dart-define-from-file=env/hosted.example.env.json test/core/app_env_defines_test.dart
       - name: Build public (release, obfuscated)
         run: >
           flutter build apk --release --flavor public -t lib/main_public.dart

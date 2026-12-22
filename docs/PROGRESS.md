@@ -177,5 +177,9 @@ Follows the 20-step roadmap agreed with the owner; it covers part of the phase p
 - Not here: price history on screen (kept in the database), staff removal (locking is enough, A45).
 - Not verified on a device yet.
 
+### Fix after step 8 — hosted builds did not open (2026-12-22)
+- Both dev APKs stopped at the startup check: `dart fix` had removed the two Turnstile defines from `AppEnv.fromDefines` because, without defines, they equal the default value. The parameters are now required, a CI test reads a full define file, and a failed start shows a message with a code instead of a blank screen.
+- `Dev APK` now opens the app on an emulator (`app/tool/launch_check.sh`) before it hands anything over.
+
 ## Next: roadmap step 9 — students
 Register, search, edit, activation code, printable card with QR and number (A42), guardians, enrollment.

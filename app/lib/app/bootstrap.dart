@@ -1,4 +1,5 @@
 import 'package:centers_app/app/app.dart';
+import 'package:centers_app/app/startup_error_app.dart';
 import 'package:centers_app/core/config/app_env.dart';
 import 'package:centers_app/core/config/app_flavor.dart';
 import 'package:centers_app/core/config/app_providers.dart';
@@ -25,13 +26,22 @@ Future<void> bootstrap({
   final env = AppEnv.fromDefines();
   final problems = env.validate();
   if (problems.isNotEmpty) {
-    // Fail fast on misconfigured builds. Never print values.
-    throw StateError('Invalid build configuration: ${problems.join('; ')}');
+    // Fail fast on misconfigured builds. The problems never hold values.
+    debugPrint('Invalid build configuration: ${problems.join('; ')}');
+    runApp(const StartupErrorApp(code: 'CONFIG'));
+    return;
   }
   await AppLog.run(
     dsn: env.sentryDsn,
     environment: env.environment.name,
-    app: () => _start(env, flavor, routerProvider, overrides),
+    app: () async {
+      try {
+        await _start(env, flavor, routerProvider, overrides);
+      } on Object catch (e, stack) {
+        AppLog.error(e, stack);
+        runApp(const StartupErrorApp(code: 'START'));
+      }
+    },
   );
 }
 

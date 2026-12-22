@@ -48,6 +48,8 @@ Future<AppLocalizations> pumpApp(
               supabaseUrl: 'http://127.0.0.1:54321',
               supabasePublishableKey: 'sb_publishable_x',
               sentryDsn: '',
+              turnstileSiteKey: '',
+              turnstileOrigin: '',
             ),
           ),
           lockStoreProvider.overrideWithValue(lockStore ?? FakeLockStore()),
