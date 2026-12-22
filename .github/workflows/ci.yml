@@ -84,6 +84,8 @@ jobs:
         run: supabase test db
       - name: Money concurrency (parallel collections and retries; resets the DB)
         run: supabase/scripts/test-money-concurrency.sh
+      - name: Attendance concurrency (parallel scans, closing and corrections; resets the DB)
+        run: supabase/scripts/test-attendance-concurrency.sh
       - name: Edge Function contract tests (resets the DB, then runs every flow end to end)
         run: supabase/scripts/test-functions.sh
       - name: Synthetic data and hot queries still work (small volume)
