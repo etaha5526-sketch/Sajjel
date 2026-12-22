@@ -10,6 +10,9 @@ import 'package:centers_app/features/catalog/data/supabase_catalog_repository.da
 import 'package:centers_app/features/catalog/presentation/catalog_providers.dart';
 import 'package:centers_app/features/centers/data/supabase_center_repository.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
+import 'package:centers_app/features/payments/data/receipt_pdf.dart';
+import 'package:centers_app/features/payments/data/supabase_payment_repository.dart';
+import 'package:centers_app/features/payments/presentation/payment_providers.dart';
 import 'package:centers_app/features/students/data/device_files.dart';
 import 'package:centers_app/features/students/data/supabase_student_repository.dart';
 import 'package:centers_app/features/students/presentation/student_providers.dart';
@@ -37,6 +40,10 @@ Future<void> main() => bootstrap(
     ),
     ..._attendance(SupabaseAttendanceRepository(gateway), store),
     studentFilesProvider.overrideWithValue(const DeviceFiles()),
+    paymentRepositoryProvider.overrideWithValue(
+      SupabasePaymentRepository(gateway),
+    ),
+    receiptOutputProvider.overrideWithValue(const DeviceReceiptOutput()),
   ],
 );
 

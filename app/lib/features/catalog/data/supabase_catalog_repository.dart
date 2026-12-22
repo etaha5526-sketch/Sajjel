@@ -19,7 +19,7 @@ class SupabaseCatalogRepository implements CatalogRepository {
       .from('subjects')
       .select(
         'id, name, grade, teacher_user_id, '
-        'subject_prices(model, amount_piasters, sessions_count, '
+        'subject_prices(id, model, amount_piasters, sessions_count, '
         'validity_days), '
         'subject_groups(id, name), '
         'schedule_slots(id, group_id, weekday, starts_at, duration_minutes)',
@@ -156,7 +156,7 @@ class SupabaseCatalogRepository implements CatalogRepository {
           in await _gateway.client
               .from('packages')
               .select(
-                'id, name, package_versions!inner(price_piasters, '
+                'id, name, package_versions!inner(id, price_piasters, '
                 'validity_days, package_subjects(subject_id, share_bp))',
               )
               .isFilter('deleted_at', null)

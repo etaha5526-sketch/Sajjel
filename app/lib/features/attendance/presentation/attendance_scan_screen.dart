@@ -1,5 +1,6 @@
 import 'package:centers_app/core/error/failure.dart';
 import 'package:centers_app/core/error/failure_message.dart';
+import 'package:centers_app/core/money/money.dart';
 import 'package:centers_app/core/result/result.dart';
 import 'package:centers_app/core/scan_feedback.dart';
 import 'package:centers_app/core/security/platform_security.dart';
@@ -14,10 +15,13 @@ import 'package:centers_app/features/attendance/presentation/offline_bar.dart';
 import 'package:centers_app/features/auth/presentation/app_lock.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
+import 'package:centers_app/features/payments/presentation/collect_dialog.dart';
+import 'package:centers_app/features/payments/presentation/payment_providers.dart';
 import 'package:centers_app/features/students/presentation/scan_screen.dart';
 import 'package:centers_app/features/students/presentation/student_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One attempt to record somebody. Sending it again keeps its event id.
@@ -38,6 +42,9 @@ class _State extends ConsumerState<AttendanceScanScreen> {
   final _repeats = RepeatFilter();
   final _number = TextEditingController();
   bool _busy = false;
+
+  /// Taking money on top of the camera, which waits.
+  bool _paying = false;
   _Attempt? _last;
   Result<RecordOutcome>? _result;
   int _recorded = 0;
@@ -49,7 +56,7 @@ class _State extends ConsumerState<AttendanceScanScreen> {
   }
 
   void _scanned(String code) {
-    if (_busy || !_repeats.accept(code)) return;
+    if (_busy || _paying || !_repeats.accept(code)) return;
     // Nobody touches the screen while scanning, but the phone is in use.
     ref.read(appLockProvider.notifier).activity();
     _send((target: ByCard(code), eventId: newUuid(), unpaid: Unpaid.ask))
@@ -145,6 +152,37 @@ class _State extends ConsumerState<AttendanceScanScreen> {
     }
   }
 
+  /// Sells him a subscription, then records him again with it.
+  Future<void> _subscribe(RecordOutcome o, SessionSheet sheet) async {
+    if (_busy || _paying) return;
+    setState(() => _paying = true);
+    final sold = await context.push<bool>(
+      PaymentRoutes.sell(o.student!.id, subject: sheet.subjectId),
+    );
+    if (!mounted) return;
+    setState(() => _paying = false);
+    if (sold ?? false) _decide(o, Unpaid.ask);
+  }
+
+  /// Everything he owes, by any method.
+  Future<void> _collect(RecordOutcome o) async {
+    if (_busy || _paying) return;
+    setState(() => _paying = true);
+    final paid = await collectMoney(
+      context,
+      ref,
+      studentId: o.student!.id,
+      name: o.student!.name,
+      due: o.due!,
+    );
+    if (!mounted) return;
+    setState(() {
+      _paying = false;
+      // What the banner says about the money is no longer true.
+      if (paid) _result = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -176,6 +214,10 @@ class _State extends ConsumerState<AttendanceScanScreen> {
                     onRetry: last == null || _busy ? null : () => _send(last),
                     onDecide: _busy ? null : _decide,
                     onUndo: _busy ? null : _undo,
+                    onCollect: _busy ? null : _collect,
+                    onSubscribe: sheet == null || _busy
+                        ? null
+                        : (o) => _subscribe(o, sheet),
                     onEnroll:
                         sheet != null &&
                             !_busy &&
@@ -227,6 +269,8 @@ class _Banner extends StatelessWidget {
     required this.onRetry,
     required this.onDecide,
     required this.onUndo,
+    required this.onCollect,
+    required this.onSubscribe,
     required this.onEnroll,
   });
 
@@ -236,6 +280,8 @@ class _Banner extends StatelessWidget {
   final VoidCallback? onRetry;
   final void Function(RecordOutcome o, Unpaid unpaid)? onDecide;
   final ValueChanged<RecordOutcome>? onUndo;
+  final ValueChanged<RecordOutcome>? onCollect;
+  final ValueChanged<RecordOutcome>? onSubscribe;
   final ValueChanged<RecordOutcome>? onEnroll;
 
   @override
@@ -388,6 +434,29 @@ class _Banner extends StatelessWidget {
                         child: Text(l10n.letIn),
                       ),
                     ],
+                    if (canCollect &&
+                        staff &&
+                        (o.result == RecordResult.mustPay ||
+                            o.result == RecordResult.noSubscription))
+                      OutlinedButton(
+                        style: buttons,
+                        onPressed: onSubscribe == null
+                            ? null
+                            : () => onSubscribe!(o),
+                        child: Text(l10n.makeSubscription),
+                      ),
+                    if (canCollect &&
+                        !o.waiting &&
+                        (o.result == RecordResult.recorded ||
+                            o.result == RecordResult.already) &&
+                        !(o.due ?? Money.zero).isZero)
+                      OutlinedButton(
+                        style: buttons,
+                        onPressed: onCollect == null
+                            ? null
+                            : () => onCollect!(o),
+                        child: Text(l10n.collectDues),
+                      ),
                     // Money at the door is given back with a refund, not here.
                     if (o.result == RecordResult.recorded &&
                         o.receipt == null &&

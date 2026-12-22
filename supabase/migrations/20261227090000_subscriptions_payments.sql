@@ -287,6 +287,8 @@ begin
     select jsonb_build_object(
       'student_id', st.id, 'student_number', st.student_number, 'full_name', st.full_name, 'grade', st.grade,
       'archived', st.deleted_at is not null, 'today', v_today,
+      'enrolled', (select coalesce(jsonb_agg(e.subject_id order by e.subject_id), '[]') from public.enrollments e
+                   where e.student_id = st.id and e.ended_at is null),
       'due_piasters', (select coalesce(sum(s.price_piasters - s.paid_piasters), 0) from subs s where s.owes),
       'subscriptions', (select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
           'id', p.id, 'kind', p.kind, 'state', p.state, 'title', private.subscription_title(p.subject_id, p.package_version_id),
@@ -443,7 +445,6 @@ begin
           and not exists (
             select 1 from public.subscriptions o
             where o.center_id = v_center and o.student_id = u.student_id and o.id <> u.id and o.cancelled_at is null and o.kind <> 'per_session'
-              and o.ends_on >= least(u.ends_on, v_today + c.ending_alert_days) -- implied below; keeps the index range short
               and (o.subject_id = e.subject_id
                    or exists (select 1 from public.package_subjects ps
                               where ps.package_version_id = o.package_version_id and ps.subject_id = e.subject_id))

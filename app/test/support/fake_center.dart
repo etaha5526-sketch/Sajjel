@@ -46,7 +46,7 @@ class FakeCenter
       'grade': 'تالتة ثانوي',
       'teacher_user_id': 't1',
       'subject_prices': [
-        {'model': 'monthly', 'amount_piasters': 30000},
+        {'id': 'pr1', 'model': 'monthly', 'amount_piasters': 30000},
       ],
       'subject_groups': [
         {'id': 'g1', 'name': 'مجموعة السبت'},
@@ -202,6 +202,7 @@ class FakeCenter
       'name': 'علمي',
       'package_versions': [
         {
+          'id': 'pv1',
           'price_piasters': 50000,
           'validity_days': 30,
           'package_subjects': [

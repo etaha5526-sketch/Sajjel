@@ -2,6 +2,7 @@ import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/async_result_view.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/catalog/presentation/schedule_text.dart';
+import 'package:centers_app/features/payments/presentation/payment_providers.dart';
 import 'package:centers_app/features/students/presentation/student_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,6 +62,14 @@ class StudentHome extends ConsumerWidget {
               title: Text(l10n.myAttendance),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push(AttendanceRoutes.mine),
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.receipt_long),
+              title: Text(l10n.myAccount),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(PaymentRoutes.mine),
             ),
           ),
           SectionTitle(l10n.mySubjects),

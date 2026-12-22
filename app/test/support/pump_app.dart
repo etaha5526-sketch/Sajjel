@@ -10,6 +10,7 @@ import 'package:centers_app/features/attendance/presentation/attendance_provider
 import 'package:centers_app/features/auth/presentation/auth_providers.dart';
 import 'package:centers_app/features/catalog/presentation/catalog_providers.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
+import 'package:centers_app/features/payments/presentation/payment_providers.dart';
 import 'package:centers_app/features/students/presentation/scan_screen.dart';
 import 'package:centers_app/features/students/presentation/student_providers.dart';
 import 'package:centers_app/features/teachers/presentation/teacher_providers.dart';
@@ -24,6 +25,7 @@ import 'fake_attendance.dart';
 import 'fake_auth_repository.dart';
 import 'fake_center.dart';
 import 'fake_offline.dart';
+import 'fake_payments.dart';
 import 'fake_security.dart';
 import 'fake_students.dart';
 
@@ -41,9 +43,11 @@ Future<AppLocalizations> pumpApp(
   FakeStudents? students,
   FakeAttendance? attendance,
   FakeOffline? offline,
+  FakePayments? payments,
   List<Override> overrides = const [],
 }) async {
   final fake = center ?? FakeCenter();
+  final money = payments ?? FakePayments();
   await tester.pumpWidget(
     MediaQuery(
       data: MediaQueryData.fromView(tester.view)
@@ -85,6 +89,8 @@ Future<AppLocalizations> pumpApp(
           studentFilesProvider.overrideWithValue(
             (students ?? FakeStudents()).files,
           ),
+          paymentRepositoryProvider.overrideWithValue(money),
+          receiptOutputProvider.overrideWithValue(money),
           attendanceRepositoryProvider.overrideWithValue(
             attendance ?? FakeAttendance(),
           ),

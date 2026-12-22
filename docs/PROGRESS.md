@@ -250,5 +250,28 @@ Follows the 20-step roadmap agreed with the owner; it covers part of the phase p
 | S11-1 | Airplane mode, background sync and battery savers were not tried on a real phone. | Owner, with the dev APK |
 | S11-2 | No background sync on iOS. | With the iOS build (P0-1) |
 
-## Next: roadmap step 12 — subscriptions and payments
-Screens to sell, collect, void and refund, the receipt as PDF, collecting after a scan, the student's balance.
+## Roadmap step 12 — Subscriptions and payments
+
+### Done
+- Migration `20261227090000_subscriptions_payments`: unpaid sessions covered by a later subscription (A68), `collect_dues`, `student_account`, `receipts`, `receipt_details`, `students_owing`, `renewals`.
+- App: the student's account, selling with start date, discount (owner) and part payment, collecting one debt or all of them by any method, receipts (find, send, print at 80 mm, void, refund), who owes, renewals, and the student's own view.
+- Scan screen: "اعمله اشتراك" sells and then records him; "استلام اللي عليه" collects at the door.
+- Tests: pgTAP 1,558, Flutter 187, parallel selling, collecting and scanning in CI.
+
+### Demo script
+1. Sign in as a center owner. Give a subject a price per session and a price for a number of sessions.
+2. Open today's session, scan a student and choose "يدخل ويتحسب عليه".
+3. Open the student, then "الاشتراكات والفلوس": he owes one session.
+4. Tap "اشتراك جديد" and choose the bundle. The app says that the session goes into the subscription. Pay a part of the price.
+5. Tap "الإيصال" at the bottom, then "مشاركة" or "طباعة".
+6. Open "اللي عليهم فلوس" from the start screen and collect the rest with one tap.
+7. Open the receipt again and try "إلغاء الإيصال": the amount is due again.
+
+### Open issues
+| ID | Issue | Owner |
+|---|---|---|
+| S12-1 | Sending and printing receipts was not tried on a real phone. | Owner, with the dev APK |
+| S12-2 | Dues and renewals send no WhatsApp message. | Step 17 |
+
+## Next: roadmap step 13 — accounting and "احسبلي"
+Teacher dues, the calculation report, month close and payouts. Waits for the owner's go-ahead.

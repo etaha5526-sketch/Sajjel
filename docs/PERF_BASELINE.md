@@ -113,3 +113,18 @@ Same data and method. All older queries stay within their budgets (highest: admi
 - `import_students`: 100 rows with a guardian each in 47 ms, so 5,000 rows are 50 calls and about 2.5 s of database time.
 - `student_cards`: a page of 50 with new activation codes in 756 ms (each code is hashed). It is a rare action and not a hot path.
 - Reading a 5,000-row file runs in a separate isolate, so the screen stays responsive.
+
+## Step 12 — subscriptions and payments (2026-12-22)
+
+Same data and method. All older queries stay within their budgets.
+
+| Query | Caller | Median ms | Worst ms | Buffers | Rows | Budget ms |
+|---|---|---|---|---|---|---|
+| Money: a student's account (RPC) | staff | 3.4 | 14.8 | 118 | 1 | 100 |
+| Money: latest receipts (page of 50) | staff | 4.6 | 12.5 | 661 | 50 | 100 |
+| Money: receipts of one student | staff | 3.2 | 8.3 | 180 | 6 | 100 |
+| Money: own receipts | student | 3.1 | 8.1 | 166 | 6 | 100 |
+| Money: receipts of a day | staff | 9.1 | 40.9 | 9463 | 50 | 100 |
+| Money: students who owe (page of 50) | staff | 7.3 | 19.6 | 2105 | 50 | 100 |
+| Money: students to renew (page of 50) | staff | 84.3 | 128.4 | 73577 | 50 | 100 |
+| Money: sell a bundle and collect | staff | 7.5 | 21.1 | 427 | 1 | 100 |

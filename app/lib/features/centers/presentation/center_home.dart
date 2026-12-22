@@ -4,6 +4,7 @@ import 'package:centers_app/features/attendance/presentation/attendance_provider
 import 'package:centers_app/features/attendance/presentation/offline_bar.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
+import 'package:centers_app/features/payments/presentation/payment_providers.dart';
 import 'package:centers_app/features/students/presentation/student_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,6 +38,16 @@ class CenterHome extends ConsumerWidget {
             (Icons.groups, l10n.studentsTitle, StudentRoutes.list),
             (Icons.qr_code_scanner, l10n.scanCard, StudentRoutes.scan),
           ],
+          if (access.can(StaffPermission.paymentsCollect) ||
+              access.can(StaffPermission.accountingView)) ...[
+            (Icons.payments, l10n.duesTitle, PaymentRoutes.dues),
+            (Icons.autorenew, l10n.renewalsTitle, PaymentRoutes.renewals),
+          ],
+          if (access.can(StaffPermission.paymentsCollect) ||
+              access.can(StaffPermission.paymentsVoid) ||
+              access.can(StaffPermission.receiptsPrint) ||
+              access.can(StaffPermission.accountingView))
+            (Icons.receipt_long, l10n.receiptsTitle, PaymentRoutes.receipts),
           (Icons.menu_book, l10n.subjectsTitle, CenterRoutes.subjects),
           (Icons.inventory_2, l10n.packagesTitle, CenterRoutes.packages),
           if (access.can(StaffPermission.teachersInvite))

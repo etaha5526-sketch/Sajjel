@@ -21,14 +21,18 @@ final class SubjectPrice {
     required this.amount,
     this.sessions,
     this.validityDays,
+    this.id = '',
   });
 
   new fromJson(Json j)
-    : model = PriceModel.parse(j['model']),
+    : id = j['id']! as String,
+      model = PriceModel.parse(j['model']),
       amount = Money.fromPiasters(j['amount_piasters']! as int),
       sessions = j['sessions_count'] as int?,
       validityDays = j['validity_days'] as int?;
 
+  /// What a sale refers to; a new price has none yet.
+  final String id;
   final PriceModel model;
   final Money amount;
 
@@ -113,6 +117,7 @@ final class Package {
   new _(Json j, Json version)
     : id = j['id']! as String,
       name = j['name']! as String,
+      versionId = version['id']! as String,
       price = Money.fromPiasters(version['price_piasters']! as int),
       validityDays = version['validity_days']! as int,
       items = jsonList(
@@ -125,6 +130,9 @@ final class Package {
 
   final String id;
   final String name;
+
+  /// The terms on sale now; a sale refers to these.
+  final String versionId;
   final Money price;
   final int validityDays;
   final List<PackageItem> items;

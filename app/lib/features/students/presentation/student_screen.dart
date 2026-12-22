@@ -5,6 +5,7 @@ import 'package:centers_app/core/widgets/data_page.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
+import 'package:centers_app/features/payments/presentation/payment_providers.dart';
 import 'package:centers_app/features/students/domain/student_models.dart';
 import 'package:centers_app/features/students/presentation/student_forms.dart';
 import 'package:centers_app/features/students/presentation/student_providers.dart';
@@ -207,6 +208,7 @@ class StudentScreen extends ConsumerWidget {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push(AttendanceRoutes.student(id)),
               ),
+            if (canSeeAccount(ref)) _AccountTile(id),
             SectionTitle(l10n.subjectsTitle),
             if (s.enrollments.isEmpty)
               ListTile(title: Text(l10n.studentNoSubjects)),
@@ -293,6 +295,36 @@ class StudentScreen extends ConsumerWidget {
           ];
         },
       ),
+    );
+  }
+}
+
+/// Opens his account, and already says what he owes.
+class _AccountTile extends ConsumerWidget {
+  const new(this.id);
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final due = switch (ref.watch(accountProvider(id)).value) {
+      Ok(:final value) => value.due,
+      _ => null,
+    };
+    return ListTile(
+      leading: const Icon(Icons.payments),
+      title: Text(l10n.accountTitle),
+      subtitle: due == null
+          ? null
+          : Text(
+              due.isZero ? l10n.owesNothing : l10n.owes(l10n.money(due)),
+              style: due.isZero
+                  ? null
+                  : TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => context.push(PaymentRoutes.account(id)),
     );
   }
 }

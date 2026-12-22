@@ -59,6 +59,10 @@ Updated every phase. Status: identity, catalog, teachers, enrollments, guardians
 | **R**epudiation | Staff takes cash offline and makes it disappear | A cash record cannot be undone on the phone; what the server refuses is audited there with the amount. *Done.* A phone that never connects again hides it: accepted by the owner (A62); the student's debt stays visible. |
 | **T**ampering | A changed phone clock, or a made-up time, to record into an ended session | Only within 7 days, never outside the session's own day by more than a day, audited as a correction with the author. *Done.* |
 | **S**poofing | Another user of the same phone sends or sees somebody's records | Every row belongs to one user id; the batch runs with the sender's own session and permissions. *Done.* |
+| **T**ampering | A lost answer or a double tap pays twice | One request id per action, derived ids per debt, row locks. Tested in CI with parallel desks and scans. *Done.* |
+| **R**epudiation | Staff sells a subscription and cancels it to erase a student's debts | Cancelling needs `payments.void` and a reason; sale, covered debt and cancellation are audited with amounts. *Done.* The owner should give this permission to few people. |
+| **I**nformation disclosure | A student or another center reads receipts by id | The center and the student come from the session; other ids return nothing; staff names and reasons are left out for students. *Done (pgTAP).* |
+| **I**nformation disclosure | A shared receipt PDF reaches the wrong person | It holds name, number, subject and amounts, no phones and no guardians. The user chooses the recipient: accepted. |
 
 ## Open risks
 - `IDENTITY_PEPPER` loss or change orphans every login; keep it in the secrets manager and the restore runbook (P1-5).

@@ -20,6 +20,11 @@ import 'package:centers_app/features/centers/presentation/center_settings_screen
 import 'package:centers_app/features/centers/presentation/staff_screen.dart';
 import 'package:centers_app/features/home/presentation/home_screen.dart';
 import 'package:centers_app/features/home/presentation/welcome_screen.dart';
+import 'package:centers_app/features/payments/presentation/account_screen.dart';
+import 'package:centers_app/features/payments/presentation/money_lists.dart';
+import 'package:centers_app/features/payments/presentation/payment_providers.dart';
+import 'package:centers_app/features/payments/presentation/receipt_screen.dart';
+import 'package:centers_app/features/payments/presentation/sell_screen.dart';
 import 'package:centers_app/features/students/presentation/cards_screen.dart';
 import 'package:centers_app/features/students/presentation/import_screen.dart';
 import 'package:centers_app/features/students/presentation/scan_screen.dart';
@@ -183,6 +188,45 @@ final publicRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AttendanceRoutes.unsent,
         builder: (context, state) => const UnsentScreen(),
+      ),
+      GoRoute(
+        path: PaymentRoutes.mine,
+        builder: (context, state) => const AccountScreen(),
+      ),
+      GoRoute(
+        path: PaymentRoutes.account(':id'),
+        builder: (context, state) =>
+            AccountScreen(id: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: PaymentRoutes.sell(':id'),
+        builder: (context, state) => SellScreen(
+          studentId: state.pathParameters['id']!,
+          renew: state.uri.queryParameters['renew'],
+          subject: state.uri.queryParameters['subject'],
+        ),
+      ),
+      GoRoute(
+        path: PaymentRoutes.receiptsOf(':id'),
+        builder: (context, state) =>
+            ReceiptsScreen(studentId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: PaymentRoutes.receipts,
+        builder: (context, state) => const ReceiptsScreen(),
+      ),
+      GoRoute(
+        path: PaymentRoutes.receipt([':ids']),
+        builder: (context, state) =>
+            ReceiptScreen(ids: state.pathParameters['ids']!),
+      ),
+      GoRoute(
+        path: PaymentRoutes.dues,
+        builder: (context, state) => const DuesScreen(),
+      ),
+      GoRoute(
+        path: PaymentRoutes.renewals,
+        builder: (context, state) => const RenewalsScreen(),
       ),
     ],
   );

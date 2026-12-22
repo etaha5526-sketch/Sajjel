@@ -977,7 +977,7 @@
       }
     }
   },
-  "paidReceipt": "اتدفع. إيصال رقم {number}.",
+  "paidReceipt": "اتدفع. إيصال رقم ‎{number}.",
   "@paidReceipt": {
     "placeholders": {
       "number": {
@@ -1182,5 +1182,384 @@
       }
     }
   },
-  "offlineShort": "مفيش نت"
+  "offlineShort": "مفيش نت",
+  "accountTitle": "الاشتراكات والفلوس",
+  "myAccount": "اشتراكاتي وإيصالاتي",
+  "owesNothing": "مفيش حاجة عليه",
+  "iOwe": "عليك {amount}",
+  "@iOwe": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "iOweNothing": "مفيش حاجة عليك",
+  "collectDues": "استلام اللي عليه",
+  "collectPart": "استلام",
+  "newSubscription": "اشتراك جديد",
+  "unpaidTitle": "لسه ماتدفعش",
+  "subscriptionsTitle": "الاشتراكات",
+  "noSubscriptions": "مفيش اشتراكات لحد دلوقتي.",
+  "doorSession": "حصة يوم {date}",
+  "@doorSession": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stateLive": "شغال",
+  "stateUpcoming": "لسه ماابتداش",
+  "stateEnded": "خلص",
+  "stateUsedUp": "حصصه خلصت",
+  "stateCancelled": "ملغي",
+  "endingMark": "قرب يخلص",
+  "periodRange": "من {from} لـ {to}",
+  "@periodRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsOf": "فاضل {left} من {total} حصة",
+  "@sessionsOf": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "paidOf": "مدفوع {paid} من {price}",
+  "@paidOf": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paidFull": "مدفوع كله: {price}",
+  "@paidFull": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "discountOf": "خصم {amount}",
+  "@discountOf": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonLine": "السبب: {reason}",
+  "@reasonLine": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseSubscription": "اختار الاشتراك",
+  "hisSubjectsOnly": "مواده بس",
+  "noSaleItems": "مفيش باقات ولا أسعار اشتراك للمواد دي. ضيف السعر من صفحة المادة.",
+  "changeAction": "تغيير",
+  "startLabel": "يبدأ",
+  "startToday": "النهارده",
+  "startUnpaid": "من أول حصة عليه: {date}",
+  "@startUnpaid": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "startAfter": "بعد اشتراكه الحالي: {date}",
+  "@startAfter": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "startThisMonth": "الشهر ده: {month}",
+  "@startThisMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "startNextMonth": "الشهر الجاي: {month}",
+  "@startNextMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "startOther": "يوم تاني",
+  "startOtherDate": "يوم {date}",
+  "@startOtherDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "endsOnLine": "بينتهي {date}",
+  "@endsOnLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bothMonthsSold": "الطالب مشترك في الشهر ده والشهر الجاي.",
+  "coversSessions": "{count, plural, =1{حصة واحدة حضرها من غير ما يدفع هتدخل في الاشتراك} =2{حصتين حضرهم من غير ما يدفع هيدخلوا في الاشتراك} few{{count} حصص حضرهم من غير ما يدفع هيدخلوا في الاشتراك} other{{count} حصة حضرهم من غير ما يدفع هيدخلوا في الاشتراك}}، و{amount} هيتشالوا من اللي عليه.",
+  "@coversSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "giveDiscount": "خصم",
+  "discountAmount": "قيمة الخصم",
+  "discountReason": "سبب الخصم",
+  "discountTooBig": "الخصم أكبر من السعر.",
+  "priceAfterDiscount": "المطلوب: {amount}",
+  "@priceAfterDiscount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidNow": "المدفوع دلوقتي",
+  "paidNowHint": "اكتب 0 لو مش هيدفع دلوقتي. الباقي بيتحسب عليه.",
+  "amountTooBig": "أكبر مبلغ {amount}.",
+  "@amountTooBig": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "amountRule": "اكتب مبلغ أكبر من صفر.",
+  "amountLabel": "المبلغ",
+  "methodLabel": "طريقة الدفع",
+  "methodCash": "كاش",
+  "methodWallet": "محفظة",
+  "methodBank": "بنك",
+  "methodOther": "طريقة تانية",
+  "sellAction": "تأكيد الاشتراك",
+  "sellBody": "{name} هيشترك في {item}، {period}.",
+  "@sellBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "sellPaidBody": "هتستلم {amount} ({method})، وهيطلعله إيصال.",
+  "@sellPaidBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "sellLeftBody": "هيفضل عليه {amount} من الاشتراك ده.",
+  "@sellLeftBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sold": "الاشتراك اتعمل.",
+  "sellConflict": "السعر اتغير، أو الطالب مشترك في الشهر ده خلاص. ارجع وابدأ من الأول.",
+  "collectHint": "{name} عليه {amount}. لو دفع أكتر من حاجة، كل واحدة بيطلعلها رقم إيصال.",
+  "@collectHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "collectOneHint": "{name} عليه {amount} في «{item}».",
+  "@collectOneHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "collectConflict": "الحساب اتغير، أو العملية دي اتحسبت قبل كده بمبلغ تاني. اقفل وبص على الإيصالات قبل ما تستلم تاني.",
+  "collected": "{amount} اتدفعوا.",
+  "@collected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "showReceipt": "الإيصال",
+  "receiptsTitle": "الإيصالات",
+  "noReceipts": "مفيش إيصالات.",
+  "receiptSearch": "رقم الإيصال",
+  "anyDay": "كل الأيام",
+  "receiptTitle": "إيصال استلام",
+  "receiptVoid": "إلغاء إيصال",
+  "receiptRefund": "إيصال ترجيع فلوس",
+  "receiptNumber": "رقم ‎{number}",
+  "@receiptNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptStudent": "الطالب",
+  "receiptDate": "التاريخ",
+  "receiptPeriod": "المدة",
+  "receiptSessions": "عدد الحصص",
+  "receiptPrice": "قيمة الاشتراك",
+  "receiptPaid": "المدفوع",
+  "receiptReturned": "المبلغ",
+  "receiptLeft": "الباقي عليه",
+  "receiptMethod": "طريقة الدفع",
+  "receiptCollector": "استلمها",
+  "receiptOf": "عن إيصال",
+  "receiptReason": "السبب",
+  "receiptTotal": "الإجمالي",
+  "receiptCancelledMark": "اتلغى",
+  "receiptReturnedMark": "اترجع منه {amount}",
+  "@receiptReturnedMark": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "printReceipt": "طباعة",
+  "shareReceipt": "مشاركة",
+  "voidPayment": "إلغاء الإيصال",
+  "voidPaymentBody": "لو الإيصال اتعمل بالغلط والفلوس ماتاخدتش. {amount} هيرجعوا على {name}، والاشتراك بيفضل شغال.",
+  "@voidPaymentBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "refundPayment": "ترجيع فلوس",
+  "refundBody": "لو بترجّع فلوس لـ {name}. الاشتراك بيقف، ومفيش حاجة بتفضل عليه منه.",
+  "@refundBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reverseConflict": "الإيصال ده اتلغى أو اترجع قبل كده.",
+  "reversed": "تم. إيصال جديد اتعمل للعملية دي.",
+  "cancelSubscription": "إلغاء الاشتراك",
+  "cancelSubscriptionBody": "{item}: الاشتراك هيقف و{amount} هيتشالوا من اللي عليه. الحصص اللي حضرها فيه مش هيتحاسب عليها.",
+  "@cancelSubscriptionBody": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelPaidHint": "الاشتراك ده مدفوع منه. لو هتلغيه، رجّع الفلوس من الإيصال.",
+  "duesTitle": "اللي عليهم فلوس",
+  "noDues": "محدش عليه حاجة.",
+  "dueItems": "{count, plural, =1{حاجة واحدة} =2{حاجتين} few{{count} حاجات} other{{count} حاجة}} من {date}",
+  "@dueItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "renewalsTitle": "التجديدات",
+  "noRenewals": "مفيش اشتراكات محتاجة تجديد.",
+  "renewAction": "تجديد",
+  "endedOn": "خلص {date}",
+  "@endedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "makeSubscription": "اعمله اشتراك",
+  "validFor": "صالح {days} يوم",
+  "@validFor": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "forgiveSession": "شيلها من عليه",
+  "forgiveSessionBody": "حصة {item} يوم {date}: {amount} هيتشالوا من اللي عليه، ومش هيتحاسب على الحصة دي.",
+  "@forgiveSessionBody": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

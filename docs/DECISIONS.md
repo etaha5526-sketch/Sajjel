@@ -205,3 +205,14 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 - `connectivity_plus` is not used: a connected Wi-Fi says nothing about internet. The answer of a request does.
 - Cached answers are deleted on sign-out. Waiting records stay encrypted for their user, after a warning.
 **Consequences:** Sessions of tomorrow exist a day early, so removing a timetable slot also removes its untouched future sessions, and a new teacher takes over planned ones. iOS background sync is part of P0-1.
+
+## ADR-0031 — Subscriptions and payments on screen (2026-12-22)
+**Context:** Step 4 built the money functions. The screens need lists, one payment for several debts, and the owner's rule for sessions attended on credit (A68).
+**Decision:**
+- `sell_subscription` keeps its signature and covers the sessions itself, in the same transaction. The attendance row moves to the new subscription; the per-session one is cancelled, never deleted. The app shows the effect before the sale with the same rule in pure Dart; the server decides.
+- `sell_subscription` and `collect_dues` lock the student row first, then subscriptions oldest first, then the receipt counter. This is the order of a scan, so desk and door cannot deadlock (1,200 mixed transactions in CI).
+- `collect_dues` derives one request id per subscription from the caller's id, so a retry returns the first receipts and never pays twice. The app makes one id per dialog.
+- What the screens read comes from functions (`student_account`, `receipts`, `receipt_details`, `students_owing`, `renewals`), not from tables: students cannot read package terms, and staff names and reasons stay with staff.
+- `receipt_details` computes what was left as of that receipt, so printing an old one again gives the same paper.
+- The PDF is built from ready texts in a separate isolate; the screen shows the same texts.
+**Consequences:** `renewals` is the heaviest money query (84 ms in the largest center of the test data). If centers grow past that, move it to the daily rollup of step 16.

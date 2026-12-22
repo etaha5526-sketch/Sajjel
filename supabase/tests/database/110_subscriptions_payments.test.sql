@@ -125,7 +125,8 @@ select is(tests.err(w, $$select public.student_account(tests.id('S1'))$$), c, 's
 from (values ('anon', '42501'), ('ownerA', 'ok'), ('staffA1', 'ok'), ('staffA2', 'PT404'), ('staffA3', 'PT404'), ('ownerB', 'PT404'),
              ('teacherT', 'PT404'), ('studentSA', 'PT404'), ('admin', 'PT404')) x (w, c);
 select tests.as_user('staffA1');
-select is(public.student_account(tests.id('S1')) - 'subscriptions',
+select is(jsonb_array_length(public.student_account(tests.id('S1')) -> 'enrolled'), 2, 'his subjects');
+select is(public.student_account(tests.id('S1')) - 'subscriptions' - 'enrolled',
   jsonb_build_object('student_id', tests.id('S1'), 'student_number', 2001, 'full_name', 'Student 1', 'grade', null, 'archived', false,
                      'today', tests.today(), 'due_piasters', 15000), 'who and how much');
 select is((select jsonb_agg(x ->> 'kind' || '/' || (x ->> 'state')) from jsonb_array_elements(public.student_account(tests.id('S1')) -> 'subscriptions') x),
