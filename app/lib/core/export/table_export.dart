@@ -45,7 +45,7 @@ class DeviceTableExport implements TableExport {
           () => buildTablePdf(table, regular: regular, bold: bold),
         );
     }
-    final name = 'attendance.${format.name}';
+    final name = 'report.${format.name}';
     await SharePlus.instance.share(
       ShareParams(
         files: [

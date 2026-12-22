@@ -3,6 +3,7 @@ import 'package:centers_app/core/export/table_export.dart';
 import 'package:centers_app/core/json.dart';
 import 'package:centers_app/core/money/money.dart';
 import 'package:centers_app/core/result/result.dart';
+import 'package:centers_app/core/time/center_time.dart';
 import 'package:centers_app/features/attendance/domain/attendance_models.dart';
 import 'package:centers_app/features/attendance/domain/attendance_repository.dart';
 import 'package:centers_app/features/teachers/presentation/teacher_providers.dart';
@@ -31,6 +32,9 @@ class FakeAttendance implements AttendanceRepository, TableExport {
 
   Json session(String id, {String? date, String? status}) {
     final day = date ?? centerToday();
+    // Midnight at the center: already started at any hour the tests run.
+    final d = DateTime.parse(day);
+    final starts = CenterTime().instant(d.year, d.month, d.day);
     return {
       'session_id': id,
       'subject_id': 'sub1',
@@ -39,8 +43,8 @@ class FakeAttendance implements AttendanceRepository, TableExport {
       'group_id': 'g1',
       'group_name': 'مجموعة السبت',
       'teacher': 'أستاذ أحمد',
-      'starts_at': '${day}T00:00:00Z',
-      'ends_at': '${day}T02:00:00Z',
+      'starts_at': starts.toIso8601String(),
+      'ends_at': starts.add(const Duration(hours: 2)).toIso8601String(),
       'business_date': day,
       'status': status ?? this.status,
       'expected': 3,

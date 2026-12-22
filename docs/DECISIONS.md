@@ -216,3 +216,14 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 - `receipt_details` computes what was left as of that receipt, so printing an old one again gives the same paper.
 - The PDF is built from ready texts in a separate isolate; the screen shows the same texts.
 **Consequences:** `renewals` is the heaviest money query (84 ms in the largest center of the test data). If centers grow past that, move it to the daily rollup of step 16.
+
+## ADR-0032 — Teacher accounting (2026-12-22)
+**Context:** "احسبلي" must be exact, fast for large centers, and must never show a teacher more than his own share (A74).
+**Decision:**
+- Every figure is a sum of `revenue_allocations` and `cashbox_transactions`. Shares are fixed when money is allocated (ADR-0022), so a later agreement change touches nothing already collected.
+- A close freezes the month per teacher and per subject and locks its dates. A balance is the frozen months plus the ledger after them.
+- Months close without gaps, oldest first. The nightly job closes each center in its own transaction, so one failure does not stop the others; it is logged in `private.job_problems`.
+- A second nightly job compares the frozen rows and rollups with the raw ledger and logs any difference. It never corrects by itself.
+- `pay_teacher` locks the teacher's row in the center before reading the balance, and uses one request id per dialog. The payout is a cashbox row, so the cashbox (step 15) needs nothing new.
+- The teacher reads through functions only; the policy that let him select `teacher_monthly_stats` is gone, because its rows hold the center's part.
+**Consequences:** A closed month cannot be corrected, only followed by a reversal in the open month.

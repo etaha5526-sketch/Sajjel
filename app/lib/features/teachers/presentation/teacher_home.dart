@@ -1,6 +1,7 @@
 import 'package:centers_app/core/money/percent.dart';
 import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/async_result_view.dart';
+import 'package:centers_app/features/accounting/presentation/accounting_providers.dart';
 import 'package:centers_app/features/attendance/presentation/offline_bar.dart';
 import 'package:centers_app/features/teachers/domain/teacher_models.dart';
 import 'package:centers_app/features/teachers/presentation/teacher_providers.dart';
@@ -48,6 +49,14 @@ class TeacherHome extends ConsumerWidget {
           if (overview.invitations.isNotEmpty)
             SectionTitle(l10n.invitationsTitle),
           for (final i in overview.invitations) _Invitation(i),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.calculate),
+              title: Text(l10n.myAccountsTitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(AccountingRoutes.mine),
+            ),
+          ),
           SectionTitle(l10n.myCenters),
           if (overview.centers.isEmpty) EmptyView(message: l10n.noMyCenters),
           for (final c in overview.centers)

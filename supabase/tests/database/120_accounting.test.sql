@@ -256,7 +256,7 @@ select ok(not (x -> 'total') ?| array['collected', 'center', 'unpaid', 'pending'
 from live, tests.calc('teacherT', 'teacherT', tests.m(1), tests.month_end(tests.m(1))) x;
 select is(tests.balance(t), max(b), 'the balance of ' || t || ' survives the close') from before group by t;
 select tests.as_postgres();
-select tests.err('ownerA', $$select * from public.void_payment(tests.id('o5.pay'), 'by mistake', gen_random_uuid())$$);
+select is(tests.err('ownerA', $$select * from public.void_payment(tests.id('o5.pay'), 'by mistake', gen_random_uuid())$$), 'ok', 'an old payment can still be voided');
 select is(tests.calc('ownerA', 'teacherT', tests.m(1), tests.month_end(tests.m(1))) -> 'total', r -> 'total', 'a later void does not touch a closed month') from before where t = 'teacherT' and m = 1;
 select is(tests.balance('teacherT'), -15500::bigint, 'it lands in the open one');
 select is_empty($$select * from private.reconcile(tests.id('A'), '-infinity')$$, 'everything reconciles');

@@ -3,6 +3,8 @@ import 'package:centers_app/app/bootstrap.dart';
 import 'package:centers_app/app/public_router.dart';
 import 'package:centers_app/core/config/app_flavor.dart';
 import 'package:centers_app/core/offline/local_store.dart';
+import 'package:centers_app/features/accounting/data/supabase_accounting_repository.dart';
+import 'package:centers_app/features/accounting/presentation/accounting_providers.dart';
 import 'package:centers_app/features/attendance/data/offline_attendance_repository.dart';
 import 'package:centers_app/features/attendance/data/supabase_attendance_repository.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
@@ -42,6 +44,9 @@ Future<void> main() => bootstrap(
     studentFilesProvider.overrideWithValue(const DeviceFiles()),
     paymentRepositoryProvider.overrideWithValue(
       SupabasePaymentRepository(gateway),
+    ),
+    accountingRepositoryProvider.overrideWithValue(
+      SupabaseAccountingRepository(gateway),
     ),
     receiptOutputProvider.overrideWithValue(const DeviceReceiptOutput()),
   ],

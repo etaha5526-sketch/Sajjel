@@ -274,5 +274,27 @@ Follows the 20-step roadmap agreed with the owner; it covers part of the phase p
 | S12-1 | Sending and printing receipts was not tried on a real phone. | Owner, with the dev APK |
 | S12-2 | Dues and renewals send no WhatsApp message. | Step 17 |
 
-## Next: roadmap step 13 — accounting and "احسبلي"
-Teacher dues, the calculation report, month close and payouts. Waits for the owner's go-ahead.
+## Roadmap step 13 — Accounting and "احسبلي"
+
+### Done
+- Migration `20261228090000_accounting`: `calc_report`, `accounting_month`, `my_dues`, `pay_teacher`, `undo_teacher_payout`, `teacher_payouts`, `close_month`, nightly close and nightly reconciliation (ADR-0032, A74–A80).
+- App: the center's accounts with every teacher's balance, "احسبلي" for a month or any period with each subject, PDF and CSV, paying a teacher, payment history with undo, closing a month; the teacher's own account over all his centers.
+- Tests: pgTAP 1,733, Flutter 197, parallel payouts and both nightly jobs in CI.
+- Speed: open month 20 ms, closed month 6 ms (`docs/PERF_BASELINE.md`).
+
+### Demo script
+1. Sign in as a center owner and open "الحسابات".
+2. Tap a teacher: his share, the center's share, what students still owe and each subject.
+3. Tap "اصرف للمدرس". More than the balance is refused. Pay a part.
+4. Open "سجل الصرف" and undo it with a reason: the balance goes back.
+5. Tap the calendar icon and choose any period, then share it as PDF.
+6. Go back to "الحسابات". If last month is still open, close it.
+7. Sign in as the teacher and open "حسابي": only his own share is there.
+
+### Open issues
+| ID | Issue | Owner |
+|---|---|---|
+| S13-1 | Problems found by the nightly jobs are only in the database; nobody is told. | Step 16 |
+
+## Next: roadmap step 14 — exams, grades and progress
+The owner has given the go-ahead.

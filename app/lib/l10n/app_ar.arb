@@ -1561,5 +1561,181 @@
         "type": "String"
       }
     }
-  }
+  },
+  "accountsTitle": "الحسابات",
+  "myAccountsTitle": "حسابي",
+  "calcTitle": "احسبلي",
+  "calcFor": "احسبلي: {name}",
+  "@calcFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "collectedLabel": "إجمالي المتحصل",
+  "teachersShareLabel": "نصيب المدرسين",
+  "teacherDuesLabel": "نصيب المدرس",
+  "myShareLabel": "نصيبي",
+  "centerDuesLabel": "نصيب السنتر",
+  "pendingShareLabel": "معلّق لحد ما النسبة تتحدد",
+  "paidOutLabel": "اتصرف للمدرسين",
+  "paidToHimLabel": "اتصرف للمدرس",
+  "receivedLabel": "استلمت",
+  "owedLabel": "باقي للمدرسين لحد النهارده",
+  "balanceLabel": "الباقي ليه لحد النهارده",
+  "myBalanceLabel": "الباقي ليا لحد النهارده",
+  "overpaidLabel": "عليه للسنتر",
+  "myOverpaidLabel": "عليا للسنتر",
+  "unpaidLabel": "على الطلبة لسه",
+  "packageStudentsLabel": "طلبة الباقات",
+  "subscriptionStudentsLabel": "طلبة الاشتراكات",
+  "perSessionStudentsLabel": "طلبة بالحصة",
+  "presentTimesLabel": "مرات الحضور",
+  "moneySection": "الفلوس",
+  "studentsSection": "الطلبة",
+  "perSubjectSection": "تفاصيل كل مادة",
+  "shareWaitingNote": "فيه فلوس معلّقة لحد ما نسبة المدرس تتحدد.",
+  "monthClosedNote": "الشهر مقفول. الأرقام دي ثابتة مش هتتغير.",
+  "monthToClose": "{month} خلص ولسه متقفلش",
+  "@monthToClose": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "monthToCloseHint": "بيتقفل لوحده يوم 5 في الشهر اللي بعده. تقدر تقفله دلوقتي.",
+  "closeMonth": "اقفل الشهر",
+  "closeMonthBody": "هيتقفل {month} وأي شهر قبله لسه مفتوح. الأرقام هتثبت، ومش هينفع حد يسجل أو يعدل فلوس أو حضور بتاريخ الشهر ده. القفل مينفعش يترجع فيه.",
+  "@closeMonthBody": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "closeMonthConflict": "الشهر لسه مخلصش.",
+  "monthClosedDone": "الشهر اتقفل.",
+  "teacherMonthLine": "نصيبه {dues} · استلم {paid}",
+  "@teacherMonthLine": {
+    "placeholders": {
+      "dues": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
+  "myMonthLine": "نصيبي {dues} · استلمت {paid}",
+  "@myMonthLine": {
+    "placeholders": {
+      "dues": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceLine": "الباقي {amount}",
+  "@balanceLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "overpaidLine": "عليه {amount}",
+  "@overpaidLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "myOverpaidLine": "عليا {amount}",
+  "@myOverpaidLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "leftCenterMark": "مبقاش في السنتر",
+  "noTeachersYet": "مفيش مدرسين لسه.",
+  "pickPeriod": "اختار فترة",
+  "periodLine": "من {from} لـ {to}",
+  "@periodLine": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "backToMonth": "ارجع للشهر",
+  "payTeacher": "اصرف للمدرس",
+  "payTeacherBody": "هيتسجل إن {name} استلم المبلغ ده النهارده، ويتخصم من الباقي ليه: {amount}.",
+  "@payTeacherBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payTeacherConflict": "الباقي للمدرس اتغير أو المبلغ أكبر منه. اقفل وراجع الأرقام.",
+  "paidTeacher": "اتسجل صرف {amount}.",
+  "@paidTeacher": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payNoteLabel": "ملاحظة (اختياري)",
+  "payNoteHint": "المدرس بيشوفها.",
+  "payNoteTooLong": "الملاحظة أطول من 200 حرف.",
+  "payoutsTitle": "سجل الصرف",
+  "myPayoutsTitle": "اللي استلمته",
+  "noPayouts": "مفيش صرف متسجل.",
+  "payoutBy": "صرفها {name}",
+  "@payoutBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutUndone": "اتلغى: {reason}",
+  "@payoutUndone": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "undoPayout": "إلغاء الصرف",
+  "undoPayoutBody": "هيتلغى صرف {amount} لـ {name}، والمبلغ يرجع ليه في الباقي. السجل بيفضل ظاهر ومكتوب عليه السبب.",
+  "@undoPayoutBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "undoPayoutConflict": "الصرف ده اتلغى قبل كده.",
+  "payoutUndoneDone": "الصرف اتلغى.",
+  "columnItem": "البند",
+  "columnValue": "القيمة",
+  "allSubjectsTotal": "الإجمالي"
 }

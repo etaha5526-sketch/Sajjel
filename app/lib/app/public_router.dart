@@ -1,3 +1,6 @@
+import 'package:centers_app/features/accounting/presentation/accounting_providers.dart';
+import 'package:centers_app/features/accounting/presentation/accounts_screens.dart';
+import 'package:centers_app/features/accounting/presentation/teacher_report_screen.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_scan_screen.dart';
 import 'package:centers_app/features/attendance/presentation/report_screen.dart';
@@ -227,6 +230,24 @@ final publicRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: PaymentRoutes.renewals,
         builder: (context, state) => const RenewalsScreen(),
+      ),
+      GoRoute(
+        path: AccountingRoutes.center,
+        builder: (context, state) => const CenterAccountsScreen(),
+      ),
+      GoRoute(
+        path: AccountingRoutes.teacher(':id'),
+        builder: (context, state) =>
+            TeacherReportScreen(teacherId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: AccountingRoutes.mine,
+        builder: (context, state) => const MyDuesScreen(),
+      ),
+      GoRoute(
+        path: AccountingRoutes.mineIn(':id'),
+        builder: (context, state) =>
+            TeacherReportScreen(centerId: state.pathParameters['id']),
       ),
     ],
   );

@@ -64,6 +64,15 @@ Updated every phase. Status: identity, catalog, teachers, enrollments, guardians
 | **I**nformation disclosure | A student or another center reads receipts by id | The center and the student come from the session; other ids return nothing; staff names and reasons are left out for students. *Done (pgTAP).* |
 | **I**nformation disclosure | A shared receipt PDF reaches the wrong person | It holds name, number, subject and amounts, no phones and no guardians. The user chooses the recipient: accepted. |
 
+### Teacher accounting (roadmap step 13)
+| Category | Threat | Mitigation and status |
+|---|---|---|
+| **S**poofing / **E**levation | A teacher asks for another teacher's or center's figures | The server compares the caller with the teacher asked for; the center's figures are removed on the server, not in the app. *Done (pgTAP).* |
+| **T**ampering | Two people pay the same dues at once, or a retry pays twice | Row lock on the teacher and one request id per dialog. Parallel test in CI. *Done.* |
+| **T**ampering | Figures of a finished month are changed later | Closed months refuse writes for everybody, and a nightly check compares them with the ledger. *Done.* |
+| **R**epudiation | Staff records a payout that the teacher never received | It is recorded under the staff member's name and audited, the teacher sees it in "اللي استلمته", and only the owner can undo it. *Done.* |
+| **I**nformation disclosure | A shared report file shows too much | The teacher's file is built from the figures he was given, so it holds only his share. *Done.* |
+
 ## Open risks
 - `IDENTITY_PEPPER` loss or change orphans every login; keep it in the secrets manager and the restore runbook (P1-5).
 - Lockout alerts to owners not yet sent (P1-2).

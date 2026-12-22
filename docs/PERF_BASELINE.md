@@ -128,3 +128,18 @@ Same data and method. All older queries stay within their budgets.
 | Money: students who owe (page of 50) | staff | 7.3 | 19.6 | 2105 | 50 | 100 |
 | Money: students to renew (page of 50) | staff | 84.3 | 128.4 | 73577 | 50 | 100 |
 | Money: sell a bundle and collect | staff | 7.5 | 21.1 | 427 | 1 | 100 |
+
+### Teacher accounting — 2026-12-22 (roadmap step 13)
+
+Same method, 500 centers, 50,000 students, 579,052 attendance rows, 266,641 payments; finished months closed. The earlier queries stayed within their budgets. The targets were 500 ms for an open month and 150 ms for a closed one.
+
+| Query | Caller | Median ms | Worst ms | Buffers | Rows | Budget ms |
+|---|---|---|---|---|---|---|
+| احسبلي: one teacher, open month (RPC) | owner | 20.3 | 44.9 | 3476 | 1 | 150 |
+| احسبلي: one teacher, last month, closed (RPC) | owner | 6.2 | 13.9 | 1218 | 1 | 50 |
+| احسبلي: one teacher, any 90 days (RPC) | owner | 26.4 | 49.9 | 5275 | 1 | 300 |
+| احسبلي: the center's month (RPC) | owner | 12.9 | 16.7 | 2390 | 1 | 100 |
+| احسبلي: the teacher's dues (RPC) | teacher | 7.6 | 14.4 | 2035 | 1 | 100 |
+| احسبلي: pay a teacher | owner | 10.6 | 16.8 | 2446 | 1 | 100 |
+
+- Closed months are read from frozen rows, so balances do not slow down as years pass: the ledger is read from the first open month only.

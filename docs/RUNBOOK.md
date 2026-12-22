@@ -91,5 +91,15 @@ Disable signups; JWT expiry 900 s; TOTP MFA enabled; minimum password length 8; 
 - Restoring a backup also needs the same `IDENTITY_PEPPER`; without it no one can sign in.
 - Restore drill: not yet performed — required before launch; record date and result here.
 
+## Nightly money jobs
+`close-months` (01:23 UTC) closes finished months, `reconcile-money` (01:53 UTC) compares rollups and closed months with the ledger. Both write problems to one table, which should stay empty:
+```sql
+select * from private.job_problems order by 1 desc limit 50;
+```
+A difference means a bug: find the cause before correcting anything. To check one center now:
+```sql
+select * from private.reconcile('<center id>', '-infinity');
+```
+
 ## Incidents
 To be written with the observability phase (Sentry, alerts).
