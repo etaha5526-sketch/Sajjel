@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(9);
+select plan(10);
 
 -- RLS enabled AND forced on every table in the exposed schema.
 select is_empty(
@@ -80,6 +80,17 @@ select is_empty(
        and d.defaclrole = 'postgres'::regrole
        and a.grantee in ('anon'::regrole, 'authenticated'::regrole) $$,
   'no default privileges for anon/authenticated in public'
+);
+
+-- Every foreign key of an app table has a covering index (joins and deletes stay fast).
+select is_empty(
+  $$ select c.conrelid::regclass::text || '.' || c.conname
+     from pg_constraint c join pg_class t on t.oid = c.conrelid join pg_namespace n on n.oid = t.relnamespace
+     where c.contype = 'f' and n.nspname in ('public','private') and not t.relispartition
+       and not exists (select 1 from pg_index i
+                       where i.indrelid = c.conrelid
+                         and (i.indkey::int2[])[0:cardinality(c.conkey) - 1] @> c.conkey) $$,
+  'every foreign key has a covering index'
 );
 
 select * from finish();

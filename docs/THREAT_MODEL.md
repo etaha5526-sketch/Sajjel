@@ -1,6 +1,6 @@
 # Threat Model (STRIDE)
 
-Updated every phase. Status: **Phase 0 — foundations only**; no business data or endpoints exist yet.
+Updated every phase. Status: identity, catalog, teachers, enrollments and guardians are built; money, attendance and messaging are not.
 
 ## Assets
 - Student personal data (includes minors), guardian contacts.
@@ -24,7 +24,7 @@ Updated every phase. Status: **Phase 0 — foundations only**; no business data 
 | **T**ampering | Modified app bypassing UI permission checks | All permissions enforced in RLS/RPCs; UI hiding is cosmetic. *Guard tests done.* |
 | **R**epudiation | Staff denies voiding a receipt | Append-only partitioned `audit_log` (actor, role, request id, field names only): logins, lockouts, password changes/resets, permission and center changes. *Done for identity.* |
 | **I**nformation disclosure | Center A reads center B via API | RLS forced on every table, default deny; cross-tenant pgTAP tests per table. *Guard test done; per-table tests with each table.* |
-| **I**nformation disclosure | Teacher sees guardian phone or finance | Column-limited views/RPCs for teachers; policy tests. *Planned.* |
+| **I**nformation disclosure | Teacher sees guardian phone or finance | No table access to `students`, guardians or package splits; `my_teaching_students` returns number, name and grade of students enrolled in his own active subjects. pgTAP tests. *Done.* |
 | **I**nformation disclosure | PII in logs / crash reports / screenshots | Sentry PII scrubbing; `FLAG_SECURE` on sensitive screens; no PII logging. *Planned.* |
 | **I**nformation disclosure | Secret key shipped in the app | Only the publishable key in the app; secrets only in Edge Function secrets/Vault; gitleaks in CI. *Done: env templates, gitignore, CI secret scan.* |
 | **D**enial of service | Login brute force / Teacher ID enumeration | Per-account and per-IP limits with exponential lockout (A14); Teacher ID lookup limited and returns the name only; Auth sees the real client IP (`Sb-Forwarded-For`). *Done.* |
@@ -34,6 +34,9 @@ Updated every phase. Status: **Phase 0 — foundations only**; no business data 
 | **S**poofing | Stolen session token reused after password change or disabling | Password change revokes other sessions; reset and disabling revoke all; disabling also bans in Auth; 15-min access tokens. *Done.* |
 | **I**nformation disclosure | Tokens read from device storage | Sessions only in Keystore/Keychain (ADR-0016); `allowBackup=false`. *Done.* |
 | **E**levation of privilege | Staff resets the owner's password or another center's account | `svc_can_reset_password` matrix (owner → own staff/students, staff with `students.reset_password` → own students, admin AAL2 → non-admins); pgTAP + contract tests. *Done.* |
+| **T**ampering | Changing old prices, shares or consents to alter dues | Versioned/append-only rows with triggers that also bind the table owner (ADR-0020); no back-dated agreements. *Done.* |
+| **I**nformation disclosure | Staff learns a teacher's revenue share | Agreements and proposed terms readable by owner, that teacher and admin (agreements only) (ADR-0021). *Done.* |
+| **T**ampering | A bug links a row to another center's data | Composite `(center_id, id)` foreign keys. *Done for new tables.* |
 | **E**levation of privilege | Admin screens reachable from public app | Separate entrypoint; architecture test blocks admin imports in public code (ADR-0004). *Done.* |
 
 ## Open risks

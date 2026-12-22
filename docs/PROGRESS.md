@@ -113,7 +113,13 @@ cd app && flutter run --flavor admin -t lib/main_admin.dart --dart-define-from-f
 | 2026-12-21 | dev | Migrations `20261221191332` … `20261221214500`; 7 Edge Functions; secrets by owner | Guards verified on the live DB (8/8 tables RLS forced, 0 anon grants, 0 anon-executable functions, partitions + cron present). Advisors: security 0029 accepted (ADR-0018); performance: unindexed FK fixed, "unused index" findings expected on an empty DB. Smoke test passed. Token check showed `exp − iat = 3600` and no `app_role` claim: the Auth dashboard settings in P1-5 are still pending. |
 | 2026-12-22 | dev | Auth dashboard settings by owner | Verified with live requests: direct signup refused (`signup_disabled`), token lifetime 900 s, `app_role` claim present (hook on), TOTP enrollment works, session IP is the client's (forwarding on), own-row read through RLS works. Not verifiable from outside: minimum length 8 and leaked-password protection (our functions enforce the length and a local blocklist themselves). Test account removed. |
 
-## Next: Phase 2 — Teacher invitations and catalog (proposed)
-- Invitations (center → Teacher ID → name confirmation → invite with proposed share; teacher accepts/rejects), versioned teacher agreements.
-- Subjects, packages (price split percentages totalling 100%), teacher-subject assignments.
-- Admin center management screens, owner staff screens, reset-password UI; P1-1, P1-3, P1-4.
+## Roadmap step 2 — Catalog, teachers, enrollments, guardians (database)
+
+Follows the 20-step roadmap agreed with the owner; it covers part of the phase prompts' Phase 1.
+- Migrations `20261222110000` (tables, policies) and `20261222110100` (RPCs): subjects, prices, packages with split, invitations, agreements, enrollments, guardian contacts and consents, student QR token.
+- pgTAP: **361 tests** in total; new guard: every foreign key has a covering index.
+- Try it: `supabase db reset && supabase test db`; the flow in `030_catalog_teachers.test.sql` is the demo script (no screens yet, they come in steps 8 and 9).
+- Open: the teacher is not yet notified when his terms change (needs the outbox, step 4); a teacher without an agreed share must be handled when payments are built (A18).
+
+## Next: roadmap step 3 — money tables
+Subscriptions, payments, receipts with gapless counters, revenue allocations, receivables, cashbox; append-only with reversing entries.

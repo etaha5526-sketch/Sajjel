@@ -91,3 +91,18 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 **Context:** The development sandbox cannot reach `api.supabase.com`, so `supabase db push` and `supabase functions deploy` are not available there.
 **Decision:** Migrations are applied with the connector's `apply_migration`, using each file's exact content, then the stored version is set to the file's timestamp so `supabase migration list` matches the repo. Functions are deployed with the connector, uploading `deno.json`, the entrypoint and the `_shared` files they import. Steps are in RUNBOOK.
 **Consequences:** Same artifacts as the CLI; a CI deploy job with a Supabase access token can replace this later. The advisor finding 0029 (signed-in users may execute five `SECURITY DEFINER` RPCs) is accepted by design: each RPC re-checks membership, permission and AAL inside.
+
+## ADR-0019 — Table names kept from Phase 1 (2026-12-22)
+**Context:** The phase prompts name some tables differently from the schema already deployed.
+**Decision:** Keep ours: `app_users` → `accounts`; `center_staff` and `center_teachers` → `center_members` (role column) with `staff_permissions`; `login_attempts` → `private.rate_limits` plus `audit_log`.
+**Consequences:** One membership table and one set of RLS helpers; read the prompts with this mapping.
+
+## ADR-0020 — Versioned commercial terms (2026-12-22)
+**Context:** Old subscriptions keep their price, and changing a teacher's terms must never rewrite history (CLAUDE.md §9).
+**Decision:** Prices (`subject_prices`) and package terms (`package_versions` + `package_subjects`) are rows that can only be closed (`valid_to`), never edited; `teacher_agreements` and `guardian_consents` are append-only. Triggers enforce this even for the table owner, now also on `audit_log`. The package split is checked at commit by a deferred constraint trigger. Tenant children reference `(center_id, id)` composite keys.
+**Consequences:** Money rows can point at the exact terms they used. Retention or erasure of these tables needs a dedicated audited job that disables the trigger.
+
+## ADR-0021 — Staff cannot see proposed shares; invite outcomes are returned (2026-12-22)
+**Context:** Staff with `teachers.invite` may invite but not see or set revenue shares. RLS hides rows, not columns.
+**Decision:** Proposed terms live in `teacher_invitation_terms`, readable by the owner and the invited teacher only. `invite_teacher` returns `not_found`, `already_member`, `already_invited`, `rate_limited` or `invited` instead of raising, because raising would roll back the rate-limit counter and allow unlimited guessing of Teacher IDs.
+**Consequences:** The app switches on `outcome`.
