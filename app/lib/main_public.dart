@@ -8,6 +8,8 @@ import 'package:centers_app/features/accounting/presentation/accounting_provider
 import 'package:centers_app/features/attendance/data/offline_attendance_repository.dart';
 import 'package:centers_app/features/attendance/data/supabase_attendance_repository.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
+import 'package:centers_app/features/cashbox/data/supabase_cash_repository.dart';
+import 'package:centers_app/features/cashbox/presentation/cash_providers.dart';
 import 'package:centers_app/features/catalog/data/supabase_catalog_repository.dart';
 import 'package:centers_app/features/catalog/presentation/catalog_providers.dart';
 import 'package:centers_app/features/centers/data/supabase_center_repository.dart';
@@ -50,6 +52,7 @@ Future<void> main() => bootstrap(
     accountingRepositoryProvider.overrideWithValue(
       SupabaseAccountingRepository(gateway),
     ),
+    cashRepositoryProvider.overrideWithValue(SupabaseCashRepository(gateway)),
     examRepositoryProvider.overrideWithValue(SupabaseExamRepository(gateway)),
     receiptOutputProvider.overrideWithValue(const DeviceReceiptOutput()),
   ],

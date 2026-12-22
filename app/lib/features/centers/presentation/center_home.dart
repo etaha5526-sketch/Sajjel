@@ -3,6 +3,7 @@ import 'package:centers_app/core/widgets/async_result_view.dart';
 import 'package:centers_app/features/accounting/presentation/accounting_providers.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/attendance/presentation/offline_bar.dart';
+import 'package:centers_app/features/cashbox/presentation/cash_providers.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
 import 'package:centers_app/features/exams/presentation/exam_providers.dart';
@@ -56,6 +57,8 @@ class CenterHome extends ConsumerWidget {
             (Icons.receipt_long, l10n.receiptsTitle, PaymentRoutes.receipts),
           if (access.can(StaffPermission.accountingView))
             (Icons.calculate, l10n.accountsTitle, AccountingRoutes.center),
+          if (access.can(StaffPermission.cashboxManage))
+            (Icons.point_of_sale, l10n.cashboxTitle, CashRoutes.box),
           (Icons.menu_book, l10n.subjectsTitle, CenterRoutes.subjects),
           (Icons.inventory_2, l10n.packagesTitle, CenterRoutes.packages),
           if (access.can(StaffPermission.teachersInvite))

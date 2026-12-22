@@ -81,6 +81,14 @@ Updated every phase. Status: identity, catalog, teachers, enrollments, guardians
 | **I**nformation disclosure | A student finds out the others' grades or the average | He reads through `student_exams` only, which returns his row and rank. In a very small group a rank still says something about the others; accepted with A82. *Done (pgTAP).* |
 | **I**nformation disclosure | A private note reaches the student or the wrong staff | Hidden unless the teacher shares it; staff need a permission; the audit log never holds the text. *Done (pgTAP).* |
 
+### Cashbox (step 15)
+| Type | Example | Control |
+|---|---|---|
+| **T**ampering | Staff change yesterday's figures to hide missing cash | Closed days refuse every write; entries are undone by a second entry, never edited; reopening is for the owner and keeps the old figures. *Done (pgTAP).* |
+| **R**epudiation | "I did not take that money" | Every entry, close and reopening carries the person and is audited. *Done.* |
+| **T**ampering | Cash collected while somebody closes falls between two days | One lock for closing and posting. *Done (parallel test in CI).* |
+| **E**levation | Staff with other permissions read the center's profit | All functions and tables need `cashbox.manage`. *Done (pgTAP).* |
+
 ## Open risks
 - `IDENTITY_PEPPER` loss or change orphans every login; keep it in the secrets manager and the restore runbook (P1-5).
 - Lockout alerts to owners not yet sent (P1-2).

@@ -144,3 +144,47 @@ SQL
 )
 echo "$result"
 [[ "$result" == OK* ]]
+
+# Closing the day while money comes in: every pound is either in the closed day
+# or waits for the next one, and the counted cash is the real one.
+docker exec -i supabase_db_centers_app sh -c 'cat > /tmp/spend.sql' <<'SQL'
+\set amount random(1, 500)
+begin;
+select tests.as_user('ownerA');
+select tests.quiet(format('select public.save_cash_entry(gen_random_uuid(), ''income'', %s, ''cash'', ''Books'')', :amount));
+commit;
+SQL
+docker exec -i supabase_db_centers_app sh -c 'cat > /tmp/closing.sql' <<'SQL'
+begin;
+select tests.as_user('ownerA');
+select tests.count_and_close();
+commit;
+SQL
+# Like a person: when the figures changed meanwhile, look and count again.
+db >/dev/null <<'SQL'
+create function tests.count_and_close() returns void language plpgsql as $$
+declare v_day date := (public.cash_today() ->> 'today')::date; v_cash bigint;
+begin
+  for i in 1..200 loop
+    begin
+      v_cash := (public.cash_close_preview(v_day) ->> 'expected')::bigint;
+      perform public.close_cash_day(v_day, v_cash, v_cash);
+      return;
+    exception when sqlstate 'PT409' then
+      if public.cash_today() ->> 'closed_on' = v_day::text then return; end if;
+    end;
+  end loop;
+end $$;
+grant execute on function tests.count_and_close() to authenticated;
+SQL
+bench -t 30 -f /tmp/spend.sql@9 -f /tmp/closing.sql@1 | tee /tmp/mix.txt | grep -E "actually processed|failed" | head -2
+grep -q "failed transactions: 0 " /tmp/mix.txt
+result=$(db <<'SQL'
+select case when (select count(*) from public.cashbox_days) = 1
+  and not exists (select 1 from private.reconcile_cash(tests.id('A'), '-infinity'))
+  then 'OK closed once, ' || (select count(*) from public.cashbox_transactions t join public.cashbox_days d on t.business_date > d.business_date) || ' entries wait for tomorrow'
+  else 'MISMATCH' end;
+SQL
+)
+echo "$result"
+[[ "$result" == OK* ]]

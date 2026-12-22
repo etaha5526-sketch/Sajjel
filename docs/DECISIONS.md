@@ -238,3 +238,12 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 - The app computes ranks and totals of the open sheet from what it holds, so entering 100 grades loads the sheet once.
 - The chart is `fl_chart` in percent of each exam's maximum, one subject at a time, without animation. The list under it holds every value. A missed exam is left out, not drawn as zero.
 **Consequences:** Unsaved grades live in memory only. The app sends them when it goes to the background, but a phone that dies offline loses them; the paper is still there.
+
+## ADR-0034 — Cashbox (2026-12-22)
+**Context:** End-of-day math must be exact while other phones collect money, closed days must not change, and reports over a year must stay fast.
+**Decision:**
+- Every entry takes a shared lock per center and a close takes it alone, so an entry is either in the close or dated the next day (600 mixed transactions in CI).
+- The app sends the expected cash it showed. If it is no longer right the close is refused, so nobody signs for a figure he did not see.
+- `cashbox_days` rows are never edited. Reopening first copies the row to `cashbox_reopenings`; the trigger allows the delete only then.
+- `cashbox_daily_stats` is written by a statement trigger in the transaction of the entry. Payments of a center already queue on the receipt counter, so it adds no new waiting. Reports read only this table. The nightly check compares it with the ledger and recomputes every close.
+**Consequences:** The first close of a center that never closed reads its whole ledger (10 ms for a month of data).

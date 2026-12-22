@@ -15,6 +15,11 @@ import 'package:centers_app/features/auth/presentation/screens/student_activate_
 import 'package:centers_app/features/auth/presentation/screens/student_login_screen.dart';
 import 'package:centers_app/features/auth/presentation/screens/teacher_signup_screen.dart';
 import 'package:centers_app/features/auth/presentation/screens/username_login_screen.dart';
+import 'package:centers_app/features/cashbox/presentation/cash_lists.dart';
+import 'package:centers_app/features/cashbox/presentation/cash_providers.dart';
+import 'package:centers_app/features/cashbox/presentation/cash_report_screen.dart';
+import 'package:centers_app/features/cashbox/presentation/cashbox_screen.dart';
+import 'package:centers_app/features/cashbox/presentation/close_day_screen.dart';
 import 'package:centers_app/features/catalog/presentation/packages_screen.dart';
 import 'package:centers_app/features/catalog/presentation/subject_screen.dart';
 import 'package:centers_app/features/catalog/presentation/subjects_screen.dart';
@@ -253,6 +258,23 @@ final publicRouterProvider = Provider<GoRouter>((ref) {
         path: AccountingRoutes.mineIn(':id'),
         builder: (context, state) =>
             TeacherReportScreen(centerId: state.pathParameters['id']),
+      ),
+      GoRoute(path: CashRoutes.box, builder: (_, _) => const CashboxScreen()),
+      GoRoute(
+        path: CashRoutes.entries,
+        builder: (_, _) => const CashEntriesScreen(),
+      ),
+      GoRoute(
+        path: CashRoutes.close,
+        builder: (_, _) => const CloseDayScreen(),
+      ),
+      GoRoute(
+        path: CashRoutes.days,
+        builder: (_, _) => const ClosedDaysScreen(),
+      ),
+      GoRoute(
+        path: CashRoutes.report,
+        builder: (_, _) => const CashReportScreen(),
       ),
       GoRoute(
         path: ExamRoutes.center(':id'),

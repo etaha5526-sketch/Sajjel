@@ -159,3 +159,15 @@ Same method and data. The earlier queries stayed within their budgets.
 | Exams: report of a center, 90 days | owner | 23.2 | 36.9 | 9383 | 1 | 500 |
 | Exams: report of a subject, 90 days | teacher | 14.7 | 18.4 | 2893 | 1 | 300 |
 | Notes of a student | owner | 1.3 | 7.1 | 27 | 0 | 100 |
+
+### Cashbox — 2026-12-22 (roadmap step 15)
+
+Same method and data, plus four expenses a day. The earlier queries stayed within their budgets; selling and collecting did not slow down with the new rollup (8.4 ms).
+
+| Query | Caller | Median ms | Worst ms | Buffers | Rows | Budget ms |
+|---|---|---|---|---|---|---|
+| Cashbox: the drawer now | staff | 10.1 | 16.6 | 830 | 1 | 100 |
+| Cashbox: entries of a month (page of 50) | staff | 2.4 | 10.0 | 1024 | 50 | 100 |
+| Cashbox: report of a month | staff | 1.3 | 8.6 | 81 | 1 | 100 |
+| Cashbox: report of a year | staff | 1.5 | 8.4 | 136 | 1 | 300 |
+| Cashbox: record an expense | staff | 2.7 | 15.3 | 101 | 1 | 50 |

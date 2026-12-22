@@ -2054,5 +2054,208 @@
   },
   "gradesReportEmpty": "مفيش امتحانات في الفترة دي.",
   "columnExams": "امتحانات",
-  "columnMissed": "محضرش"
+  "columnMissed": "محضرش",
+  "cashboxTitle": "الخزنة",
+  "cashExpectedNow": "المفروض في الدرج دلوقتي",
+  "cashTodayClosed": "النهارده اتقفل",
+  "cashTodayClosedNote": "أي فلوس جديدة هتتسجل على بكرة.",
+  "cashDaysWaiting": "في أيام متقفلتش من {date}. قفل النهارده هيشملها.",
+  "@cashDaysWaiting": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cashOpening": "رصيد أول المدة",
+  "cashIn": "كاش داخل",
+  "cashOut": "كاش خارج",
+  "cashPutIn": "كاش اتحط في الدرج",
+  "cashTakenOut": "كاش اتسحب من الدرج",
+  "cashElectronic": "محافظ وبنك (مش في الدرج)",
+  "addExpense": "مصروف",
+  "addIncome": "دخل تاني",
+  "putCashIn": "حط كاش في الدرج",
+  "takeCashOut": "اسحب كاش من الدرج",
+  "putInHint": "زي الفكة أو رصيد البداية. مش بيتحسب دخل.",
+  "takeOutHint": "زي لما صاحب السنتر ياخد فلوس اليوم. مش بيتحسب مصروف.",
+  "cashCategoryLabel": "البند",
+  "cashCategoryRule": "اكتب اسم من حرفين لـ 60 حرف.",
+  "expenseExamples": "إيجار، كهرباء، مرتبات، أدوات، نظافة",
+  "recordEntry": "تسجيل",
+  "cashEntryDay": "اليوم: {date}",
+  "@cashEntryDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cashEntryConflict": "اليوم ده اتقفل. راجع الخزنة وسجل تاني.",
+  "cashEntrySaved": "اتسجل {amount}.",
+  "@cashEntrySaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "closeCashDay": "قفل اليوم",
+  "todayLabel": "النهارده",
+  "yesterdayLabel": "امبارح",
+  "closeCovers": "القفل بيشمل من {from} لـ {to}.",
+  "@closeCovers": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "cashExpected": "المفروض يكون موجود",
+  "cashCounted": "عدّيت كام في الدرج؟",
+  "cashCountedHint": "الكاش بس، من غير المحافظ والبنك.",
+  "cashCountedDone": "اللي اتعد",
+  "cashExact": "مظبوط، مفيش فرق",
+  "cashShort": "عجز {amount}",
+  "@cashShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashOver": "زيادة {amount}",
+  "@cashOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashNoteNeeded": "في فرق: اكتب سببه.",
+  "closeCashDayBody": "هتقفل {day}، واللي في الدرج {counted}.\n{difference}.\nبعد القفل محدش يقدر يسجل أو يعدل في الأيام دي.",
+  "@closeCashDayBody": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "counted": {
+        "type": "String"
+      },
+      "difference": {
+        "type": "String"
+      }
+    }
+  },
+  "cashDayClosed": "اليوم اتقفل.",
+  "closeCashConflict": "في حركة اتسجلت دلوقتي أو اليوم اتقفل. راجع الأرقام وعد تاني.",
+  "cashEntriesTitle": "حركات الخزنة",
+  "noCashEntries": "مفيش حركات هنا.",
+  "moneyIn": "داخل",
+  "moneyOut": "خارج",
+  "cashPayments": "تحصيل من الطلبة",
+  "cashOtherIncome": "دخل تاني",
+  "cashExpenses": "مصروفات",
+  "cashPayouts": "مستحقات مدرسين",
+  "cashTransfers": "سحب وإيداع",
+  "receiptNumberLine": "إيصال {number}",
+  "@receiptNumberLine": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "undoCashEntry": "إلغاء الحركة",
+  "undoCashBody": "هيتلغي {name} بقيمة {amount}. الحركة هتفضل ظاهرة، وقصادها حركة إلغاء بتاريخ النهارده.",
+  "@undoCashBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "undoCashConflict": "الحركة دي اتلغت قبل كده.",
+  "cashUndone": "الحركة اتلغت.",
+  "cashUndoOf": "إلغاء: {what}",
+  "@cashUndoOf": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "closedDaysTitle": "الأيام المقفولة",
+  "noClosedDays": "لسه مفيش أيام مقفولة.",
+  "reopenCashDay": "فتح اليوم تاني",
+  "reopenBody": "قفل {day} هيتلغي وتقدر تسجل وتعد تاني. الأرقام القديمة والسبب هيفضلوا ظاهرين.",
+  "@reopenBody": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "reopenConflict": "مينفعش: في فلوس اتسجلت بعد القفل، أو في يوم أحدث مقفول. صلّح بحركة جديدة.",
+  "reopened": "اليوم اتفتح.",
+  "reopenedLine": "{name} فتح اليوم: {reason}",
+  "@reopenedLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "reopenedFigures": "كان المفروض {expected} واتعد {counted}",
+  "@reopenedFigures": {
+    "placeholders": {
+      "expected": {
+        "type": "String"
+      },
+      "counted": {
+        "type": "String"
+      }
+    }
+  },
+  "cashReportTitle": "تقرير الفلوس",
+  "cashSummary": "الإجمالي",
+  "cashCollected": "اتحصل من الطلبة",
+  "cashReturned": "اترد أو اتلغى",
+  "cashNet": "الصافي",
+  "cashLoss": "الصافي (مصروف أكتر من الدخل)",
+  "cashStaff": "اللي سجلها: {name}",
+  "@cashStaff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cashDifferences": "فرق عد الدرج",
+  "byMethod": "حسب طريقة الدفع",
+  "byCategory": "حسب البند",
+  "byStaff": "حسب الموظف",
+  "byDay": "يوم بيوم",
+  "byMonth": "شهر بشهر",
+  "cashFlow": "داخل {income}\nخارج {outgoing}",
+  "@cashFlow": {
+    "placeholders": {
+      "income": {
+        "type": "String"
+      },
+      "outgoing": {
+        "type": "String"
+      }
+    }
+  },
+  "columnSection": "القسم"
 }

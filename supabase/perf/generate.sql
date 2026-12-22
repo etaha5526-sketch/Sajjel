@@ -179,6 +179,13 @@ insert into public.cashbox_transactions (center_id, business_date, kind, method,
   from public.revenue_allocations r join lateral (select m.user_id as center_owner from public.center_members m where m.center_id = r.center_id and m.role = 'center_owner') o on true
   where business_date < date_trunc('month', :'today'::date) group by center_id, date_trunc('month', business_date), teacher_user_id, center_owner;
 
+insert into public.cashbox_transactions (center_id, business_date, kind, method, amount_piasters, category, created_by)
+  select distinct center_id, business_date, 'expense'::public.cashbox_kind, 'cash'::public.payment_method, -1500 - 100 * g, 'Expense ' || g, created_by
+  from public.cashbox_transactions, generate_series(1, 4) g where kind = 'payment';
+insert into public.cashbox_daily_stats (center_id, business_date, kind, method, category, created_by, in_piasters, out_piasters, entries)
+  select center_id, business_date, kind, method, coalesce(category, ''), created_by, sum(greatest(amount_piasters, 0)), sum(greatest(-amount_piasters, 0)), count(*)
+  from public.cashbox_transactions group by 1, 2, 3, 4, 5, 6;
+
 set session_replication_role = origin;
 
 -- Finished months close as they do at night.

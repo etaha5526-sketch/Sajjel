@@ -323,5 +323,27 @@ Follows the 20-step roadmap agreed with the owner; it covers part of the phase p
 | S14-1 | Notes marked for the guardian report wait for the report itself. | Step 17 |
 | S14-2 | Card scanning for grades was not tried on a real phone. | Owner, with the dev APK |
 
-## Next: roadmap step 15 — cashbox
-The owner has given the go-ahead for steps 15 to 18, one at a time, without questions; every choice made is in ASSUMPTIONS.md.
+## Roadmap step 15 — Cashbox and financial reports
+
+### Done
+- Migration `20261230090000_cashbox`: manual entries, cash moved in or out, closing and reopening a day, entry list, closed days, reports from a rollup, nightly check (ADR-0034, A85–A89).
+- App: the drawer now, recording an expense, income or moved cash, closing with the counted cash and the difference, entries with filters and undo, closed days with reopening, report by method, item, staff and day with PDF and CSV.
+- Tests: pgTAP 2,059, Flutter 235, closing while money comes in (CI).
+- Speed: report 1.5 ms, drawer 10 ms, an expense 3 ms (`docs/PERF_BASELINE.md`).
+
+### Demo script
+1. Sign in as the owner and open "الخزنة".
+2. Tap "حط كاش في الدرج" and enter the opening balance.
+3. Tap "مصروف", enter an amount and pick or type an item.
+4. Collect a payment from a student: the drawer goes up by itself.
+5. Tap "قفل اليوم" and enter a wrong count: the difference shows and a note is asked. Close it.
+6. Open "الأيام المقفولة", tap the day, then "فتح اليوم تاني".
+7. Open "تقرير الفلوس" and share it as PDF.
+
+### Open issues
+| ID | Issue | Owner |
+|---|---|---|
+| S15-1 | A close with a difference is shown in the lists, but nobody is told. | Step 16 |
+
+## Next: roadmap step 16 — dashboards
+The owner has given the go-ahead for steps 16 to 18, one at a time, without questions; every choice made is in ASSUMPTIONS.md.
