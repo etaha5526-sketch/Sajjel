@@ -1,6 +1,7 @@
 // Reset another user's password (CLAUDE.md §6): owner → own staff, admin (AAL2)
-// → any non-admin. Students: admin only, found by center code + number. Generates a temporary password shown ONCE; the target must change
-// it at next login. All of the target's sessions are revoked.
+// → any non-admin. Students: admin only, found by center code + number.
+// Generates a temporary password shown ONCE; the target must change it at next
+// login. All of the target's sessions are revoked.
 import { z } from '../_shared/deps.ts';
 import { handler, readBody } from '../_shared/http.ts';
 import { AppError, forbidden } from '../_shared/errors.ts';

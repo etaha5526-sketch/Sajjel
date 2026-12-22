@@ -4,6 +4,7 @@
 
 ### Prerequisites
 - Flutter 3.50.3 stable (Dart 3.14.3)
+- JDK 21 (Android lint needs it; the app still targets Java 17)
 - Supabase CLI 3.7.0, Docker
 - Deno 2.9.9 (Edge Functions)
 
