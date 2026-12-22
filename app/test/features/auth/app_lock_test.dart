@@ -1,6 +1,5 @@
 import 'package:centers_app/app/public_router.dart';
 import 'package:centers_app/core/config/app_flavor.dart';
-import 'package:centers_app/core/security/biometrics.dart';
 import 'package:centers_app/core/security/lock_store.dart';
 import 'package:centers_app/core/security/platform_security.dart';
 import 'package:centers_app/features/auth/domain/app_role.dart';
