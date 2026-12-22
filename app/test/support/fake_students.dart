@@ -103,7 +103,7 @@ class FakeStudents implements StudentRepository {
       card: StudentCard(
         number: 1061,
         name: student.name,
-        token: '0123456789ABCDEF',
+        token: 'AAAAAAAAAAAAAAAA',
         activationCode: 'ABCD2345',
       ),
     ),
@@ -157,7 +157,7 @@ class FakeStudents implements StudentRepository {
               StudentCard(
                 number: r.number,
                 name: r.name,
-                token: '0123456789ABCDEF',
+                token: 'AAAAAAAAAAAAAAAA',
                 activationCode: r.activated || !filter.newCodes
                     ? null
                     : 'WXYZ6789',
@@ -202,7 +202,7 @@ class FakeStudents implements StudentRepository {
       'full_name': 'طالب 1001',
       'student_number': 1001,
       'grade': 'تالتة ثانوي',
-      'qr_token': '0123456789ABCDEF',
+      'qr_token': 'AAAAAAAAAAAAAAAA',
       'center_name': 'سنتر النور',
       'center_code': 'nour1',
       'subjects': [

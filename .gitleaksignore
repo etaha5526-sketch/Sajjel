@@ -1,0 +1,6 @@
+# Exact past findings only, each checked by hand.
+# A made-up student card token (the sixteen hex digits in order) in test fixtures.
+3e22e69314ce6e15f1fada5982d92ac4490ad2cd:app/test/support/fake_students.dart:generic-api-key:106
+3e22e69314ce6e15f1fada5982d92ac4490ad2cd:app/test/support/fake_students.dart:generic-api-key:160
+3e22e69314ce6e15f1fada5982d92ac4490ad2cd:app/test/support/fake_students.dart:generic-api-key:205
+3e22e69314ce6e15f1fada5982d92ac4490ad2cd:app/test/features/students/student_file_test.dart:generic-api-key:184

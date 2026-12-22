@@ -181,7 +181,7 @@ void main() {
               ? 'عبد الرحمن محمد عبد المنعم السيد الشرقاوي أبو العينين'
               : 'مريم أحمد',
           grade: 'تالتة ثانوي',
-          token: '0123456789ABCDEF',
+          token: 'AAAAAAAAAAAAAAAA',
           activationCode: i.isEven ? 'ABCD2345' : null,
         ),
     ];
