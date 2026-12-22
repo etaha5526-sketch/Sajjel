@@ -103,7 +103,7 @@ cd app && flutter run --flavor admin -t lib/main_admin.dart --dart-define-from-f
 | P1-2 | Alert the center owner about repeated lockouts (now only audited as `auth.lockout`). Needs the notification outbox (later phase). | Dev, notifications phase |
 | P1-3 | `FLAG_SECURE`/screenshot protection on password screens; inactivity auto-lock with biometrics for owner/staff/admin; root/jailbreak checks (block in admin flavor). | Dev, Phase 2 |
 | P1-4 | Admin UI for centers (create/suspend), staff management UI for owners, reset-password UI. Backend is done and tested. | Dev, Phase 2 |
-| P1-5 | **dev: secrets set, functions and migrations deployed (2026-12-21); still open: Auth dashboard settings (hook, JWT 900, signups off, TOTP, min length 8, Sb-Forwarded-For, leaked-password protection) and first admin.** Hosted projects: set `IDENTITY_PEPPER` (≥ 32 random chars, never change after accounts exist), `TURNSTILE_SECRET_KEY`, `APP_ENV`, `ALLOWED_ORIGINS`; enable the custom access token hook; enable `Sb-Forwarded-For` trust in Auth settings; turn on leaked-password protection if the plan allows. | Owner + Dev, with P0-5 |
+| P1-5 | **dev: secrets set, functions and migrations deployed (2026-12-21); Auth dashboard settings applied (2026-12-22). Still open on dev: first admin, to be created when the admin app can enroll TOTP right away.** Hosted projects: set `IDENTITY_PEPPER` (≥ 32 random chars, never change after accounts exist), `TURNSTILE_SECRET_KEY`, `APP_ENV`, `ALLOWED_ORIGINS`; enable the custom access token hook; enable `Sb-Forwarded-For` trust in Auth settings; turn on leaked-password protection if the plan allows. | Owner + Dev, with P0-5 |
 | P1-6 | `EXPLAIN (ANALYZE, BUFFERS)` of the policy helpers at seeded volume (500 centers, 50k students) and record in PERF_BASELINE. | Dev, before release |
 
 ## Deployments
@@ -111,6 +111,7 @@ cd app && flutter run --flavor admin -t lib/main_admin.dart --dart-define-from-f
 | Date | Env | What | Result |
 |---|---|---|---|
 | 2026-12-21 | dev | Migrations `20261221191332` … `20261221214500`; 7 Edge Functions; secrets by owner | Guards verified on the live DB (8/8 tables RLS forced, 0 anon grants, 0 anon-executable functions, partitions + cron present). Advisors: security 0029 accepted (ADR-0018); performance: unindexed FK fixed, "unused index" findings expected on an empty DB. Smoke test passed. Token check showed `exp − iat = 3600` and no `app_role` claim: the Auth dashboard settings in P1-5 are still pending. |
+| 2026-12-22 | dev | Auth dashboard settings by owner | Verified with live requests: direct signup refused (`signup_disabled`), token lifetime 900 s, `app_role` claim present (hook on), TOTP enrollment works, session IP is the client's (forwarding on), own-row read through RLS works. Not verifiable from outside: minimum length 8 and leaked-password protection (our functions enforce the length and a local blocklist themselves). Test account removed. |
 
 ## Next: Phase 2 — Teacher invitations and catalog (proposed)
 - Invitations (center → Teacher ID → name confirmation → invite with proposed share; teacher accepts/rejects), versioned teacher agreements.
