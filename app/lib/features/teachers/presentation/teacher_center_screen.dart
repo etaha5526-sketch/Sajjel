@@ -6,6 +6,7 @@ import 'package:centers_app/core/widgets/data_page.dart';
 import 'package:centers_app/features/accounting/presentation/accounting_providers.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/catalog/presentation/schedule_text.dart';
+import 'package:centers_app/features/exams/presentation/exam_providers.dart';
 import 'package:centers_app/features/students/presentation/student_providers.dart';
 import 'package:centers_app/features/teachers/domain/teacher_models.dart';
 import 'package:centers_app/features/teachers/presentation/teacher_providers.dart';
@@ -88,6 +89,12 @@ class TeacherCenterScreen extends ConsumerWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push(AttendanceRoutes.day(id)),
             ),
+          ListTile(
+            leading: const Icon(Icons.quiz),
+            title: Text(l10n.examsSection),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(ExamRoutes.center(id)),
+          ),
           ListTile(
             leading: const Icon(Icons.groups),
             title: Text(l10n.studentsTitle),

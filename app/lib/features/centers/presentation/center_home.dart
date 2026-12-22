@@ -5,6 +5,7 @@ import 'package:centers_app/features/attendance/presentation/attendance_provider
 import 'package:centers_app/features/attendance/presentation/offline_bar.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
+import 'package:centers_app/features/exams/presentation/exam_providers.dart';
 import 'package:centers_app/features/payments/presentation/payment_providers.dart';
 import 'package:centers_app/features/students/presentation/student_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
@@ -39,6 +40,10 @@ class CenterHome extends ConsumerWidget {
             (Icons.groups, l10n.studentsTitle, StudentRoutes.list),
             (Icons.qr_code_scanner, l10n.scanCard, StudentRoutes.scan),
           ],
+          if (centerId != null &&
+              (access.can(StaffPermission.examsManage) ||
+                  access.can(StaffPermission.reportsView)))
+            (Icons.quiz, l10n.examsSection, ExamRoutes.center(centerId)),
           if (access.can(StaffPermission.paymentsCollect) ||
               access.can(StaffPermission.accountingView)) ...[
             (Icons.payments, l10n.duesTitle, PaymentRoutes.dues),

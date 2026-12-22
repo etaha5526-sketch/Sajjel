@@ -297,5 +297,30 @@ Follows the 20-step roadmap agreed with the owner; it covers part of the phase p
 |---|---|---|
 | S13-1 | Problems found by the nightly jobs are only in the database; nobody is told. | Step 16 |
 
-## Next: roadmap step 14 — exams, grades and progress
-The owner has given the go-ahead.
+## Roadmap step 14 — Exams, grades and progress
+
+### Done
+- Migration `20261229090000_exams`: exams, grades with full change history, ranks, student history, reports and teacher notes, all through RPCs (ADR-0033, A81–A84).
+- App, teacher: exam list, new exam, fast grade entry by number or card, "did not sit it", publishing, changes with a reason, history, notes. Center: the same screens, read only. Student: his grades, rank and chart. Report per subject, teacher and period; PDF and CSV everywhere.
+- Tests: pgTAP 1,901, Flutter 220 (typing flow, lost internet, refused grade, what each role sees, large text on a small phone).
+- Speed: saving one grade 5 ms, an exam sheet 16 ms, a student's history 4 ms (`docs/PERF_BASELINE.md`).
+
+### Demo script
+1. Sign in as a teacher, open a center and tap "الامتحانات والدرجات".
+2. Tap "امتحان جديد", enter a name and the maximum grade, then save. The exam opens.
+3. Type a student number and press next, type the grade and press done. The cursor goes back to the number.
+4. Tap "تسجيل بالكارت" and scan a card: the grade is asked at once.
+5. Tap "نشر الدرجات للطلبة". It says how many students still have no grade.
+6. Change a grade: a reason is asked. Tap the student, then "سجل تعديلات الدرجة".
+7. Tap the student, then "درجات الطالب": chart, average, and a new note.
+8. Sign in as the student and open "درجاتي": only his grade and rank.
+9. Sign in as the owner and open "الامتحانات والدرجات": he can look but not change. The icon at the top opens the report.
+
+### Open issues
+| ID | Issue | Owner |
+|---|---|---|
+| S14-1 | Notes marked for the guardian report wait for the report itself. | Step 17 |
+| S14-2 | Card scanning for grades was not tried on a real phone. | Owner, with the dev APK |
+
+## Next: roadmap step 15 — cashbox
+Needs the owner's go-ahead.

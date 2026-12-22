@@ -13,4 +13,7 @@ abstract final class AppColors {
   static const Color onSurface = Color(0xFF0F172A);
   static const Color error = Color(0xFFB91C1C);
   static const Color success = Color(0xFF15803D);
+
+  /// Second line of a chart, next to [primary]. Checked for color blindness.
+  static const Color chartSecond = Color(0xFFB45309);
 }

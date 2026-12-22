@@ -325,7 +325,14 @@ begin
          and n.subject_id in (select private.my_teaching_subject_ids()))) then
     raise exception 'student not found' using errcode = 'PT404';
   end if;
-  return jsonb_build_object('student_number', st.student_number, 'full_name', st.full_name, 'exams', (
+  return jsonb_build_object('student_number', st.student_number, 'full_name', st.full_name,
+    -- The subjects a teacher may write a note on.
+    'note_subjects', (
+      select coalesce(jsonb_agg(jsonb_build_object('id', s.id, 'title', concat_ws(' · ', s.name, s.grade)) order by s.name, s.grade, s.id), '[]')
+      from public.enrollments n join public.subjects s on s.id = n.subject_id
+      where not v_self and n.center_id = st.center_id and n.student_id = st.id and n.ended_at is null
+        and s.id in (select private.my_teaching_subject_ids())),
+    'exams', (
     select coalesce(jsonb_agg(jsonb_build_object(
       'id', x.id, 'subject_id', x.subject_id, 'subject', concat_ws(' · ', s.name, s.grade), 'title', x.title, 'held_on', x.held_on,
       'max_score', x.max_score, 'score', x.score, 'published', x.published_at is not null,

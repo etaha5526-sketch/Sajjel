@@ -5,6 +5,7 @@ import 'package:centers_app/core/widgets/data_page.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
+import 'package:centers_app/features/exams/presentation/exam_providers.dart';
 import 'package:centers_app/features/payments/presentation/payment_providers.dart';
 import 'package:centers_app/features/students/domain/student_models.dart';
 import 'package:centers_app/features/students/presentation/student_forms.dart';
@@ -207,6 +208,13 @@ class StudentScreen extends ConsumerWidget {
                 title: Text(l10n.studentAttendance),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push(AttendanceRoutes.student(id)),
+              ),
+            if (canReadExams(ref))
+              ListTile(
+                leading: const Icon(Icons.insights),
+                title: Text(l10n.studentGrades),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(ExamRoutes.student(id)),
               ),
             if (canSeeAccount(ref)) _AccountTile(id),
             SectionTitle(l10n.subjectsTitle),

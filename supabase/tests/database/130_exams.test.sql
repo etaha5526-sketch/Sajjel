@@ -124,6 +124,9 @@ select is(tests.ask('studentSA', $$(select count(*) from public.exam_list(tests.
 select is(jsonb_array_length(tests.ask(who, $$public.student_exams(tests.id('SA'))$$) -> 'exams'), 2, who || ' also sees unpublished grades') from unnest(array['ownerA', 'staffA3', 'teacherT']) who;
 select is(tests.ask('ownerA', $$public.student_exams(tests.id('SA'))$$) -> 'exams' -> 1 -> 'average', '39.10', 'and the average of who sat it');
 select is(tests.err(who, $$select public.student_exams(tests.id('SA'))$$), 'PT404', 'not ' || who) from unnest(array['ownerB', 'staffA2', 'teacherT2', 'admin']) who;
+select is(jsonb_array_length(tests.ask('teacherT', $$public.student_exams(tests.id('SA'))$$) -> 'note_subjects') > 0, true, 'the teacher is told where he may write notes');
+select is(tests.ask(who, $$public.student_exams(tests.id('SA'))$$) -> 'note_subjects', '[]', who || ' writes no notes') from unnest(array['ownerA', 'staffA3']) who;
+select is(tests.ask('studentSA', 'public.student_exams()') -> 'note_subjects', '[]', 'nor does the student');
 select is(tests.err('teacherT', $$select public.student_exams(tests.id('out'))$$), 'PT404', 'not a student of nobody''s subject');
 select is(tests.sheet('ownerA', 'x2'), '20.00/1 11.00/2 - - -', 'a group exam lists its group');
 select is(tests.ask(who, $$public.exam_sheet(tests.id('x1'))$$) -> 'can_grade', to_jsonb(who = 'teacherT'), who || ' may grade?') from unnest(array['ownerA', 'staffA3', 'teacherT']) who;

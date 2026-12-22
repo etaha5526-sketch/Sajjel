@@ -149,6 +149,8 @@ class FormInput extends StatelessWidget {
     this.numeric = false,
     this.ltr = false,
     this.helper,
+    this.autofocus = false,
+    this.lines = 1,
     super.key,
   });
 
@@ -159,6 +161,10 @@ class FormInput extends StatelessWidget {
   final bool numeric;
   final bool ltr;
   final String? helper;
+  final bool autofocus;
+
+  /// More than one for longer texts.
+  final int lines;
 
   @override
   Widget build(BuildContext context) => TextFormField(
@@ -170,7 +176,9 @@ class FormInput extends StatelessWidget {
         : null,
     inputFormatters: numeric ? const [WesternDigits()] : null,
     textDirection: ltr || numeric ? TextDirection.ltr : null,
-    textInputAction: TextInputAction.next,
+    textInputAction: lines > 1 ? TextInputAction.newline : TextInputAction.next,
+    maxLines: lines,
+    autofocus: autofocus,
     autocorrect: false,
     decoration: InputDecoration(
       labelText: label,

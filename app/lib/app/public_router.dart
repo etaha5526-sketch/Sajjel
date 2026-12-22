@@ -21,6 +21,11 @@ import 'package:centers_app/features/catalog/presentation/subjects_screen.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
 import 'package:centers_app/features/centers/presentation/center_settings_screen.dart';
 import 'package:centers_app/features/centers/presentation/staff_screen.dart';
+import 'package:centers_app/features/exams/presentation/exam_providers.dart';
+import 'package:centers_app/features/exams/presentation/exam_screen.dart';
+import 'package:centers_app/features/exams/presentation/exams_screen.dart';
+import 'package:centers_app/features/exams/presentation/grades_report_screen.dart';
+import 'package:centers_app/features/exams/presentation/student_progress_screen.dart';
 import 'package:centers_app/features/home/presentation/home_screen.dart';
 import 'package:centers_app/features/home/presentation/welcome_screen.dart';
 import 'package:centers_app/features/payments/presentation/account_screen.dart';
@@ -248,6 +253,30 @@ final publicRouterProvider = Provider<GoRouter>((ref) {
         path: AccountingRoutes.mineIn(':id'),
         builder: (context, state) =>
             TeacherReportScreen(centerId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: ExamRoutes.center(':id'),
+        builder: (context, state) =>
+            ExamsScreen(centerId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: ExamRoutes.report(':id'),
+        builder: (context, state) =>
+            GradesReportScreen(centerId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: ExamRoutes.exam(':id'),
+        builder: (context, state) =>
+            ExamScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: ExamRoutes.student(':id'),
+        builder: (context, state) =>
+            StudentProgressScreen(id: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: ExamRoutes.mine,
+        builder: (context, state) => const StudentProgressScreen(),
       ),
     ],
   );

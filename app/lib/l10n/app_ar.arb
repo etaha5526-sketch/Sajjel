@@ -372,7 +372,7 @@
   "permPaymentsVoid": "يلغي دفعات",
   "permReceiptsPrint": "يطبع إيصالات",
   "permAccountingView": "يشوف الحسابات",
-  "permExamsManage": "يدير الامتحانات والدرجات",
+  "permExamsManage": "يشوف الامتحانات والدرجات",
   "permCashboxManage": "يدير الخزنة",
   "permGuardiansManage": "يدير أولياء الأمور",
   "permReportsView": "يشوف التقارير",
@@ -1737,5 +1737,322 @@
   "payoutUndoneDone": "الصرف اتلغى.",
   "columnItem": "البند",
   "columnValue": "القيمة",
-  "allSubjectsTotal": "الإجمالي"
+  "allSubjectsTotal": "الإجمالي",
+  "examsSection": "الامتحانات والدرجات",
+  "noExams": "مفيش امتحانات لسه.",
+  "newExam": "امتحان جديد",
+  "editExam": "تعديل الامتحان",
+  "deleteExam": "مسح الامتحان",
+  "deleteExamBody": "هيتمسح امتحان {title} وكل درجاته ({count}) من عندك وعند السنتر والطلبة.",
+  "@deleteExamBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "examDeleted": "الامتحان اتمسح.",
+  "examTitleLabel": "اسم الامتحان",
+  "examTitleRule": "اكتب اسم من حرفين لـ 80 حرف.",
+  "maxScoreLabel": "الدرجة النهائية",
+  "maxScoreRule": "اكتب رقم من 1 لـ 1000.",
+  "maxScoreLocked": "الدرجة النهائية مينفعش تتغير بعد النشر.",
+  "examDate": "يوم الامتحان: {date}",
+  "@examDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "examConflict": "مينفعش الدرجة النهائية تتغير بعد النشر، أو تبقى أقل من درجة متسجلة.",
+  "examPublished": "اتنشر للطلبة",
+  "examNotPublished": "لسه متنشرش للطلبة",
+  "examNotHeld": "الدرجات تتسجل من يوم الامتحان.",
+  "outOf": "من {max}",
+  "@outOf": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "gradedLine": "{count} درجة · المتوسط {average}",
+  "@gradedLine": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "average": {
+        "type": "String"
+      }
+    }
+  },
+  "gradedNone": "لسه مفيش درجات",
+  "examTotals": "درجات: {graded} · محضروش: {missed} · ناقص: {left}",
+  "@examTotals": {
+    "placeholders": {
+      "graded": {
+        "type": "String"
+      },
+      "missed": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "averageLabel": "المتوسط",
+  "scoreLabel": "الدرجة",
+  "scoreRule": "اكتب درجة من 0 لـ {max}.",
+  "@scoreRule": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "examNumberUnknown": "الرقم ده مش في الامتحان.",
+  "examStudentUnknown": "{name} مش من طلبة الامتحان ده.",
+  "@examStudentUnknown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyScored": "متسجل له: {score}",
+  "@alreadyScored": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "recordGrade": "تسجيل",
+  "didNotSit": "محضرش الامتحان",
+  "noGradeYet": "من غير درجة",
+  "onlyWithoutGrade": "اللي من غير درجة بس",
+  "allGraded": "كل الطلبة ليهم درجات.",
+  "scanGrades": "تسجيل بالكارت",
+  "gradesUnsaved": "{count} درجة لسه بتتحفظ",
+  "@gradesUnsaved": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesFailed": "{count} درجة لسه متحفظتش: {reason}",
+  "@gradesFailed": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesSaved": "كل الدرجات اتحفظت",
+  "gradeRefused": "درجة {name} متسجلتش: {reason}",
+  "@gradeRefused": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "gradeRefusedReason": "السيرفر رفضها. ممكن الطالب ساب المادة أو الامتحان اتنشر من جهاز تاني. حدّث الصفحة.",
+  "leaveUnsavedTitle": "في درجات متحفظتش",
+  "leaveUnsavedBody": "لو خرجت دلوقتي {count} درجة هتضيع.",
+  "@leaveUnsavedBody": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveAnyway": "خروج من غير حفظ",
+  "editGrade": "تعديل الدرجة",
+  "enterGrade": "تسجيل الدرجة",
+  "gradeOf": "درجة {name}",
+  "@gradeOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeGrade": "مسح الدرجة",
+  "removeGradeBody": "درجة {name} ({score}) هتتمسح، والقديمة بتفضل في سجل التعديلات.",
+  "@removeGradeBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "gradePublishedNote": "الطالب شاف درجته. اكتب سبب التعديل، والدرجة القديمة هتفضل في السجل.",
+  "gradeHistory": "سجل تعديلات الدرجة",
+  "gradeHistoryEmpty": "الدرجة متعدلتش.",
+  "gradeFromTo": "من {from} لـ {to}",
+  "@gradeFromTo": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "gradeRemoved": "كانت {from} واتمسحت",
+  "@gradeRemoved": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "publishExam": "نشر الدرجات للطلبة",
+  "publishExamBody": "كل طالب هيشوف درجته وترتيبه بس. بعد النشر أي تعديل في درجة لازم له سبب، والنشر مينفعش يترجع فيه.",
+  "publishExamLeft": "تنبيه: {count} طالب لسه من غير درجة.",
+  "@publishExamLeft": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "publishExamConflict": "اكتب درجات الأول.",
+  "examPublishedDone": "الدرجات اتنشرت للطلبة.",
+  "rankLine": "الترتيب {rank}",
+  "@rankLine": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "rankTied": "الترتيب {rank} مكرر",
+  "@rankTied": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "rankColumn": "الترتيب",
+  "myGrades": "درجاتي",
+  "studentGrades": "درجات الطالب",
+  "noGrades": "مفيش درجات لسه.",
+  "myGradeLegend": "درجاتي",
+  "hisGradeLegend": "درجة الطالب",
+  "averageLegend": "متوسط الامتحان",
+  "progressChart": "مستوى الدرجات من {from} لـ {to}: أول درجة {first} وآخر درجة {last}",
+  "@progressChart": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "betterThanLast": "آخر امتحان أحسن من اللي قبله بـ {percent}",
+  "@betterThanLast": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "worseThanLast": "آخر امتحان أقل من اللي قبله بـ {percent}",
+  "@worseThanLast": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "sameAsLast": "آخر امتحان زي اللي قبله",
+  "examAverageLine": "متوسط الامتحان {average}",
+  "@examAverageLine": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      }
+    }
+  },
+  "columnDate": "التاريخ",
+  "columnPercent": "النسبة",
+  "teacherNotes": "ملاحظات المدرس",
+  "noNotes": "مفيش ملاحظات.",
+  "addNote": "ملاحظة جديدة",
+  "editNote": "تعديل الملاحظة",
+  "deleteNote": "مسح الملاحظة",
+  "deleteNoteBody": "الملاحظة هتختفي من عندك وعند السنتر وعند الطالب لو كان شايفها.",
+  "noteLabel": "الملاحظة",
+  "noteRule": "اكتب من حرفين لـ 1000 حرف.",
+  "noteCenterSees": "السنتر بيشوف كل ملاحظة.",
+  "noteToStudent": "تظهر للطالب",
+  "noteToGuardian": "تتضاف لتقرير ولي الأمر",
+  "noteSeenByStudent": "الطالب شايفها",
+  "noteInReport": "في تقرير ولي الأمر",
+  "gradesReport": "تقرير المستوى",
+  "allTeachers": "كل المدرسين",
+  "reportAverage": "متوسط كل الدرجات",
+  "reportStudents": "عدد الطلبة",
+  "reportExams": "الامتحانات",
+  "reportRange": "الأعلى {best} · الأقل {worst}",
+  "@reportRange": {
+    "placeholders": {
+      "best": {
+        "type": "String"
+      },
+      "worst": {
+        "type": "String"
+      }
+    }
+  },
+  "reportStudentLine": "{graded} امتحان · محضرش {missed}",
+  "@reportStudentLine": {
+    "placeholders": {
+      "graded": {
+        "type": "String"
+      },
+      "missed": {
+        "type": "String"
+      }
+    }
+  },
+  "reportFirst": "ظاهر أول {count} طالب.",
+  "@reportFirst": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesReportEmpty": "مفيش امتحانات في الفترة دي.",
+  "columnExams": "امتحانات",
+  "columnMissed": "محضرش"
 }

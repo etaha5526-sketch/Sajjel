@@ -2,6 +2,7 @@ import 'package:centers_app/core/export/table_export.dart';
 import 'package:centers_app/core/theme/app_colors.dart';
 import 'package:centers_app/core/widgets/form_dialog.dart';
 import 'package:centers_app/features/attendance/domain/attendance_models.dart';
+import 'package:centers_app/features/payments/presentation/payment_providers.dart';
 import 'package:centers_app/features/teachers/presentation/teacher_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -62,6 +63,68 @@ class MonthBar extends StatelessWidget {
           tooltip: l10n.nextMonth,
           icon: const Icon(Icons.chevron_right),
           onPressed: last ? null : () => onChanged(month.plus(1)),
+        ),
+      ],
+    );
+  }
+}
+
+/// A whole month, or any range of days when one is picked.
+typedef Period = ({Month month, DateTimeRange? range});
+
+extension PeriodDays on Period {
+  static String _day(DateTime d) => DateFormat('yyyy-MM-dd', 'en').format(d);
+
+  /// First and last day, `yyyy-MM-dd`.
+  String get from => range == null ? month.first : _day(range!.start);
+  String get to => range == null ? month.last : _day(range!.end);
+}
+
+/// Steps through months, or picks any range of days.
+class PeriodBar extends StatelessWidget {
+  const new({required this.period, required this.onChanged, super.key});
+
+  final Period period;
+  final ValueChanged<Period> onChanged;
+
+  Future<void> _pick(BuildContext context) async {
+    final today = DateTime.parse(centerToday());
+    final range = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(today.year - 5),
+      lastDate: today,
+      initialDateRange: period.range,
+    );
+    if (range != null) onChanged((month: period.month, range: range));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final month = period.month;
+    return Row(
+      children: [
+        Expanded(
+          child: period.range == null
+              ? MonthBar(
+                  month: month,
+                  onChanged: (m) => onChanged((month: m, range: null)),
+                )
+              : Text(
+                  l10n.periodLine(l10n.day(period.from), l10n.day(period.to)),
+                  textAlign: TextAlign.center,
+                ),
+        ),
+        if (period.range != null)
+          IconButton(
+            tooltip: l10n.backToMonth,
+            icon: const Icon(Icons.close),
+            onPressed: () => onChanged((month: month, range: null)),
+          ),
+        IconButton(
+          tooltip: l10n.pickPeriod,
+          icon: const Icon(Icons.date_range),
+          onPressed: () => _pick(context),
         ),
       ],
     );

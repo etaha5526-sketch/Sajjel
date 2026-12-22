@@ -143,3 +143,19 @@ Same method, 500 centers, 50,000 students, 579,052 attendance rows, 266,641 paym
 | احسبلي: pay a teacher | owner | 10.6 | 16.8 | 2446 | 1 | 100 |
 
 - Closed months are read from frozen rows, so balances do not slow down as years pass: the ledger is read from the first open month only.
+
+### Exams and grades — 2026-12-22 (roadmap step 14)
+
+Same method and data. The earlier queries stayed within their budgets.
+
+| Query | Caller | Median ms | Worst ms | Buffers | Rows | Budget ms |
+|---|---|---|---|---|---|---|
+| Student: grade history | student | 3.5 | 11.2 | 143 | 1 | 100 |
+| Exams: list of a center (page of 30) | owner | 4.4 | 10.7 | 232 | 12 | 100 |
+| Exams: list of a teacher (page of 30) | teacher | 2.6 | 8.6 | 124 | 2 | 100 |
+| Exams: sheet with ranks | teacher | 15.7 | 35.3 | 3619 | 1 | 100 |
+| Exams: save one grade | teacher | 5.2 | 14.5 | 263 | 1 | 50 |
+| Exams: save 200 grades | teacher | 78.0 | 121.4 | 14147 | 1 | 300 |
+| Exams: report of a center, 90 days | owner | 23.2 | 36.9 | 9383 | 1 | 500 |
+| Exams: report of a subject, 90 days | teacher | 14.7 | 18.4 | 2893 | 1 | 300 |
+| Notes of a student | owner | 1.3 | 7.1 | 27 | 0 | 100 |

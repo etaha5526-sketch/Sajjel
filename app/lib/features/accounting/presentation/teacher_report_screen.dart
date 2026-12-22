@@ -26,7 +26,6 @@ import 'package:centers_app/features/payments/presentation/payment_providers.dar
 import 'package:centers_app/features/teachers/presentation/teacher_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// "احسبلي": the figures of one teacher for a month or any period. The center
@@ -42,23 +41,9 @@ class TeacherReportScreen extends ConsumerStatefulWidget {
 }
 
 class _TeacherReportState extends ConsumerState<TeacherReportScreen> {
-  Month _month = Month.of(centerToday());
-  DateTimeRange? _range;
+  Period _period = (month: Month.of(centerToday()), range: null);
 
   bool get _self => widget.teacherId == null;
-
-  static String _day(DateTime d) => DateFormat('yyyy-MM-dd', 'en').format(d);
-
-  Future<void> _pickRange() async {
-    final today = DateTime.parse(centerToday());
-    final range = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(today.year - 5),
-      lastDate: today,
-      initialDateRange: _range,
-    );
-    if (range != null && mounted) setState(() => _range = range);
-  }
 
   /// Name and value of every figure, for the screen and the file.
   List<(String, String)> _money(AppLocalizations l10n, Figures f) => [
@@ -80,7 +65,7 @@ class _TeacherReportState extends ConsumerState<TeacherReportScreen> {
     (l10n.presentTimesLabel, '${f.present}'),
   ];
 
-  String _period(AppLocalizations l10n, CalcReport r) =>
+  String _periodText(AppLocalizations l10n, CalcReport r) =>
       l10n.periodLine(l10n.day(r.from), l10n.day(r.to));
 
   ExportTable _table(CalcReport r) {
@@ -88,7 +73,7 @@ class _TeacherReportState extends ConsumerState<TeacherReportScreen> {
     final balance = r.balance;
     return (
       title: l10n.calcFor(r.teacher),
-      subtitle: '${r.center} · ${_period(l10n, r)}',
+      subtitle: '${r.center} · ${_periodText(l10n, r)}',
       headers: [l10n.subjectTitle, l10n.columnItem, l10n.columnValue],
       rows: [
         for (final (label, value) in [
@@ -179,12 +164,11 @@ class _TeacherReportState extends ConsumerState<TeacherReportScreen> {
     if (centerId == null || teacherId == null) {
       return Scaffold(appBar: AppBar(), body: const EmptyView());
     }
-    final range = _range;
     final provider = reportProvider((
       centerId: centerId,
       teacherId: teacherId,
-      from: range == null ? _month.first : _day(range.start),
-      to: range == null ? _month.last : _day(range.end),
+      from: _period.from,
+      to: _period.to,
     ));
     final value = ref.watch(provider);
     final report = switch (value.value) {
@@ -207,33 +191,11 @@ class _TeacherReportState extends ConsumerState<TeacherReportScreen> {
             : l10n.calcFor(report.teacher),
         value: value,
         onRefresh: () => ref.invalidate(provider),
-        actions: [
-          IconButton(
-            tooltip: l10n.pickPeriod,
-            icon: const Icon(Icons.date_range),
-            onPressed: _pickRange,
-          ),
-          if (report != null) ExportMenu(table: () => _table(report)),
-        ],
-        header: range == null
-            ? MonthBar(
-                month: _month,
-                onChanged: (m) => setState(() => _month = m),
-              )
-            : ListTile(
-                title: Text(
-                  l10n.periodLine(
-                    l10n.day(_day(range.start)),
-                    l10n.day(_day(range.end)),
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                trailing: IconButton(
-                  tooltip: l10n.backToMonth,
-                  icon: const Icon(Icons.close),
-                  onPressed: () => setState(() => _range = null),
-                ),
-              ),
+        actions: [if (report != null) ExportMenu(table: () => _table(report))],
+        header: PeriodBar(
+          period: _period,
+          onChanged: (p) => setState(() => _period = p),
+        ),
         builder: (context, r) => [
           if (r.closed) const ClosedNote(),
           if (r.waiting)

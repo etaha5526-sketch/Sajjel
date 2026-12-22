@@ -1,5 +1,6 @@
 import 'package:centers_app/core/result/result.dart';
 import 'package:centers_app/core/widgets/paged_list.dart';
+import 'package:centers_app/features/exams/presentation/exam_providers.dart';
 import 'package:centers_app/features/students/domain/student_models.dart';
 import 'package:centers_app/features/students/domain/student_repository.dart';
 import 'package:centers_app/features/students/presentation/student_providers.dart';
@@ -73,7 +74,10 @@ class _TeacherStudentsState extends ConsumerState<TeacherStudentsScreen> {
                       subjectId: _subject,
                       after: after,
                     ),
-                itemBuilder: (context, s) => StudentTile(s),
+                itemBuilder: (context, s) => StudentTile(
+                  s,
+                  onTap: () => context.push(ExamRoutes.student(s.id)),
+                ),
               ),
             ),
           ],

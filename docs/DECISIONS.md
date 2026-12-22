@@ -227,3 +227,14 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 - `pay_teacher` locks the teacher's row in the center before reading the balance, and uses one request id per dialog. The payout is a cashbox row, so the cashbox (step 15) needs nothing new.
 - The teacher reads through functions only; the policy that let him select `teacher_monthly_stats` is gone, because its rows hold the center's part.
 **Consequences:** A closed month cannot be corrected, only followed by a reversal in the open month.
+
+## ADR-0033 — Exams and grades (2026-12-22)
+**Context:** A teacher enters a hundred papers in one go, often on bad internet. Students may see their own grade and rank only (A82), and a published grade must not change silently (A83).
+**Decision:**
+- Students no longer select `exams`, `exam_results` or `teacher_notes`. `student_exams` and `student_notes` return exactly what they may see; the average is left out on the server.
+- Every change of an entered grade writes a row in `exam_grade_changes` from a trigger, so no path can skip it. The table is append-only.
+- `save_grades` takes up to 500 grades, all or nothing, and repeating it changes nothing. The app makes exam and note ids, so a retry never makes a second one.
+- Typing never waits: `GradeQueue` collects grades for a second and sends up to 100. Without internet it keeps them and tries again; the screen shows how many are not saved and warns before leaving. When the server refuses a batch, the app sends them one by one and names the refused student.
+- The app computes ranks and totals of the open sheet from what it holds, so entering 100 grades loads the sheet once.
+- The chart is `fl_chart` in percent of each exam's maximum, one subject at a time, without animation. The list under it holds every value. A missed exam is left out, not drawn as zero.
+**Consequences:** Unsaved grades live in memory only. The app sends them when it goes to the background, but a phone that dies offline loses them; the paper is still there.

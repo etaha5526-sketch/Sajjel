@@ -73,6 +73,14 @@ Updated every phase. Status: identity, catalog, teachers, enrollments, guardians
 | **R**epudiation | Staff records a payout that the teacher never received | It is recorded under the staff member's name and audited, the teacher sees it in "اللي استلمته", and only the owner can undo it. *Done.* |
 | **I**nformation disclosure | A shared report file shows too much | The teacher's file is built from the figures he was given, so it holds only his share. *Done.* |
 
+### Exams, grades and notes (step 14)
+| Type | Example | Control |
+|---|---|---|
+| **E**levation | A teacher grades another teacher's subject, or staff change a grade | Every write checks that the caller teaches the subject now; nobody else has a write path. *Done (pgTAP).* |
+| **R**epudiation / **T**ampering | A grade is changed after the student saw it | A reason is mandatory, a trigger keeps the old grade, who and when, and publishing cannot be undone. *Done.* |
+| **I**nformation disclosure | A student finds out the others' grades or the average | He reads through `student_exams` only, which returns his row and rank. In a very small group a rank still says something about the others; accepted with A82. *Done (pgTAP).* |
+| **I**nformation disclosure | A private note reaches the student or the wrong staff | Hidden unless the teacher shares it; staff need a permission; the audit log never holds the text. *Done (pgTAP).* |
+
 ## Open risks
 - `IDENTITY_PEPPER` loss or change orphans every login; keep it in the secrets manager and the restore runbook (P1-5).
 - Lockout alerts to owners not yet sent (P1-2).
