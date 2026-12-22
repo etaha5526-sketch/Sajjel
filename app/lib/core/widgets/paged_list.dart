@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:centers_app/core/error/failure.dart';
 import 'package:centers_app/core/result/result.dart';
 import 'package:centers_app/core/widgets/async_result_view.dart';
+import 'package:centers_app/core/widgets/form_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Scrolling list that loads the next page as the end comes near. Give it a
@@ -134,6 +135,7 @@ class _SearchFieldState extends State<SearchField> {
     child: TextField(
       autocorrect: false,
       textInputAction: TextInputAction.search,
+      inputFormatters: const [WesternDigits()],
       decoration: InputDecoration(
         labelText: widget.label,
         prefixIcon: const Icon(Icons.search),

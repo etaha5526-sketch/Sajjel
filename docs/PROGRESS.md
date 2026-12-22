@@ -181,5 +181,26 @@ Follows the 20-step roadmap agreed with the owner; it covers part of the phase p
 - Both dev APKs stopped at the startup check: `dart fix` had removed the two Turnstile defines from `AppEnv.fromDefines` because, without defines, they equal the default value. The parameters are now required, a CI test reads a full define file, and a failed start shows a message with a code instead of a blank screen.
 - `Dev APK` now opens the app on an emulator (`app/tool/launch_check.sh`) before it hands anything over.
 
-## Next: roadmap step 9 — students
-Register, search, edit, activation code, printable card with QR and number (A42), guardians, enrollment.
+## Roadmap step 9 — Students
+
+### Done
+- Migration `20261224090000_students`: search text without Arabic spelling differences, short QR token, staff notes, RPCs to register, edit, search, archive, restore, enroll, import, print cards, scan, and the student's own page.
+- App (`features/students/`): list with search and subject filter, registration with guardian, consent and subject, one-time activation code, student page, cards for printing (ten on an A4 sheet) or sending, import from Excel or CSV with a preview and a list of refused lines, camera scan. Teachers: their students and scan, without phones. Students: card, number, subjects and times.
+- Tests: pgTAP 1,200; function tests 8; app tests for files, PDF, permissions, scanning, printing, import and large text.
+
+### Demo script
+1. Sign in as a center owner and open "الطلبة".
+2. Add a student with a guardian and a subject. Print or send the card.
+3. Open "مسح كارنيه" and scan the card: the student's page opens.
+4. In the menu choose "إضافة طلبة من ملف", pick an .xlsx file with the columns "الاسم" and "التليفون", and add the students.
+5. In the menu choose "طباعة كارنيهات" and print their cards.
+6. Activate the student with the number and code from the card, then sign in as the student.
+
+### Open issues
+| ID | Issue | Owner |
+|---|---|---|
+| S9-1 | Scanning distance, printing and file picking were not tried on a real phone (no device in the cloud). | Owner, with the dev APK |
+| S9-2 | The center's logo is not on the card; there is no logo upload yet. | Later step |
+
+## Next: roadmap step 10 — attendance online
+Sessions from the timetable, attendance by scan (reuse `ScanScreen`) or list, corrections with a reason.

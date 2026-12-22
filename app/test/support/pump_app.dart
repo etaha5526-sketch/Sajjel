@@ -8,6 +8,8 @@ import 'package:centers_app/core/security/platform_security.dart';
 import 'package:centers_app/features/auth/presentation/auth_providers.dart';
 import 'package:centers_app/features/catalog/presentation/catalog_providers.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
+import 'package:centers_app/features/students/presentation/scan_screen.dart';
+import 'package:centers_app/features/students/presentation/student_providers.dart';
 import 'package:centers_app/features/teachers/presentation/teacher_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 import 'fake_auth_repository.dart';
 import 'fake_center.dart';
 import 'fake_security.dart';
+import 'fake_students.dart';
 
 /// Pumps the real app (router, theme, l10n) with a fake auth backend.
 Future<AppLocalizations> pumpApp(
@@ -31,6 +34,7 @@ Future<AppLocalizations> pumpApp(
   PlatformSecurity? platform,
   Biometrics? biometrics,
   FakeCenter? center,
+  FakeStudents? students,
   List<Override> overrides = const [],
 }) async {
   final fake = center ?? FakeCenter();
@@ -69,6 +73,14 @@ Future<AppLocalizations> pumpApp(
           centerRepositoryProvider.overrideWithValue(fake),
           catalogRepositoryProvider.overrideWithValue(fake),
           teacherRepositoryProvider.overrideWithValue(fake),
+          studentRepositoryProvider.overrideWithValue(
+            students ?? FakeStudents(),
+          ),
+          studentFilesProvider.overrideWithValue(
+            (students ?? FakeStudents()).files,
+          ),
+          if (students != null)
+            scannerViewProvider.overrideWithValue(students.scanner),
           ...overrides,
         ],
         child: CentersApp(routerProvider: router),

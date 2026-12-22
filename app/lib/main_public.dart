@@ -5,6 +5,9 @@ import 'package:centers_app/features/catalog/data/supabase_catalog_repository.da
 import 'package:centers_app/features/catalog/presentation/catalog_providers.dart';
 import 'package:centers_app/features/centers/data/supabase_center_repository.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
+import 'package:centers_app/features/students/data/device_files.dart';
+import 'package:centers_app/features/students/data/supabase_student_repository.dart';
+import 'package:centers_app/features/students/presentation/student_providers.dart';
 import 'package:centers_app/features/teachers/data/supabase_teacher_repository.dart';
 import 'package:centers_app/features/teachers/presentation/teacher_providers.dart';
 
@@ -22,5 +25,9 @@ Future<void> main() => bootstrap(
     teacherRepositoryProvider.overrideWithValue(
       SupabaseTeacherRepository(gateway),
     ),
+    studentRepositoryProvider.overrideWithValue(
+      SupabaseStudentRepository(gateway),
+    ),
+    studentFilesProvider.overrideWithValue(const DeviceFiles()),
   ],
 );

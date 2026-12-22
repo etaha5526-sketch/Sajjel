@@ -85,6 +85,17 @@ String auditActionLabel(AppLocalizations l10n, String action) =>
       'student.register' => l10n.auditStudentRegister,
       'student.activate' => l10n.auditStudentActivate,
       'student.update' => l10n.auditStudentUpdate,
+      'student.import' => l10n.auditStudentImport,
+      'student.archive' => l10n.auditStudentArchive,
+      'student.restore' => l10n.auditStudentRestore,
+      'student.cards' || 'student.card_renew' => l10n.auditStudentCards,
+      'enrollment.create' ||
+      'enrollment.move' ||
+      'enrollment.end' => l10n.auditEnrollment,
+      'guardian.create' ||
+      'guardian.update' ||
+      'guardian.remove' => l10n.auditGuardian,
+      'guardian.consent' => l10n.auditConsent,
       'teacher.signup' => l10n.auditTeacherSignup,
       'subject.create' || 'subject.update' => l10n.auditSubjectSave,
       'subject.archive' => l10n.auditSubjectArchive,

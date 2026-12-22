@@ -2,6 +2,7 @@ import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/async_result_view.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
+import 'package:centers_app/features/students/presentation/student_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -19,6 +20,11 @@ class CenterHome extends ConsumerWidget {
       onRetry: () => ref.invalidate(centerAccessProvider),
       builder: (context, access) {
         final sections = [
+          if (access.can(StaffPermission.studentsRead) ||
+              access.can(StaffPermission.studentsWrite)) ...[
+            (Icons.groups, l10n.studentsTitle, StudentRoutes.list),
+            (Icons.qr_code_scanner, l10n.scanCard, StudentRoutes.scan),
+          ],
           (Icons.menu_book, l10n.subjectsTitle, CenterRoutes.subjects),
           (Icons.inventory_2, l10n.packagesTitle, CenterRoutes.packages),
           if (access.can(StaffPermission.teachersInvite))

@@ -4,6 +4,7 @@ import 'package:centers_app/core/result/result.dart';
 import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/data_page.dart';
 import 'package:centers_app/features/catalog/presentation/schedule_text.dart';
+import 'package:centers_app/features/students/presentation/student_providers.dart';
 import 'package:centers_app/features/teachers/domain/teacher_models.dart';
 import 'package:centers_app/features/teachers/presentation/teacher_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
@@ -78,6 +79,12 @@ class TeacherCenterScreen extends ConsumerWidget {
                   null => null,
                 },
               ),
+          ListTile(
+            leading: const Icon(Icons.groups),
+            title: Text(l10n.studentsTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(StudentRoutes.teacher(id)),
+          ),
           SectionTitle(l10n.subjectsTitle),
           if (c.subjects.isEmpty) ListTile(title: Text(l10n.noSubjects)),
           for (final s in c.subjects)

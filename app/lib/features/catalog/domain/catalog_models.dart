@@ -57,6 +57,10 @@ final class ScheduleSlot {
       minutes = j['duration_minutes']! as int;
 
   final String id;
+  static int byWeek(ScheduleSlot a, ScheduleSlot b) => a.weekday != b.weekday
+      ? weekOrder.indexOf(a.weekday) - weekOrder.indexOf(b.weekday)
+      : a.startsAt.compareTo(b.startsAt);
+
   final String? groupId;
 
   /// 0 is Sunday.
@@ -76,11 +80,7 @@ final class Subject {
       prices = jsonList(j['subject_prices'], SubjectPrice.fromJson),
       groups = jsonList(j['subject_groups'], SubjectGroup.fromJson),
       slots = jsonList(j['schedule_slots'], ScheduleSlot.fromJson)
-        ..sort(
-          (a, b) => a.weekday != b.weekday
-              ? weekOrder.indexOf(a.weekday) - weekOrder.indexOf(b.weekday)
-              : a.startsAt.compareTo(b.startsAt),
-        );
+        ..sort(ScheduleSlot.byWeek);
 
   final String id;
   final String name;

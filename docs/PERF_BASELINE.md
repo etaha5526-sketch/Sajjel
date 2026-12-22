@@ -56,3 +56,21 @@ Repeat it (local stack only, resets the local database, about 6 minutes):
 supabase/perf/generate.sh && supabase/perf/measure.py
 ```
 Sessions are generated for the day the script runs, so generate and measure on the same day. CI runs both at a small volume to keep them working.
+
+## Step 9 — students (2026-12-22)
+
+Same data and method. All older queries stay within their budgets (highest: admin dashboard, worst 199 ms of 200).
+
+| Query | Caller | Median ms | Worst ms | Buffers | Rows | Budget ms |
+|---|---|---|---|---|---|---|
+| Students: search by name (RPC) | staff | 2.4 | 7.5 | 104 | 50 | 100 |
+| Students: search by phone, guardian included | staff | 3.4 | 9.9 | 159 | 1 | 100 |
+| Student page (RPC) | staff | 2.2 | 9.6 | 86 | 1 | 100 |
+| Scan a card: staff | staff | 1.0 | 5.1 | 28 | 1 | 50 |
+| Scan a card: teacher | teacher | 2.2 | 9.4 | 94 | 1 | 50 |
+| Student home (RPC) | student | 1.3 | 8.0 | 62 | 1 | 100 |
+| Teacher: search his students | teacher | 5.7 | 14.2 | 2879 | 50 | 100 |
+
+- `import_students`: 100 rows with a guardian each in 47 ms, so 5,000 rows are 50 calls and about 2.5 s of database time.
+- `student_cards`: a page of 50 with new activation codes in 756 ms (each code is hashed). It is a rare action and not a hot path.
+- Reading a 5,000-row file runs in a separate isolate, so the screen stays responsive.

@@ -86,7 +86,6 @@
       }
     }
   },
-  "homeComingSoon": "باقي الأقسام هتظهر هنا قريب.",
   "adminUsesAdminApp": "حساب الإدارة بيشتغل من تطبيق الإدارة بس.",
   "teacherIdLabel": "رقم المدرس (Teacher ID)",
   "teacherIdHint": "ابعت الرقم ده للسنتر عشان يبعتلك دعوة.",
@@ -647,5 +646,233 @@
         "type": "String"
       }
     }
-  }
+  },
+  "addStudent": "إضافة طالب",
+  "editStudent": "تعديل بيانات الطالب",
+  "searchStudentsGuardian": "دوّر بالاسم أو الرقم أو تليفون الطالب أو ولي أمره",
+  "searchNameOrNumber": "دوّر بالاسم أو رقم الطالب",
+  "archivedStudents": "الطلبة المؤرشفين",
+  "currentStudents": "الطلبة الحاليين",
+  "archivedMark": "مؤرشف",
+  "notActivatedYet": "لسه مفعّلش حسابه",
+  "studentPhoneOptional": "تليفون الطالب (اختياري)",
+  "guardianNameOptional": "اسم ولي الأمر (اختياري)",
+  "guardianPhoneLabel": "تليفون ولي الأمر",
+  "relationLabel": "صلة القرابة",
+  "relationFather": "الأب",
+  "relationMother": "الأم",
+  "relationOther": "قريب تاني",
+  "whatsappConsentLabel": "موافقة ولي الأمر على رسائل واتساب",
+  "consentNone": "لسه موافقش",
+  "consentPaper": "موافق بورقة مكتوبة",
+  "consentVerbal": "شفوي",
+  "consentReply": "برد على رسالة",
+  "consentMethodLabel": "قالها إزاي؟",
+  "notesLabel": "ملاحظات",
+  "notesOptional": "ملاحظات (اختياري)",
+  "notesHint": "الطالب والمدرس مش بيشوفوها.",
+  "notesTooLong": "الملاحظات أطول من 500 حرف.",
+  "studentNumberOptional": "رقم الطالب (اختياري)",
+  "studentNumberHint": "سيبه فاضي والرقم هيتحدد لوحده.",
+  "studentNumberTaken": "رقم الطالب ده متاخد.",
+  "subjectLater": "من غير مادة دلوقتي",
+  "chooseSubject": "اختار المادة",
+  "chooseGroup": "اختار المجموعة",
+  "allSubjects": "كل المواد",
+  "activationCodeOnce": "الكود ده بيظهر مرة واحدة. اطبع الكارنيه أو ابعته للطالب دلوقتي.",
+  "printCard": "طباعة الكارنيه",
+  "shareCard": "إرسال الكارنيه",
+  "done": "تمام",
+  "printFailed": "الطباعة منفعتش. جرب تاني.",
+  "newCodeTitle": "كود تفعيل جديد",
+  "newCodeBody": "الطالب لسه مفعّلش حسابه، فالكارنيه هيطلع بكود تفعيل جديد. أي كود قديم معاه هيقف.",
+  "newCodesBody": "كل طالب لسه مفعّلش هياخد كود جديد، والأكواد القديمة هتقف. لازم توزّع الكارنيهات الجديدة.",
+  "continueAction": "كمّل",
+  "renewCard": "كارنيه بدل فاقد",
+  "renewCardBody": "الكارنيه القديم هيقف وميتقريش تاني. اطبع كارنيه جديد بعدها.",
+  "archiveStudent": "أرشفة الطالب",
+  "archiveStudentBody": "{name} هيخرج من كل المواد ومش هيقدر يدخل التطبيق. الحضور والمدفوعات والديون هتفضل محفوظة، وصاحب السنتر يقدر يرجّعه.",
+  "@archiveStudentBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreStudent": "إرجاع الطالب",
+  "restoreStudentBody": "هيرجع بنفس رقمه وحسابه. ضيفه في مواده من جديد.",
+  "studentNoSubjects": "مش متسجل في أي مادة.",
+  "enrollTitle": "تسجيل في مادة",
+  "moveGroup": "نقل لمجموعة تانية",
+  "noSubjectsLeft": "مفيش مواد تانية يتسجل فيها.",
+  "endEnrollment": "إخراج من المادة",
+  "endEnrollmentBody": "{name} هيخرج من {subject}. الحضور والمدفوعات القديمة هتفضل.",
+  "@endEnrollmentBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "noGuardians": "مفيش ولي أمر متسجل.",
+  "addGuardian": "إضافة ولي أمر",
+  "editGuardian": "تعديل ولي الأمر",
+  "removeGuardian": "حذف ولي الأمر",
+  "removeGuardianBody": "{name} هيتشال من بيانات الطالب.",
+  "@removeGuardianBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guardianActions": "خيارات {name}",
+  "@guardianActions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guardianExists": "الرقم ده متسجل للطالب قبل كده.",
+  "primaryGuardian": "ولي الأمر الأساسي",
+  "primaryGuardianHint": "التقارير بتتبعت له.",
+  "newPhoneNeedsConsent": "لو غيّرت الرقم هتحتاج موافقة واتساب جديدة.",
+  "whatsappYes": "موافق على واتساب",
+  "whatsappNo": "من غير موافقة واتساب",
+  "allowWhatsapp": "تسجيل موافقة واتساب",
+  "allowWhatsappBody": "أكّد الموافقة بس لو {name} وافق فعلاً.",
+  "@allowWhatsappBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stopWhatsapp": "إيقاف رسائل واتساب",
+  "stopWhatsappBody": "مش هتتبعت له رسايل تاني لحد ما يوافق من جديد.",
+  "scanCard": "مسح كارنيه",
+  "scanHint": "وجّه الكاميرا على كود الكارنيه.",
+  "cardUnknown": "الكارنيه ده مش لطالب عندك، أو اتعمله بدل فاقد.",
+  "cameraDenied": "التطبيق محتاج إذن الكاميرا. افتح إعدادات الموبايل واسمح بالكاميرا للتطبيق.",
+  "cameraFailed": "الكاميرا مفتحتش. اقفل الصفحة وافتحها تاني.",
+  "torch": "الكشاف",
+  "printCards": "طباعة كارنيهات",
+  "printCardsHint": "10 كارنيهات في كل ورقة A4، بخطوط للقص.",
+  "fromNumber": "من رقم (اختياري)",
+  "toNumber": "إلى رقم (اختياري)",
+  "notActivatedOnly": "اللي لسه مفعّلوش حسابهم بس",
+  "withNewCodes": "بأكواد تفعيل جديدة",
+  "withNewCodesHint": "الأكواد القديمة بتقف. من غيرها الكارنيه بيطلع بالرقم والـQR بس.",
+  "prepareCards": "جهّز واطبع",
+  "cardsReady": "{count} كارنيه جاهز.",
+  "@cardsReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsMore": "لسه في كارنيهات. بعد الطباعة ابدأ من رقم {number}.",
+  "@cardsMore": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "printAgain": "اطبع نفس الكارنيهات تاني",
+  "importStudents": "إضافة طلبة من ملف",
+  "importHint": "ملف Excel (‎.xlsx) أو CSV. أول سطر فيه أسماء الأعمدة: الاسم، الصف، التليفون، ولي الأمر، تليفون ولي الأمر، رقم الطالب، ملاحظات. عمود الاسم بس هو المطلوب.",
+  "chooseFile": "اختار الملف",
+  "fileEmpty": "الملف مفيهوش طلبة.",
+  "fileTooManyRows": "الملف فيه أكتر من {max} طالب. قسّمه على كذا ملف.",
+  "@fileTooManyRows": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "fileNoNameColumn": "مفيش عمود اسمه «الاسم» في أول سطر.",
+  "fileUnreadable": "الملف مش مقروء. احفظه من Excel بصيغة ‎.xlsx وجرب تاني.",
+  "importReady": "{count} طالب جاهز للإضافة.",
+  "@importReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importBad": "{count} سطر فيه مشكلة ومش هيتضاف.",
+  "@importBad": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importStart": "ضيف {count} طالب",
+  "@importStart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importProgress": "{done} من {total}",
+  "@importProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "importAdded": "اتضاف {count} طالب.",
+  "@importAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importExisting": "{count} كانوا متضافين قبل كده.",
+  "@importExisting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importCardsHint": "تقدر تطبع كارنيهاتهم بأكواد التفعيل من «طباعة كارنيهات».",
+  "importBadTitle": "سطور محتاجة تصليح",
+  "importLine": "سطر {line}",
+  "@importLine": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "rowName": "الاسم ناقص أو مش صحيح.",
+  "rowPhone": "تليفون الطالب مش صحيح.",
+  "rowGrade": "الصف أطول من 60 حرف.",
+  "rowGuardian": "اسم ولي الأمر أو تليفونه ناقص أو مش صحيح.",
+  "rowNumber": "رقم الطالب مش صحيح.",
+  "mySubjects": "موادي",
+  "mySubjectsEmpty": "لسه مش متسجل في مواد.",
+  "myCardQr": "كود الكارنيه بتاعك",
+  "auditStudentImport": "إضافة طلبة من ملف",
+  "auditStudentArchive": "أرشفة طالب",
+  "auditStudentRestore": "إرجاع طالب",
+  "auditStudentCards": "إصدار كارنيهات",
+  "auditEnrollment": "تعديل مواد طالب",
+  "auditGuardian": "تعديل ولي أمر",
+  "auditConsent": "تسجيل موافقة ولي أمر"
 }

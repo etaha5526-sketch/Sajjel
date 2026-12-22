@@ -8,6 +8,8 @@ import 'package:centers_app/features/auth/presentation/widgets/account_menu.dart
 import 'package:centers_app/features/auth/presentation/widgets/auth_form.dart';
 import 'package:centers_app/features/centers/presentation/center_home.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
+import 'package:centers_app/features/students/presentation/student_home.dart';
+import 'package:centers_app/features/students/presentation/student_providers.dart';
 import 'package:centers_app/features/teachers/presentation/teacher_home.dart';
 import 'package:centers_app/features/teachers/presentation/teacher_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
@@ -44,7 +46,8 @@ class HomeScreen extends ConsumerWidget {
       onRefresh: () => ref
         ..invalidate(profileProvider)
         ..invalidate(centerAccessProvider)
-        ..invalidate(teacherOverviewProvider),
+        ..invalidate(teacherOverviewProvider)
+        ..invalidate(studentHomeProvider),
       children: [
         AsyncResultView(
           value: ref.watch(profileProvider),
@@ -55,7 +58,7 @@ class HomeScreen extends ConsumerWidget {
         switch (status.role) {
           AppRole.centerOwner || AppRole.centerStaff => const CenterHome(),
           AppRole.teacher => const TeacherHome(),
-          AppRole.student => Text(l10n.homeComingSoon),
+          AppRole.student => const StudentHome(),
           AppRole.platformAdmin => Text(l10n.adminUsesAdminApp),
         },
       ],

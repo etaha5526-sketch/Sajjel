@@ -212,6 +212,26 @@ Deno.test({
       studentNumber = r.body[0].student_number;
       activationCode = r.body[0].activation_code;
       studentId = r.body[0].student_id;
+      const own = await rest('/rest/v1/rpc/student_by_card', staffToken, {
+        p_code: `CP1.${r.body[0].qr_token}`,
+      });
+      assertEquals(own.body[0].student_id, studentId);
+
+      const found = await rest('/rest/v1/rpc/search_students', staffToken, { p_search: 'student one' });
+      assertEquals(found.body.map((s: { id: string }) => s.id), [studentId]);
+      const details = await rest('/rest/v1/rpc/student_details', staffToken, { p_student_id: studentId });
+      assertEquals(details.body.activated, false);
+      // Printing the card replaces the code; the new one activates below.
+      const cards = await rest('/rest/v1/rpc/student_cards', staffToken, {
+        p_from: studentNumber,
+        p_to: studentNumber,
+      });
+      assert(cards.body[0].activation_code !== activationCode);
+      activationCode = cards.body[0].activation_code;
+      const scan = await rest('/rest/v1/rpc/student_by_card', staffToken, {
+        p_code: `CP1.${cards.body[0].qr_token}`,
+      });
+      assertEquals(scan.body[0].student_id, studentId);
 
       const wrong = await call('student-activate', {
         center_code: centerCode,
@@ -237,6 +257,8 @@ Deno.test({
       });
       assertEquals(ok.status, 201);
       assertEquals(claims(ok.body.session.access_token).app_role, 'student');
+      const home = await rest('/rest/v1/rpc/my_student_home', ok.body.session.access_token, {});
+      assertEquals(home.body.center_code, centerCode);
       const again = await call('student-activate', {
         center_code: centerCode,
         student_number: studentNumber,

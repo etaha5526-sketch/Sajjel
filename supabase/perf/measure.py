@@ -50,6 +50,13 @@ QUERIES = [
          on conflict (center_id, session_id, business_date, subject_id, student_id) do nothing"""),
     ("Students list (keyset page of 50)", "w1.1", READ_BUDGET_MS,
      f"select id, student_number, full_name, grade from students where center_id = {C} and student_number > 1500 and deleted_at is null order by student_number limit 50"),
+    ("Students: search by name (RPC)", "w1.1", READ_BUDGET_MS, "select * from search_students('student 19')"),
+    ("Students: search by phone, guardian included", "w1.1", READ_BUDGET_MS, "select * from search_students('0001999')"),
+    ("Student page (RPC)", "w1.1", READ_BUDGET_MS, "select student_details('{student}')"),
+    ("Scan a card: staff", "w1.1", 50, "select * from student_by_card('CP1.{token}')"),
+    ("Scan a card: teacher", "t{tn}", 50, "select * from student_by_card('CP1.{token}')"),
+    ("Student home (RPC)", "su{sn}", READ_BUDGET_MS, "select my_student_home()"),
+    ("Teacher: search his students", "t{tn}", READ_BUDGET_MS, f"select * from my_teaching_students({C}, null, 0, 50, 'student 9')"),
     ("Teacher: his students (RPC)", "t{tn}", READ_BUDGET_MS,
      f"select * from my_teaching_students({C}, null, 1500, 50)"),
     ("Teacher: attendance of one session", "t{tn}", READ_BUDGET_MS,
@@ -106,14 +113,14 @@ def walk(node):
 
 row = psql(f"""
 select s.id, s.subject_id, s.group_id, s.teacher_user_id, st.id, st.student_number - 1000,
-  (select n from generate_series(1, 20000) n where {k("'t' || n")} = s.teacher_user_id), p.id, p.business_date
+  (select n from generate_series(1, 20000) n where {k("'t' || n")} = s.teacher_user_id), p.id, p.business_date, st.qr_token
 from class_sessions s
 join lateral (select st.* from enrollments e join students st on st.id = e.student_id where e.group_id = s.group_id order by student_number limit 1) st on true
 join lateral (select p.* from class_sessions p where p.group_id = s.group_id and p.business_date < s.business_date order by p.business_date desc limit 1) p on true
 where s.center_id = {C} and s.business_date = {TODAY} order by s.id limit 1""").strip().split("|")
-if len(row) != 9:
+if len(row) != 10:
     sys.exit("no data: run generate.sh first (sessions are generated for the day it runs)")
-values = dict(zip(["session", "subject", "group", "teacher", "student", "sn", "tn", "past", "past_date"], row))
+values = dict(zip(["session", "subject", "group", "teacher", "student", "sn", "tn", "past", "past_date", "token"], row))
 
 failed = False
 print("| Query | Caller | Median ms | Worst ms | Buffers | Rows | Budget ms |\n|---|---|---|---|---|---|---|")

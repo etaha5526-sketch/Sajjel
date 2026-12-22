@@ -166,3 +166,15 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 - The timetable is a plan, not history: slots are deleted, not versioned, and an archived subject loses its slots.
 - Numeric fields accept Arabic digits and turn them into 0-9 while typing.
 **Consequences:** The app picks the share to display from the agreement list; amounts paid are always computed by the server. Sessions are created from the timetable in step 10.
+
+## ADR-0028 — Students, cards and scanning (2026-12-22)
+**Context:** Step 9 registers students, prints their cards and lets owners, staff and teachers open a student by scanning (A42).
+**Decision:**
+- The QR holds `CP1.` and a random 16-character token (80 bits), not the student number: a number can be guessed, a token cannot, and it can be replaced when a card is lost. A short code makes large QR squares, which are read from further away.
+- `student_by_card` answers only for a student the caller may see and returns name, number and grade. An unknown card and another center's card look the same.
+- Search has no trigram index. It is always limited to one center, and scanning the largest one (2,000 students) takes 2 to 3 ms; an index would slow down every write.
+- The PDF is built on the phone in a separate isolate with the bundled font. Activation codes are never stored on the server or written to logs; they exist on the new card only.
+- Excel files are read with `archive` and `xml` (small, maintained) because the `excel` package no longer fits our dependencies. The app checks rows with the server's rules before sending; the server checks them again.
+- Rows are sent in chunks of 100. The id of an imported student is derived from the center and the row, so a lost answer is solved by sending the chunk again.
+- `mobile_scanner` ships its barcode model inside the app: it works offline and without Google services, at the price of a larger app.
+**Consequences:** Attendance (step 10), payments (12) and grades (14) reuse `ScanScreen` with their own action after the scan.

@@ -47,6 +47,11 @@ Updated every phase. Status: identity, catalog, teachers, enrollments and guardi
 | **I**nformation disclosure | Admin account opens students' and guardians' data of all centers (A39) | AAL2, read-only RPCs, tables closed, an audit row the center owner sees, private app with screenshot blocking and idle lock. *Done. Accepted by the owner; contracts must tell the centers.* |
 | **E**levation of privilege | Someone else calls `admin-bootstrap` first | No input: login comes from dashboard secrets; without them 404; refused once an admin exists; stubbed after use. *Done.* |
 | **E**levation of privilege | A staff member raises his own permissions, or an owner unlocks an account the platform locked | `set_staff_permissions` and `set_staff_disabled` accept only the owner of that center and only his staff; `disabled_by` protects platform locks; pgTAP role matrix. *Done.* |
+| **S**poofing | A student shows a copy or photo of another student's card | The scan shows name and grade to the person at the door; a lost card is replaced and the old QR stops. A photo cannot be told from a card: accepted. |
+| **I**nformation disclosure | Someone scans a found card or tries tokens | 80-bit random token; `student_by_card` needs a signed-in user of that center and returns name, number and grade only; teachers get their own students only. *Done, pgTAP.* |
+| **I**nformation disclosure | A teacher reads phones, guardians or staff notes | `my_teaching_students` returns number, name and grade; other columns are not granted; pgTAP. *Done.* |
+| **D**enial of service | A prepared spreadsheet unpacks to a huge size | 5 MB file limit, unpacked size, line and column limits, separate isolate. *Done.* |
+| **I**nformation disclosure | Printed or shared card PDFs with activation codes | Codes are single use and expire; printing is audited; the code screen blocks screenshots. The file itself is in the user's hands: accepted. |
 
 ## Open risks
 - `IDENTITY_PEPPER` loss or change orphans every login; keep it in the secrets manager and the restore runbook (P1-5).

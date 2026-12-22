@@ -13,9 +13,16 @@ import 'package:centers_app/features/centers/presentation/center_settings_screen
 import 'package:centers_app/features/centers/presentation/staff_screen.dart';
 import 'package:centers_app/features/home/presentation/home_screen.dart';
 import 'package:centers_app/features/home/presentation/welcome_screen.dart';
+import 'package:centers_app/features/students/presentation/cards_screen.dart';
+import 'package:centers_app/features/students/presentation/import_screen.dart';
+import 'package:centers_app/features/students/presentation/scan_screen.dart';
+import 'package:centers_app/features/students/presentation/student_providers.dart';
+import 'package:centers_app/features/students/presentation/student_screen.dart';
+import 'package:centers_app/features/students/presentation/students_screen.dart';
 import 'package:centers_app/features/teachers/presentation/center_teachers_screen.dart';
 import 'package:centers_app/features/teachers/presentation/teacher_center_screen.dart';
 import 'package:centers_app/features/teachers/presentation/teacher_providers.dart';
+import 'package:centers_app/features/teachers/presentation/teacher_students_screen.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -99,6 +106,38 @@ final publicRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: CenterRoutes.teachers,
         builder: (context, state) => const CenterTeachersScreen(),
+      ),
+      GoRoute(
+        path: StudentRoutes.list,
+        builder: (context, state) => const StudentsScreen(),
+      ),
+      GoRoute(
+        path: StudentRoutes.student(':id'),
+        builder: (context, state) =>
+            StudentScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: StudentRoutes.cards,
+        builder: (context, state) => const CardsScreen(),
+      ),
+      GoRoute(
+        path: StudentRoutes.import,
+        builder: (context, state) => const ImportScreen(),
+      ),
+      GoRoute(
+        path: StudentRoutes.scan,
+        builder: (context, state) => ScanScreen(
+          onStudent: (context, s) => context.push(StudentRoutes.student(s.id)),
+        ),
+      ),
+      GoRoute(
+        path: StudentRoutes.teacherScan,
+        builder: (context, state) => const ScanScreen(onStudent: showStudent),
+      ),
+      GoRoute(
+        path: StudentRoutes.teacher(':id'),
+        builder: (context, state) =>
+            TeacherStudentsScreen(centerId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: TeacherRoutes.center(':id'),
