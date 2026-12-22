@@ -34,6 +34,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle # also keeps Maven Central from rate-limiting us (429)
+          cache-dependency-path: app/android/**/*.gradle*
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}

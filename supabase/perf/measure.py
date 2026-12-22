@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Times the hot queries on the LOCAL stack after generate.sh, as the real roles
+with RLS on, in the largest center (worst case).
+
+Prints a Markdown table. Exits 1 if a hot table is scanned sequentially or a
+query passes its budget. `--plans` also prints every plan.
+Budgets are database time only; the API targets also cover network and PostgREST.
+"""
+import json
+import re
+import statistics
+import subprocess
+import sys
+
+RUNS = 7
+READ_BUDGET_MS = 100  # leaves two thirds of the 300 ms API target
+HOT = {"attendance", "class_sessions", "students", "enrollments", "subscriptions", "payments",
+       "revenue_allocations", "cashbox_transactions", "exam_results", "notification_outbox"}
+
+
+def k(expr):
+    return f"md5({expr})::uuid"
+
+
+C = k("'c1'")
+TODAY = "(now() at time zone 'Africa/Cairo')::date"
+MONTH = f"date_trunc('month', {TODAY})::date"
+
+# name, caller, budget, sql. Callers are keys of generate.sql ({x} = a value looked up below).
+QUERIES = [
+    ("Today's sessions of a center", "w1.1", READ_BUDGET_MS,
+     f"select id, subject_id, group_id, starts_at, status from class_sessions where center_id = {C} and business_date = {TODAY} order by starts_at"),
+    ("Session roster (group of the session)", "w1.1", READ_BUDGET_MS,
+     f"""select s.id, s.student_number, s.full_name from enrollments e join students s on s.center_id = e.center_id and s.id = e.student_id
+         where e.center_id = {C} and e.subject_id = '{{subject}}' and e.group_id = '{{group}}' and e.ended_at is null order by s.student_number"""),
+    ("Scan: student by number", "w1.1", READ_BUDGET_MS,
+     f"select id, full_name, grade from students where center_id = {C} and student_number = 1042"),
+    ("Scan: active subscriptions of a student", "w1.1", READ_BUDGET_MS,
+     f"""select id, kind, subject_id, ends_on, sessions_total, sessions_used, price_piasters, paid_piasters from subscriptions
+         where center_id = {C} and student_id = '{{student}}' and cancelled_at is null and ends_on >= {TODAY}"""),
+    ("Attendance: record one student", "service", 50,
+     f"""insert into attendance (center_id, session_id, business_date, subject_id, student_id, status, method, recorded_at)
+         values ({C}, '{{session}}', {TODAY}, '{{subject}}', '{{student}}', 'present', 'scan', now())
+         on conflict (center_id, session_id, business_date, subject_id, student_id) do nothing"""),
+    ("Attendance: batch of 200 (offline sync)", "service", 150,
+     f"""insert into attendance (center_id, session_id, business_date, subject_id, student_id, status, method, recorded_at)
+         select {C}, '{{session}}', {TODAY}, '{{subject}}', student_id, 'present', 'scan', now()
+         from enrollments where center_id = {C} and subject_id = '{{subject}}' and group_id = '{{group}}' limit 200
+         on conflict (center_id, session_id, business_date, subject_id, student_id) do nothing"""),
+    ("Students list (keyset page of 50)", "w1.1", READ_BUDGET_MS,
+     f"select id, student_number, full_name, grade from students where center_id = {C} and student_number > 1500 and deleted_at is null order by student_number limit 50"),
+    ("Teacher: his students (RPC)", "t{tn}", READ_BUDGET_MS,
+     f"select * from my_teaching_students({C}, null, 1500, 50)"),
+    ("Teacher: attendance of one session", "t{tn}", READ_BUDGET_MS,
+     f"select student_id, status from attendance where center_id = {C} and session_id = '{{past}}' and business_date = '{{past_date}}'"),
+    ("Student home: last 30 attendances", "su{sn}", READ_BUDGET_MS,
+     f"select session_id, subject_id, business_date, status from attendance where center_id = {C} and student_id = '{{student}}' order by business_date desc limit 30"),
+    ("Student: grade history", "su{sn}", READ_BUDGET_MS,
+     f"""select e.title, e.held_on, e.max_score, r.score from exam_results r join exams e on e.id = r.exam_id
+         where r.center_id = {C} and r.student_id = '{{student}}' order by e.held_on"""),
+    ("Payments list (keyset page of 50)", "o1", READ_BUDGET_MS,
+     f"select id, receipt_number, amount_piasters, business_date from payments where center_id = {C} and business_date <= {TODAY} order by business_date desc, id limit 50"),
+    ("احسبلي: money of one teacher, open month", "o1", READ_BUDGET_MS,
+     f"""select subject_id, sum(gross_piasters), sum(teacher_piasters), sum(center_piasters), sum(pending_piasters) from revenue_allocations
+         where center_id = {C} and teacher_user_id = '{{teacher}}' and business_date >= {MONTH} group by subject_id"""),
+    ("احسبلي: attendance of one subject, open month", "o1", READ_BUDGET_MS,
+     f"select count(*) from attendance where center_id = {C} and subject_id = '{{subject}}' and status = 'present' and business_date between {MONTH} and {TODAY}"),
+    ("Unpaid subscriptions (page of 50)", "o1", READ_BUDGET_MS,
+     f"""select id, student_id, price_piasters - paid_piasters from subscriptions
+         where center_id = {C} and cancelled_at is null and paid_piasters < price_piasters order by id limit 50"""),
+    ("Owner dashboard: 30 days of stats", "o1", READ_BUDGET_MS,
+     f"select business_date, present_count, absent_count, collected_piasters from center_daily_stats where center_id = {C} and business_date > {TODAY} - 30 order by 1"),
+    ("Outbox worker: next 100 due", "service", READ_BUDGET_MS,
+     "select id, created_at from notification_outbox where status = 'pending' and next_attempt_at <= now() order by next_attempt_at limit 100 for update skip locked"),
+]
+
+
+def psql(sql):
+    r = subprocess.run(["docker", "exec", "-i", "supabase_db_centers_app", "psql", "-U", "postgres", "-qAtX", "-F", "|",
+                        "-v", "ON_ERROR_STOP=1"], input=sql, capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(r.stderr)
+    return r.stdout
+
+
+def walk(node):
+    yield node
+    for child in node.get("Plans", []):
+        yield from walk(child)
+
+
+row = psql(f"""
+select s.id, s.subject_id, s.group_id, s.teacher_user_id, st.id, st.student_number - 1000,
+  (select n from generate_series(1, 20000) n where {k("'t' || n")} = s.teacher_user_id), p.id, p.business_date
+from class_sessions s
+join lateral (select st.* from enrollments e join students st on st.id = e.student_id where e.group_id = s.group_id order by student_number limit 1) st on true
+join lateral (select p.* from class_sessions p where p.group_id = s.group_id and p.business_date < s.business_date order by p.business_date desc limit 1) p on true
+where s.center_id = {C} and s.business_date = {TODAY} order by s.id limit 1""").strip().split("|")
+if len(row) != 9:
+    sys.exit("no data: run generate.sh first (sessions are generated for the day it runs)")
+values = dict(zip(["session", "subject", "group", "teacher", "student", "sn", "tn", "past", "past_date"], row))
+
+failed = False
+print("| Query | Caller | Median ms | Worst ms | Buffers | Rows | Budget ms |\n|---|---|---|---|---|---|---|")
+for name, caller, budget, sql in QUERIES:
+    caller, sql = caller.format(**values), sql.format(**values)
+    if caller == "service":
+        login = ""
+        label = "server"
+    else:
+        login = (f"select set_config('request.jwt.claims', json_build_object('sub', {k(chr(39) + caller + chr(39))}, "
+                 "'role', 'authenticated', 'aal', 'aal1')::text, true) \\g /dev/null\nset local role authenticated;\n")
+        label = {"w": "staff", "o": "owner", "t": "teacher", "s": "student"}[caller[0]]
+    out = psql(("begin;\n" + login + f"explain (analyze, buffers, format json) {sql};\nrollback;\n") * RUNS)
+    plans = [json.loads(p)[0] for p in re.findall(r"^\[.*?^\]", out, re.S | re.M)]
+    assert len(plans) == RUNS, out
+    ms = [p["Execution Time"] + p["Planning Time"] for p in plans]
+    top = plans[-1]["Plan"]
+    rows = top["Actual Rows"]
+    if top["Node Type"] == "ModifyTable":
+        rows = top.get("Tuples Inserted", rows)
+    scans = {re.sub(r"_y\d{4}m\d\d$", "", n["Relation Name"]) for n in walk(top) if n["Node Type"] == "Seq Scan"} & HOT
+    slow = statistics.median(ms) > budget
+    failed |= bool(scans) or slow
+    note = (" **SEQ SCAN: " + ", ".join(sorted(scans)) + "**" if scans else "") + (" **OVER BUDGET**" if slow else "")
+    print(f"| {name}{note} | {label} | {statistics.median(ms):.1f} | {max(ms):.1f} | "
+          f"{top['Shared Hit Blocks'] + top['Shared Read Blocks']} | {rows:g} | {budget} |")
+    if "--plans" in sys.argv:
+        print(json.dumps(top, indent=1), file=sys.stderr)
+sys.exit(failed)
