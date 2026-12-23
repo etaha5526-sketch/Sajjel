@@ -140,11 +140,15 @@ class FakeStudents implements StudentRepository {
       _change('removeGuardian $id', null);
 
   @override
-  Future<Result<void>> setWhatsappConsent(
-    String guardianId, {
+  Future<Result<void>> setConsent(
+    String guardianId,
+    ConsentChannel channel, {
     required bool granted,
     required ConsentMethod method,
-  }) => _change('consent $guardianId $granted ${method.name}', null);
+  }) => _change(
+    'consent $guardianId ${channel.wire} $granted ${method.name}',
+    null,
+  );
 
   @override
   Future<Result<List<StudentCard>>> cards(CardFilter filter, {int? after}) =>

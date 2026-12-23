@@ -7,6 +7,7 @@ import 'package:centers_app/features/admin/presentation/plans_screens.dart';
 import 'package:centers_app/features/admin/presentation/problems_screen.dart';
 import 'package:centers_app/features/admin/presentation/students_screens.dart';
 import 'package:centers_app/features/admin/presentation/teachers_screen.dart';
+import 'package:centers_app/features/admin/presentation/whatsapp_screen.dart';
 import 'package:centers_app/features/auth/domain/app_role.dart';
 import 'package:centers_app/features/auth/domain/auth_status.dart';
 import 'package:centers_app/features/auth/presentation/auth_providers.dart';
@@ -28,6 +29,7 @@ abstract final class AdminRoutes {
   static const plans = '/plans';
   static const audit = '/audit';
   static const problems = '/problems';
+  static const whatsapp = '/whatsapp';
 
   static String center(String id) => '/centers/$id';
   static String students(String centerId) => '/centers/$centerId/students';
@@ -75,6 +77,10 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AdminRoutes.mfa,
         builder: (context, state) => const AdminMfaScreen(),
+      ),
+      GoRoute(
+        path: AdminRoutes.whatsapp,
+        builder: (context, state) => const WhatsappScreen(),
       ),
       GoRoute(
         path: AdminRoutes.problems,

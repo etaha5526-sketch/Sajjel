@@ -163,7 +163,7 @@ insert into m values
   ('exam_grade_changes',        '{exams.manage,reports.view}',                     false, 1, 0, 0),
   ('teacher_notes',             '{guardians.manage,reports.view}',                 false, 2, 0, 0),
   ('user_notifications',        '{}',                                              false, 1, 0, 0),
-  ('message_templates',         '{guardians.manage}',                              false, 0, 0, 1),
+  ('message_templates',         '{guardians.manage}',                              false, 0, 0, 5),
   ('notification_outbox',       '{guardians.manage}',                              false, 0, 0, 0),
   ('center_daily_stats',        '{reports.view}',                                  false, 0, 0, 0),
   ('subject_daily_stats',       '{reports.view}',                                  false, 1, 0, 0),

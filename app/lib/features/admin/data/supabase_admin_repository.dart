@@ -195,6 +195,34 @@ class SupabaseAdminRepository implements AdminRepository {
   );
 
   @override
+  Future<Result<WhatsappOverview>> whatsapp() => _gateway.rpc(
+    'admin_whatsapp',
+    parse: (data) => WhatsappOverview.fromJson(data! as Json),
+  );
+
+  @override
+  Future<Result<void>> setWhatsapp({required bool enabled, String? centerId}) =>
+      _gateway.rpc(
+        'admin_set_feature',
+        params: {
+          'p_key': 'whatsapp',
+          'p_enabled': enabled,
+          'p_center_id': centerId,
+        },
+        parse: _nothing,
+      );
+
+  @override
+  Future<Result<void>> setTemplateApproved(
+    String id, {
+    required bool approved,
+  }) => _gateway.rpc(
+    'admin_set_template',
+    params: {'p_id': id, 'p_approved': approved},
+    parse: _nothing,
+  );
+
+  @override
   Future<Result<List<AuditEntry>>> audit({
     bool securityOnly = false,
     String? centerId,

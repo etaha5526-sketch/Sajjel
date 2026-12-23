@@ -144,6 +144,12 @@ QUERIES = [
     ("احسبلي: the center's month (RPC)", "o1", READ_BUDGET_MS, "select accounting_month()"),
     ("احسبلي: the teacher's dues (RPC)", "t{tn}", READ_BUDGET_MS, "select my_dues()"),
     ("احسبلي: pay a teacher", "o1", READ_BUDGET_MS, "select pay_teacher('{teacher}', 100, 'cash', gen_random_uuid())"),
+    ("Guardian messages: home (RPC)", "w1.1", READ_BUDGET_MS, "select whatsapp_home()"),
+    ("Guardian messages: log (page of 50)", "w1.1", READ_BUDGET_MS, "select * from message_log()"),
+    ("Guardian messages: not agreed (page of 50)", "w1.1", READ_BUDGET_MS, "select * from consent_list('waiting')"),
+    ("Guardian messages: weekly preview", "w1.1", READ_BUDGET_MS, "select preview_weekly_report('{student}')"),
+    ("Guardian messages: a worker takes 50", "service", 150,
+     "select svc_outbox_claim((select decrypted_secret from vault.decrypted_secrets where name = 'worker_key'), 50)"),
     ("Admin: teachers (page of 30)", "a1", READ_BUDGET_MS, "select * from admin_teachers()"),
     ("Admin: audit log (page of 50)", "a1", READ_BUDGET_MS, "select * from admin_audit()"),
 ]

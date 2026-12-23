@@ -33,6 +33,10 @@ import 'package:centers_app/features/exams/presentation/exam_screen.dart';
 import 'package:centers_app/features/exams/presentation/exams_screen.dart';
 import 'package:centers_app/features/exams/presentation/grades_report_screen.dart';
 import 'package:centers_app/features/exams/presentation/student_progress_screen.dart';
+import 'package:centers_app/features/guardians/domain/message_models.dart';
+import 'package:centers_app/features/guardians/presentation/message_lists.dart';
+import 'package:centers_app/features/guardians/presentation/message_providers.dart';
+import 'package:centers_app/features/guardians/presentation/messages_screen.dart';
 import 'package:centers_app/features/home/presentation/home_screen.dart';
 import 'package:centers_app/features/home/presentation/welcome_screen.dart';
 import 'package:centers_app/features/payments/presentation/account_screen.dart';
@@ -265,6 +269,25 @@ final publicRouterProvider = Provider<GoRouter>((ref) {
         path: DashboardRoutes.center,
         builder: (_, _) => const CenterDashboardScreen(),
       ),
+      GoRoute(
+        path: MessageRoutes.home,
+        builder: (_, _) => const MessagesScreen(),
+      ),
+      GoRoute(
+        path: MessageRoutes.log,
+        builder: (_, _) => const MessageLogScreen(),
+      ),
+      GoRoute(
+        path: MessageRoutes.preview,
+        builder: (_, state) => WeeklyPreviewScreen(
+          studentId: state.uri.queryParameters['student'],
+        ),
+      ),
+      for (final s in ConsentState.values)
+        GoRoute(
+          path: MessageRoutes.consents(s),
+          builder: (_, _) => ConsentsScreen(state: s),
+        ),
       GoRoute(path: CashRoutes.box, builder: (_, _) => const CashboxScreen()),
       GoRoute(
         path: CashRoutes.entries,

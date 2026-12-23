@@ -142,7 +142,7 @@ void main() {
     await _tap(tester, find.byTooltip(l10n.guardianActions('والد الطالب')));
     await _tapText(tester, l10n.allowWhatsapp);
     await _tap(tester, _inDialog(l10n.save));
-    expect(fake.calls.last, 'consent gu1 true paper');
+    expect(fake.calls.last, 'consent gu1 whatsapp true paper');
 
     await _tapText(tester, l10n.addGuardian);
     await tester.enterText(_field(l10n.fullNameLabel), 'الأم');

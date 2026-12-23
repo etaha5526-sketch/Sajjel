@@ -45,8 +45,9 @@ abstract interface class StudentRepository {
     String? id,
   });
   Future<Result<void>> removeGuardian(String id);
-  Future<Result<void>> setWhatsappConsent(
-    String guardianId, {
+  Future<Result<void>> setConsent(
+    String guardianId,
+    ConsentChannel channel, {
     required bool granted,
     required ConsentMethod method,
   });

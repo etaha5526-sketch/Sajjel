@@ -39,6 +39,7 @@ class AdminHomeScreen extends ConsumerWidget {
               (Icons.store_outlined, l10n.adminCenters, AdminRoutes.centers),
               (Icons.school_outlined, l10n.adminTeachers, AdminRoutes.teachers),
               (Icons.sell_outlined, l10n.adminPlans, AdminRoutes.plans),
+              (Icons.forum_outlined, l10n.adminWhatsapp, AdminRoutes.whatsapp),
               (Icons.history, l10n.adminAudit, AdminRoutes.audit),
               (
                 Icons.fact_check_outlined,

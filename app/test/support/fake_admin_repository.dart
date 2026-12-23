@@ -37,6 +37,55 @@ class FakeAdminRepository implements AdminRepository {
     return result;
   }
 
+  bool whatsappOn = false;
+  bool approved = false;
+
+  @override
+  Future<Result<WhatsappOverview>> whatsapp() async => _answer(
+    WhatsappOverview.fromJson({
+      'enabled': whatsappOn,
+      'connected': false,
+      'waiting': 3,
+      'templates': [
+        {
+          'id': 't1',
+          'name': 'guardian_absence_alert',
+          'body': 'السلام عليكم، {{1}} غاب',
+          'approved': approved,
+        },
+      ],
+      'centers': [
+        {
+          'id': 'c1',
+          'name': 'سنتر النور',
+          'sent': 120,
+          'failed': 2,
+          'cost': 9000,
+        },
+      ],
+    }),
+  );
+
+  @override
+  Future<Result<void>> setWhatsapp({
+    required bool enabled,
+    String? centerId,
+  }) async {
+    final result = await _change('whatsapp:$enabled:$centerId');
+    if (result is Ok) whatsappOn = enabled;
+    return result;
+  }
+
+  @override
+  Future<Result<void>> setTemplateApproved(
+    String id, {
+    required bool approved,
+  }) async {
+    final result = await _change('template:$id:$approved');
+    if (result is Ok) this.approved = approved;
+    return result;
+  }
+
   List<Json> problemRows = [];
 
   @override
@@ -98,6 +147,7 @@ class FakeAdminRepository implements AdminRepository {
       'students': 40,
       'active_subscriptions': 90,
       'collected_this_month': 1234500,
+      'whatsapp': whatsappOn,
       'plan': null,
     }),
   );

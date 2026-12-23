@@ -46,6 +46,16 @@ enum ConsentMethod {
   final String wire;
 }
 
+/// What a guardian agreed to. Values match the enum `consent_channel`.
+enum ConsentChannel {
+  whatsapp('whatsapp'),
+  aiCall('ai_call');
+
+  new(this.wire);
+
+  final String wire;
+}
+
 final class Guardian {
   new fromJson(Json j)
     : id = j['id']! as String,
@@ -53,7 +63,8 @@ final class Guardian {
       phone = j['phone']! as String,
       relation = GuardianRelation.parse(j['relation']),
       isPrimary = j['is_primary']! as bool,
-      whatsapp = j['whatsapp']! as bool;
+      whatsapp = j['whatsapp']! as bool,
+      aiCall = j['ai_call'] as bool? ?? false;
 
   final String id;
   final String name;
@@ -63,6 +74,14 @@ final class Guardian {
 
   /// Agreed to WhatsApp messages on this number.
   final bool whatsapp;
+
+  /// Agreed to automated calls on this number.
+  final bool aiCall;
+
+  bool agreed(ConsentChannel channel) => switch (channel) {
+    ConsentChannel.whatsapp => whatsapp,
+    ConsentChannel.aiCall => aiCall,
+  };
 }
 
 final class Enrollment {
@@ -90,6 +109,7 @@ final class StudentDetails {
       notes = j['notes'] as String?,
       activated = j['activated']! as bool,
       archived = j['archived']! as bool,
+      aiCalls = j['ai_calls'] as bool? ?? false,
       guardians = jsonList(j['guardians'], Guardian.fromJson),
       enrollments = jsonList(j['enrollments'], Enrollment.fromJson);
 
@@ -101,6 +121,9 @@ final class StudentDetails {
   final String? notes;
   final bool activated;
   final bool archived;
+
+  /// The automated-calls add-on is on. Until then its consent is not shown.
+  final bool aiCalls;
   final List<Guardian> guardians;
   final List<Enrollment> enrollments;
 }

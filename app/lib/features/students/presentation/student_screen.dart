@@ -6,6 +6,7 @@ import 'package:centers_app/features/attendance/presentation/attendance_provider
 import 'package:centers_app/features/centers/domain/center_models.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
 import 'package:centers_app/features/exams/presentation/exam_providers.dart';
+import 'package:centers_app/features/guardians/presentation/message_providers.dart';
 import 'package:centers_app/features/payments/presentation/payment_providers.dart';
 import 'package:centers_app/features/students/domain/student_models.dart';
 import 'package:centers_app/features/students/presentation/student_forms.dart';
@@ -259,6 +260,8 @@ class StudentScreen extends ConsumerWidget {
                         relationLabel(l10n, g.relation),
                         if (g.isPrimary) l10n.primaryGuardian,
                         if (g.whatsapp) l10n.whatsappYes else l10n.whatsappNo,
+                        if (s.aiCalls)
+                          if (g.aiCall) l10n.aiCallYes else l10n.aiCallNo,
                       ].join(' · '),
                     ),
                   ],
@@ -280,6 +283,19 @@ class StudentScreen extends ConsumerWidget {
                                   : l10n.allowWhatsapp,
                             ),
                           ),
+                          if (s.aiCalls)
+                            PopupMenuItem(
+                              value: () => changeConsent(
+                                context,
+                                ref,
+                                s,
+                                g,
+                                ConsentChannel.aiCall,
+                              ),
+                              child: Text(
+                                g.aiCall ? l10n.stopAiCall : l10n.allowAiCall,
+                              ),
+                            ),
                           PopupMenuItem(
                             value: () => _confirmed(
                               context,
@@ -293,6 +309,13 @@ class StudentScreen extends ConsumerWidget {
                         ],
                       )
                     : null,
+              ),
+            if (!s.archived && canDo(ref, StaffPermission.guardiansManage))
+              ListTile(
+                leading: const Icon(Icons.visibility_outlined),
+                title: Text(l10n.weeklyPreview),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(MessageRoutes.previewOf(id)),
               ),
             if (guardians)
               ListTile(

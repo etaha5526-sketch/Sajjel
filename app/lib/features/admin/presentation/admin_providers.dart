@@ -19,6 +19,11 @@ final FutureProvider<Result<List<JobProblem>>> problemsProvider =
       (ref) => ref.watch(adminRepositoryProvider).problems(),
     );
 
+final FutureProvider<Result<WhatsappOverview>> whatsappProvider =
+    FutureProvider.autoDispose(
+      (ref) => ref.watch(adminRepositoryProvider).whatsapp(),
+    );
+
 final FutureProviderFamily<Result<CenterDetails>, String> centerProvider =
     FutureProvider.autoDispose.family(
       (ref, id) => ref.watch(adminRepositoryProvider).center(id),

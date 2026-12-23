@@ -124,6 +124,7 @@ cd app && flutter run --flavor admin -t lib/main_admin.dart --dart-define-from-f
 | 2026-12-22 | dev | Migration `20261227090000` (step 12) | Applied after CI was green on `5fb95d3`. All fingerprints match the local database, RLS forced everywhere, 0 anon grants or functions; calls without a session answer 401. Security advisors: 0029 (75 RPCs, accepted) and leaked-password protection (paid plan). |
 | 2026-12-22 | dev | Migration `20261228090000` (step 13) | Applied after CI was green on `30e9cf7`. All fingerprints match the local database, RLS forced everywhere, 0 anon grants or functions, 6 cron jobs; calls without a session answer 401. Security advisors: 0029 (81 RPCs, accepted), leaked-password protection (paid plan), and three accepted ones in the unexposed `private` schema: `job_problems` has RLS and no policy on purpose, and the two nightly procedures cannot carry `set search_path` because they commit per center (every name in them is qualified, only the owner may run them). |
 | 2026-12-22 | dev | Migration `20261229090000` (step 14) | Applied after CI was green on `f275d42`. All fingerprints match the local database, 56 triggers, RLS forced everywhere, 0 anon grants or functions, 6 cron jobs; calls without a session answer 401. Security advisors as before (0029 now 93 RPCs, accepted). |
+| 2026-12-23 | dev | Migrations `20261230090000` (step 15) and `20261231090000` (step 16) | Applied after CI was green on `21dd2bb` and `6ffa5e1`. All fingerprints match the local database, 62 triggers, 8 cron jobs, RLS forced on every public table, 0 anon grants or functions; calls without a session answer 401. Security advisors as before (0029 now 105 RPCs, accepted), plus `stats_dirty` without a policy and two more nightly procedures, accepted for the same reasons. |
 
 ## Roadmap step 2 — Catalog, teachers, enrollments, guardians (database)
 
@@ -274,7 +275,7 @@ Follows the 20-step roadmap agreed with the owner; it covers part of the phase p
 | ID | Issue | Owner |
 |---|---|---|
 | S12-1 | Sending and printing receipts was not tried on a real phone. | Owner, with the dev APK |
-| S12-2 | Dues and renewals send no WhatsApp message. | Step 17 |
+| S12-2 | ~~Dues and renewals send no WhatsApp message.~~ Done in step 17 for ending and ended subscriptions. | — |
 
 ## Roadmap step 13 — Accounting and "احسبلي"
 
@@ -320,7 +321,7 @@ Follows the 20-step roadmap agreed with the owner; it covers part of the phase p
 ### Open issues
 | ID | Issue | Owner |
 |---|---|---|
-| S14-1 | Notes marked for the guardian report wait for the report itself. | Step 17 |
+| S14-1 | ~~Notes marked for the guardian report wait for the report itself.~~ Done in step 17. | — |
 | S14-2 | Card scanning for grades was not tried on a real phone. | Owner, with the dev APK |
 
 ## Roadmap step 15 — Cashbox and financial reports
@@ -364,5 +365,30 @@ Follows the 20-step roadmap agreed with the owner; it covers part of the phase p
 ### Open issues
 None new.
 
-## Next: roadmap step 17 — guardian follow-up and WhatsApp
-The owner has given the go-ahead for steps 16 to 18, one at a time, without questions; every choice made is in ASSUMPTIONS.md.
+## Roadmap step 17 — Guardian follow-up and WhatsApp
+
+### Done
+- Migration `20270101090000_guardian_messages`: message texts, queue with a key per message, weekly reports, absence and subscription alerts, quiet hours, per-center speed limit, delivery states, stop word, price per message, switches (ADR-0036, A94–A103).
+- Edge Functions `whatsapp-worker` and `whatsapp-webhook`; `VoiceCallProvider` as an interface only.
+- App: the center's message page (switches, consents, figures, log with "send again", preview), preview on the student's page; the admin's WhatsApp page and a switch per center. Consent to automated calls is built and hidden behind its flag.
+- Tests: pgTAP 2,252; Edge unit and contract tests; `test-whatsapp.sh` in CI (parallel workers, one killed, refusals, lost answers); 20,250 messages in 28 s without a double.
+- Speed: `docs/PERF_BASELINE.md`.
+
+### Demo script
+1. Sign in as the owner and open "رسايل أولياء الأمور": it says the service is off, and shows who agreed.
+2. Tap "لسه موافقوش", open a student and record the guardian's consent.
+3. Open "شكل التقرير الأسبوعي": the message as it would leave now.
+4. Run the whole path without Meta:
+```bash
+supabase/scripts/test-whatsapp.sh
+```
+5. In the admin app open "رسايل الواتساب": texts to register at Meta, and the platform switch.
+
+### Open issues
+| ID | Issue | Owner |
+|---|---|---|
+| S17-1 | No real message was ever sent: it needs Meta's WhatsApp Business account, the approved texts and the secrets (RUNBOOK, WhatsApp). | Owner |
+| S17-2 | Check the Graph API version (`WHATSAPP_API_VERSION`) in Meta's changelog before the first message; Meta's site cannot be reached from the build machine. | Dev, with S17-1 |
+
+## Next: roadmap step 18 — platform billing
+The owner has given the go-ahead for steps 16 to 18, one at a time, without questions; every choice made is in ASSUMPTIONS.md. Stop after step 18: steps 19 and 20 need the owner.

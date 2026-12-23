@@ -88,6 +88,8 @@ jobs:
         run: supabase/scripts/test-attendance-concurrency.sh
       - name: Edge Function contract tests (resets the DB, then runs every flow end to end)
         run: supabase/scripts/test-functions.sh
+      - name: Guardian messages end to end (parallel workers, a killed worker, lost answers; resets the DB)
+        run: supabase/scripts/test-whatsapp.sh
       - name: Synthetic data and hot queries still work (small volume)
         run: supabase/perf/generate.sh 20 2000 10 && supabase/perf/measure.py --small
       - name: Stop
@@ -109,7 +111,7 @@ jobs:
           deno fmt --check . ../scripts
           deno lint
           deno check */index.ts _shared/*.ts tests/*.ts ../scripts/*.ts
-          deno test --allow-env tests/shared_test.ts
+          deno test --allow-env tests/shared_test.ts tests/whatsapp_test.ts
 
   security:
     name: Security (secrets, dependencies, SAST)

@@ -78,6 +78,7 @@ final class CenterDetails {
       collectedThisMonth = Money.fromPiasters(
         j['collected_this_month']! as int,
       ),
+      whatsapp = j['whatsapp'] as bool? ?? false,
       planId = (j['plan'] as Json?)?['plan_id'] as String?,
       planName = (j['plan'] as Json?)?['name'] as String?,
       discountBp = (j['plan'] as Json?)?['discount_bp'] as int? ?? 0;
@@ -90,6 +91,9 @@ final class CenterDetails {
   final int students;
   final int activeSubscriptions;
   final Money collectedThisMonth;
+
+  /// Has the WhatsApp add-on.
+  final bool whatsapp;
   final String? planId;
   final String? planName;
   final int discountBp;
@@ -257,4 +261,51 @@ final class JobProblem {
 
   /// Technical, in English.
   final String detail;
+}
+
+/// One of the texts registered at WhatsApp.
+final class MessageTemplate {
+  new fromJson(Json j)
+    : id = j['id']! as String,
+      name = j['name']! as String,
+      body = j['body']! as String,
+      approved = j['approved']! as bool;
+
+  final String id;
+  final String name;
+  final String body;
+  final bool approved;
+}
+
+/// A center with the add-on, and its messages this month.
+final class WhatsappCenter {
+  new fromJson(Json j)
+    : id = j['id']! as String,
+      name = j['name']! as String,
+      sent = j['sent']! as int,
+      failed = j['failed']! as int,
+      cost = Money.fromPiasters(j['cost']! as int);
+
+  final String id;
+  final String name;
+  final int sent;
+  final int failed;
+  final Money cost;
+}
+
+final class WhatsappOverview {
+  new fromJson(Json j)
+    : enabled = j['enabled']! as bool,
+      connected = j['connected']! as bool,
+      waiting = j['waiting']! as int,
+      templates = jsonList(j['templates'], MessageTemplate.fromJson),
+      centers = jsonList(j['centers'], WhatsappCenter.fromJson);
+
+  final bool enabled;
+
+  /// The database knows where to wake the sender.
+  final bool connected;
+  final int waiting;
+  final List<MessageTemplate> templates;
+  final List<WhatsappCenter> centers;
 }

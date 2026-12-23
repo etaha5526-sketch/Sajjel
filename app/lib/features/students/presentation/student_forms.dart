@@ -446,21 +446,29 @@ Future<void> editGuardian(
   if (saved != null) studentChanged(ref, s.id);
 }
 
-/// Records that the guardian agreed to WhatsApp messages, or stopped them.
+/// Records that the guardian agreed to messages or calls, or stopped them.
 Future<void> changeConsent(
   BuildContext context,
   WidgetRef ref,
   StudentDetails s,
-  Guardian g,
-) async {
+  Guardian g, [
+  ConsentChannel channel = ConsentChannel.whatsapp,
+]) async {
   final l10n = AppLocalizations.of(context);
-  var method = g.whatsapp ? ConsentMethod.verbal : ConsentMethod.paper;
+  final agreed = g.agreed(channel);
+  final calls = channel == ConsentChannel.aiCall;
+  final allow = calls ? l10n.allowAiCall : l10n.allowWhatsapp;
+  final stop = calls ? l10n.stopAiCall : l10n.stopWhatsapp;
+  var method = agreed ? ConsentMethod.verbal : ConsentMethod.paper;
   final saved = await showFormDialog<void>(
     context,
-    title: g.whatsapp ? l10n.stopWhatsapp : l10n.allowWhatsapp,
-    action: g.whatsapp ? l10n.stopWhatsapp : l10n.save,
+    title: agreed ? stop : allow,
+    action: agreed ? stop : l10n.save,
     fields: (_) => [
-      Text(g.whatsapp ? l10n.stopWhatsappBody : l10n.allowWhatsappBody(g.name)),
+      if (!agreed)
+        Text(l10n.allowWhatsappBody(g.name))
+      else if (!calls)
+        Text(l10n.stopWhatsappBody),
       _Pick<ConsentMethod>(
         label: l10n.consentMethodLabel,
         value: method,
@@ -472,7 +480,7 @@ Future<void> changeConsent(
     ],
     save: () => ref
         .read(studentRepositoryProvider)
-        .setWhatsappConsent(g.id, granted: !g.whatsapp, method: method),
+        .setConsent(g.id, channel, granted: !agreed, method: method),
   );
   if (saved != null) studentChanged(ref, s.id);
 }

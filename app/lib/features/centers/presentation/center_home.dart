@@ -8,6 +8,7 @@ import 'package:centers_app/features/centers/domain/center_models.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
 import 'package:centers_app/features/dashboards/presentation/dashboard_providers.dart';
 import 'package:centers_app/features/exams/presentation/exam_providers.dart';
+import 'package:centers_app/features/guardians/presentation/message_providers.dart';
 import 'package:centers_app/features/payments/presentation/payment_providers.dart';
 import 'package:centers_app/features/students/presentation/student_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
@@ -64,6 +65,8 @@ class CenterHome extends ConsumerWidget {
             (Icons.calculate, l10n.accountsTitle, AccountingRoutes.center),
           if (access.can(StaffPermission.cashboxManage))
             (Icons.point_of_sale, l10n.cashboxTitle, CashRoutes.box),
+          if (access.can(StaffPermission.guardiansManage))
+            (Icons.forum, l10n.guardianMessages, MessageRoutes.home),
           (Icons.menu_book, l10n.subjectsTitle, CenterRoutes.subjects),
           (Icons.inventory_2, l10n.packagesTitle, CenterRoutes.packages),
           if (access.can(StaffPermission.teachersInvite))

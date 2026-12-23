@@ -187,3 +187,18 @@ Same method and data. The marks for the rollup did not slow down recording atten
 | Teacher dashboard (RPC) | teacher | 30.2 | 61.3 | 6455 | 1 | 100 |
 | Admin: dashboard (all centers) | admin | 174.3 | 197.4 | 129762 | 1 | 200 |
 | Money: students to renew (page of 50) | staff | 57.7 | 187.6 | 9393 | 50 | 100 |
+
+### Guardian messages — 2026-12-23 (roadmap step 17)
+
+Same method and data, with the WhatsApp add-on on in every center, so ending a session also queues its absence alerts (it was 24 ms without). That happens once per session and stays under its budget; without the add-on nothing is added.
+
+| Query | Caller | Median ms | Worst ms | Buffers | Rows | Budget ms |
+|---|---|---|---|---|---|---|
+| Attendance: close a session | staff | 71.0 | 109.1 | 38024 | 1 | 150 |
+| Guardian messages: home (RPC) | staff | 39.8 | 46.9 | 12833 | 1 | 100 |
+| Guardian messages: log (page of 50) | staff | 2.5 | 10.7 | 233 | 50 | 100 |
+| Guardian messages: not agreed (page of 50) | staff | 6.4 | 12.9 | 2935 | 50 | 100 |
+| Guardian messages: weekly preview | staff | 5.1 | 17.0 | 222 | 1 | 100 |
+| Guardian messages: a worker takes 50 | server | 59.8 | 97.5 | 10346 | 1 | 150 |
+
+Queuing 20,250 weekly reports of 100 centers takes 2.0 s. Two workers (one killed on the way) sent them in 28 s to a stand-in that answers after 40 ms, 1 in 32 refused once and 1 in 256 answers lost: none arrived twice, and the cost of the log equals the number of messages times the price.

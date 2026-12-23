@@ -257,3 +257,15 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 - One RPC per home. The app shows the answer kept in the encrypted store first, then the fresh one, and says when figures are old. Only the last period looked at is kept.
 - The renewals list became one set-based query (8 times fewer pages read), shared by the screen, the dashboard and later the reminders.
 **Consequences:** A correction older than yesterday reaches the dashboard within five minutes.
+
+## ADR-0036 — Guardian messages: a queue in the database, a small sender (2026-12-23)
+**Context:** 20,000 weekly reports leave in the same hour. None may go to somebody who did not agree, and none twice, also when a worker dies half way.
+**Decision:**
+- The database decides everything: who, what, when, whether it may still leave, and the price. The Edge Function `whatsapp-worker` only passes on what `svc_outbox_claim` hands it and reports back. Several can run at once (`for update skip locked`, a center's rate row is locked, 300 messages a minute per center).
+- A key per message (`kind : session, subscription or period : student : guardian`) in an unpartitioned table makes queuing it twice impossible.
+- WhatsApp has no idempotency key. So a message without a clear answer (connection lost, a gateway error without Meta's own code, a worker killed) is marked "unknown result" and is only repeated by a person. We prefer a missing report to a double one. Our id travels with the message, so its delivery notice still finds it.
+- `pg_cron` queues every five minutes and wakes the worker every minute through `pg_net`, only when something waits. The call carries a key made by the database in Vault; the function has the secret key of the project but the claim is refused without that worker key.
+- The webhook trusts nothing before Meta's signature over the raw body is checked. It reads delivery states and "stop"; nothing else is stored.
+- Texts are templates in `message_templates`; the values are cleaned and cut in SQL to WhatsApp's limits, so preview and message are the same code.
+- `VoiceCallProvider` is an interface only. The consent for calls shows only while the `ai_calls` flag is on, and no function can switch that on (CLAUDE.md §13).
+**Consequences:** `supabase/scripts/test-whatsapp.sh` proves it in CI with a stand-in for Meta. The Graph API version is a setting (`WHATSAPP_API_VERSION`) and must be checked against Meta's changelog before the first real message.

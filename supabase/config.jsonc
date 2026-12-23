@@ -467,7 +467,10 @@
     "account-reset-password": { "verify_jwt": false },
     "admin-create-center": { "verify_jwt": false },
     "admin-bootstrap": { "verify_jwt": false },
-    "owner-create-staff": { "verify_jwt": false }
+    "owner-create-staff": { "verify_jwt": false },
+    // Called by the database (worker key) and by Meta (signature), never by the app.
+    "whatsapp-worker": { "verify_jwt": false },
+    "whatsapp-webhook": { "verify_jwt": false }
   },
   "edge_runtime": {
     "enabled": true,

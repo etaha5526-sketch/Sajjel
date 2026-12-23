@@ -50,6 +50,45 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  testWidgets('WhatsApp: approving a text and switching the service on', (
+    tester,
+  ) async {
+    final admin = FakeAdminRepository();
+    final l10n = await _open(tester, admin, route: AdminRoutes.whatsapp);
+    expect(find.text(l10n.adminWhatsappNotLinked), findsOneWidget);
+    await tester.scrollUntilVisible(find.text(l10n.templateApproved), 200);
+    await _tap(tester, find.text(l10n.templateApproved));
+    await _tap(
+      tester,
+      find.widgetWithText(FilledButton, l10n.templateApproved),
+    );
+    expect(admin.calls.last, 'template:t1:true');
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
+    await tester.pumpAndSettle();
+
+    await _tap(tester, find.text(l10n.adminWhatsappSwitch));
+    expect(find.text(l10n.adminWhatsappStartBody), findsOneWidget);
+    await _tap(tester, find.text(l10n.cancel));
+    expect(admin.whatsappOn, isFalse);
+    await _tap(tester, find.text(l10n.adminWhatsappSwitch));
+    await _tap(
+      tester,
+      find.widgetWithText(FilledButton, l10n.adminWhatsappStart),
+    );
+    expect(admin.calls.last, 'whatsapp:true:null');
+  });
+
+  testWidgets('WhatsApp for one center', (tester) async {
+    final admin = FakeAdminRepository();
+    final l10n = await _open(tester, admin, route: AdminRoutes.center('c1'));
+    await _tap(
+      tester,
+      find.widgetWithText(SwitchListTile, l10n.centerWhatsapp),
+    );
+    await _tap(tester, find.widgetWithText(FilledButton, l10n.continueAction));
+    expect(admin.calls.last, 'whatsapp:true:c1');
+  });
+
   testWidgets('what the nightly jobs found', (tester) async {
     final admin = FakeAdminRepository()
       ..problemRows = [

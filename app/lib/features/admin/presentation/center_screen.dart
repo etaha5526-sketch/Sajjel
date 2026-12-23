@@ -74,6 +74,28 @@ class _Body extends ConsumerWidget {
     if (reportResult(context, result, l10n.saved)) reload();
   }
 
+  Future<void> _whatsapp(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool on,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final sure = await confirmAction(
+      context,
+      title: l10n.centerWhatsapp,
+      body: on
+          ? l10n.centerWhatsappStartBody(center.name)
+          : l10n.centerWhatsappStopBody(center.name),
+      action: l10n.continueAction,
+    );
+    if (!sure || !context.mounted) return;
+    final result = await ref
+        .read(adminRepositoryProvider)
+        .setWhatsapp(enabled: on, centerId: center.id);
+    if (!context.mounted) return;
+    if (reportResult(context, result, l10n.saved)) reload();
+  }
+
   Future<void> _plan(BuildContext context) async {
     final changed = await showDialog<bool>(
       context: context,
@@ -133,6 +155,12 @@ class _Body extends ConsumerWidget {
               : null,
           trailing: const Icon(Icons.edit_outlined),
           onTap: () => _plan(context),
+        ),
+        SwitchListTile(
+          secondary: const Icon(Icons.forum_outlined),
+          title: Text(l10n.centerWhatsapp),
+          value: center.whatsapp,
+          onChanged: (on) => _whatsapp(context, ref, on: on),
         ),
         ListTile(
           leading: const Icon(Icons.history),

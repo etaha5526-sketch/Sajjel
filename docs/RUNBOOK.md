@@ -42,6 +42,10 @@ Edge Function unit + end-to-end contract tests (resets the local DB):
 ```bash
 supabase/scripts/test-functions.sh
 ```
+Guardian messages end to end with a stand-in for Meta (resets the local DB; `100 225` sends 20,250):
+```bash
+supabase/scripts/test-whatsapp.sh
+```
 
 ## First admin (once per environment)
 Run from a trusted machine; the password is read from `ADMIN_PASSWORD` or prompted, never typed on the command line. A second run is refused.
@@ -66,6 +70,22 @@ Run the workflow `Dev APK` by hand with a fresh RSA public key. It puts the APKs
 | `TURNSTILE_SECRET_KEY` | Required outside `local`; signup/activation fail closed without it. **dev only** uses Cloudflare's official always-pass test secret until the app has the widget (P1-1); staging/prod need a real key. |
 | `APP_ENV` | `dev` or `staging`. Anything else, or missing, on a hosted project means `prod`. `local` is decided only by a local Supabase URL (ADR-0017). |
 | `ALLOWED_ORIGINS` | Comma-separated web origins for CORS; empty for mobile-only. |
+
+## WhatsApp (per environment)
+Nothing is sent until every step is done.
+1. In Meta Business: create a WhatsApp Business app and phone number, verify the business, and make a permanent token of a system user with `whatsapp_business_messaging` only.
+2. Check the current Graph API version in Meta's changelog. If it is not the default in `_shared/whatsapp.ts`, set `WHATSAPP_API_VERSION`.
+3. Set the Edge Function secrets `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET` and `WHATSAPP_VERIFY_TOKEN` (any long random text).
+4. In the Meta app, set the webhook to `https://<project>.supabase.co/functions/v1/whatsapp-webhook` with the same verify token, and subscribe to `messages`.
+5. Register the four texts of the admin app's WhatsApp page as templates: same name, language Arabic, category Utility.
+6. Tell the database where the worker lives (SQL editor, once):
+```sql
+select vault.create_secret('https://<project>.supabase.co', 'project_url');
+```
+7. In the admin app, open "رسايل الواتساب", mark each text once Meta shows it as approved, switch the service on, then switch it on for each center.
+
+**It stops sending:** look at the function's log, at `job_problems` (admin app, "مشاكل المراجعة الليلية") and at the failures in the message log. Code 190 is an expired token, 130429 is Meta's rate limit. Switching the platform off in the admin app stops everything at once.
+**Changing the worker key:** update the Vault secret `worker_key`; both sides read it from there.
 
 ## Environments
 Separate Supabase projects for `dev`, `staging`, `prod`. Real data never leaves prod.

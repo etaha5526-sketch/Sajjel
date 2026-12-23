@@ -436,6 +436,23 @@ Deno.test({
       assertEquals(l.status, 401);
     });
 
+    await t.step('guardian messages: only the database and Meta may call', async () => {
+      const post = (name: string, headers: Record<string, string>, body = '{}') =>
+        fetch(`${API}/functions/v1/${name}`, { method: 'POST', headers, body }).then(async (r) => {
+          await r.body?.cancel();
+          return r.status;
+        });
+      assertEquals(await post('whatsapp-worker', {}), 403);
+      assertEquals(await post('whatsapp-worker', { 'x-worker-key': 'a'.repeat(64) }), 403);
+      assertEquals(await post('whatsapp-webhook', {}), 401);
+      assertEquals(await post('whatsapp-webhook', { 'x-hub-signature-256': `sha256=${'0'.repeat(64)}` }), 401);
+      const confirm = await fetch(
+        `${API}/functions/v1/whatsapp-webhook?hub.mode=subscribe&hub.verify_token=&hub.challenge=1`,
+      );
+      await confirm.body?.cancel();
+      assertEquals(confirm.status, 403);
+    });
+
     await t.step('method and payload guards', async () => {
       const get = await call('auth-login', undefined, undefined, 'GET');
       assertEquals(get.status, 405);

@@ -2390,5 +2390,177 @@
   },
   "lastGrades": "آخر الدرجات",
   "jobProblems": "مشاكل المراجعة الليلية",
-  "noJobProblems": "المراجعة الليلية ملقتش أي مشكلة في آخر 30 يوم."
+  "noJobProblems": "المراجعة الليلية ملقتش أي مشكلة في آخر 30 يوم.",
+  "guardianMessages": "رسايل أولياء الأمور",
+  "whatsappOff": "خدمة الواتساب مش شغالة لسه",
+  "whatsappOffBody": "دي خدمة إضافية بيشغّلها مدير المنصة. تقدر من دلوقتي تضيف موافقات أولياء الأمور وتشوف شكل التقرير.",
+  "whatsappNotReady": "في رسايل لسه مستنية موافقة واتساب عليها، ومش هتتبعت قبلها.",
+  "messagePrice": "سعر الرسالة",
+  "whatGetsSent": "إيه اللي بيتبعت",
+  "weeklyReportSwitch": "تقرير أسبوعي",
+  "weeklyReportWhen": "كل {day} الساعة {time}. المعاد بيتغير من إعدادات السنتر.",
+  "@weeklyReportWhen": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "absenceSwitch": "تنبيه بالغياب",
+  "absenceSwitchHint": "بيتبعت بعد قفل الحصة بعشر دقايق.",
+  "endingSwitch": "تنبيه بالاشتراك",
+  "endingSwitchHint": "مرة لما الاشتراك يقرب يخلص ومرة لما يخلص.",
+  "quietHours": "مفيش رسايل بتتبعت من 10 بالليل لـ 9 الصبح.",
+  "consentsTitle": "موافقات أولياء الأمور",
+  "consentsHint": "الرسايل بتروح للي وافق بس.",
+  "consentAgreed": "وافقوا",
+  "consentWaiting": "لسه موافقوش",
+  "consentNoGuardian": "من غير ولي أمر",
+  "studentsNumber": "{count, plural, =0{مفيش طلبة} =1{طالب واحد} =2{طالبين} few{{count} طلبة} other{{count} طالب}}",
+  "@studentsNumber": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nobodyHere": "مفيش طلبة هنا.",
+  "guardianStopped": "وقّف الرسايل يوم {day}",
+  "@guardianStopped": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "messagesThisMonth": "رسايل الشهر ده",
+  "messagesSent": "اتبعتت",
+  "messagesDelivered": "وصلت",
+  "messagesFailed": "فشلت",
+  "messagesWaiting": "مستنية",
+  "messagesSkipped": "اتلغت",
+  "messagesCost": "التكلفة",
+  "messageLog": "سجل الرسايل",
+  "noMessages": "مفيش رسايل هنا.",
+  "kindWeekly": "تقرير أسبوعي",
+  "kindAbsence": "غياب",
+  "kindEnding": "اشتراك قرب يخلص",
+  "kindExpired": "اشتراك خلص",
+  "statusWaiting": "مستنية تتبعت",
+  "statusSent": "اتبعتت",
+  "statusDelivered": "وصلت",
+  "statusRead": "اتقرت",
+  "statusFailed": "فشلت: {why}",
+  "@statusFailed": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "statusSkipped": "ماتبعتتش: {why}",
+  "@statusSkipped": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "toGuardian": "لـ {name}",
+  "@toGuardian": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "whyBadNumber": "رقم ولي الأمر مش رقم موبايل صحيح",
+  "whyNoWhatsapp": "الرقم مش عليه واتساب أو مش بيستقبل رسايل",
+  "whyUnknown": "مش مؤكد وصلت ولا لأ: واتساب ماردش",
+  "whyNoConsent": "مفيش موافقة من ولي الأمر",
+  "whyTooLate": "فات وقتها",
+  "whyChanged": "البيانات اتغيرت ومبقتش لازمة",
+  "whyOff": "النوع ده من الرسايل مقفول",
+  "whyOther": "مشكلة في الإرسال ({code})",
+  "@whyOther": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "sendAgain": "ابعتها تاني",
+  "sendAgainBody": "الرسالة هتتبعت تاني لـ {name} وهتتحسب بسعر رسالة.",
+  "@sendAgainBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sendAgainTwice": "ممكن تكون الرسالة وصلت المرة الأولى. لو بعتها تاني ممكن توصله مرتين.",
+  "sendAgainDone": "هتتبعت بعد شوية.",
+  "sendAgainConflict": "الرسالة دي مبقاش ينفع تتبعت تاني.",
+  "weeklyPreview": "شكل التقرير الأسبوعي",
+  "weeklyPreviewHint": "لو التقرير اتبعت دلوقتي هيبقى كده:",
+  "weeklyPreviewEmpty": "مفيش حضور في آخر أسبوع عشان نعمل منه مثال.",
+  "aiCallYes": "موافق على المكالمات الآلية",
+  "aiCallNo": "من غير موافقة مكالمات آلية",
+  "allowAiCall": "تسجيل موافقة المكالمات الآلية",
+  "stopAiCall": "إيقاف المكالمات الآلية",
+  "adminWhatsapp": "رسايل الواتساب",
+  "adminWhatsappSwitch": "الخدمة شغالة على المنصة",
+  "adminWhatsappHint": "لازم كمان تشغّلها لكل سنتر من صفحته.",
+  "adminWhatsappStop": "إيقاف الواتساب لكل السناتر",
+  "adminWhatsappStopBody": "مفيش أي رسالة هتتبعت لأي ولي أمر لحد ما تشغّلها تاني.",
+  "adminWhatsappStart": "تشغيل الواتساب",
+  "adminWhatsappStartBody": "الرسايل هتبدأ تتبعت لأولياء الأمور في السناتر اللي الخدمة شغالة عندها، وهتتحسب عليها.",
+  "adminWhatsappNotLinked": "السيرفر لسه مش متوصل بواتساب، ومفيش حاجة هتتبعت. الخطوات في دليل التشغيل.",
+  "templatesTitle": "نصوص الرسايل",
+  "templatesHint": "انسخ الاسم والنص وضيفهم في واتساب بيزنس، وبعد ما يوافقوا علّم على الرسالة هنا.",
+  "templateApproved": "واتساب وافق عليها",
+  "templateApprovedBody": "أكّد بس لو حالة الرسالة عند واتساب بقت Approved، غير كده الإرسال هيفشل.",
+  "copyName": "نسخ الاسم",
+  "copyText": "نسخ النص",
+  "whatsappCenters": "السناتر المشتركة (الشهر ده)",
+  "whatsappCenterLine": "اتبعت {sent} · فشل {failed} · {cost}",
+  "@whatsappCenterLine": {
+    "placeholders": {
+      "sent": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "noWhatsappCenters": "مفيش سنتر عنده الخدمة.",
+  "messagesInQueue": "رسايل مستنية تتبعت",
+  "centerWhatsapp": "رسايل الواتساب لأولياء الأمور",
+  "centerWhatsappStartBody": "{name} هيقدر يبعت رسايل واتساب، وكل رسالة هتتحسب عليه بسعر باقته.",
+  "@centerWhatsappStartBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "centerWhatsappStopBody": "الرسايل هتقف عند {name} على طول.",
+  "@centerWhatsappStopBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "auditWhatsappSettings": "إعدادات رسايل الواتساب",
+  "auditWhatsappRetry": "إعادة إرسال رسالة",
+  "auditWhatsappTemplate": "موافقة على نص رسالة",
+  "auditFeature": "تشغيل أو إيقاف خدمة"
 }

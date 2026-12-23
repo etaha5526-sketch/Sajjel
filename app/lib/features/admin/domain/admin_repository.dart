@@ -53,6 +53,12 @@ abstract interface class AdminRepository {
   });
   Future<Result<void>> archivePlan(String id);
 
+  Future<Result<WhatsappOverview>> whatsapp();
+
+  /// For one center, or for the whole platform when [centerId] is null.
+  Future<Result<void>> setWhatsapp({required bool enabled, String? centerId});
+  Future<Result<void>> setTemplateApproved(String id, {required bool approved});
+
   Future<Result<List<AuditEntry>>> audit({
     bool securityOnly,
     String? centerId,

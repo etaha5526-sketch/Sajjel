@@ -129,13 +129,14 @@ class SupabaseStudentRepository implements StudentRepository {
       _run('remove_guardian_contact', {'p_contact_id': id});
 
   @override
-  Future<Result<void>> setWhatsappConsent(
-    String guardianId, {
+  Future<Result<void>> setConsent(
+    String guardianId,
+    ConsentChannel channel, {
     required bool granted,
     required ConsentMethod method,
   }) => _run('record_guardian_consent', {
     'p_contact_id': guardianId,
-    'p_channel': 'whatsapp',
+    'p_channel': channel.wire,
     'p_granted': granted,
     'p_method': method.wire,
   });

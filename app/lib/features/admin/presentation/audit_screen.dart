@@ -118,5 +118,9 @@ String auditActionLabel(AppLocalizations l10n, String action) =>
       'session.close' => l10n.auditSessionClose,
       'session.reopen' => l10n.auditSessionReopen,
       'attendance.correct' => l10n.auditAttendanceCorrect,
+      'whatsapp.settings' => l10n.auditWhatsappSettings,
+      'whatsapp.retry' => l10n.auditWhatsappRetry,
+      'whatsapp.template' => l10n.auditWhatsappTemplate,
+      'feature_flag.set' => l10n.auditFeature,
       _ => action,
     };

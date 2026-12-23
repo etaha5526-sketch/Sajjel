@@ -44,14 +44,14 @@ insert into auth.users (id, instance_id, aud, role, email, encrypted_password, e
 insert into public.accounts (user_id, kind, username, display_name, must_change_password)
   select id, kind::public.app_role, username, name, false from people;
 insert into public.teachers (user_id, teacher_code, full_name, phone)
-  select pg_temp.k('t' || t), lpad(t::text, 9, '0') || '0', 'Teacher ' || t, '000' || lpad(t::text, 8, '0') from generate_series(1, :centers * 2) t;
+  select pg_temp.k('t' || t), lpad(t::text, 9, '0') || '0', 'Teacher ' || t, '010' || lpad(t::text, 8, '0') from generate_series(1, :centers * 2) t;
 insert into public.centers (id, code, name) select id, 'perf' || lpad(i::text, 5, '0'), 'Center ' || i from c;
 insert into public.students (id, center_id, student_number, user_id, full_name, grade)
   select id, pg_temp.k('c' || c), 1000 + num, uid, 'Student ' || n, 'Grade ' || 1 + num % 3 from st;
 insert into public.guardian_contacts (id, center_id, student_id, full_name, phone, is_primary)
-  select pg_temp.k('g' || n), pg_temp.k('c' || c), id, 'Guardian ' || n, '000' || lpad(n::text, 8, '0'), true from st;
+  select pg_temp.k('g' || n), pg_temp.k('c' || c), id, 'Guardian ' || n, '010' || lpad(n::text, 8, '0'), true from st;
 insert into public.guardian_consents (center_id, guardian_contact_id, channel, granted, method, phone)
-  select pg_temp.k('c' || c), pg_temp.k('g' || n), 'whatsapp', true, 'paper', '000' || lpad(n::text, 8, '0') from st where n % 5 <> 0;
+  select pg_temp.k('c' || c), pg_temp.k('g' || n), 'whatsapp', true, 'paper', '010' || lpad(n::text, 8, '0') from st where n % 5 <> 0;
 
 -- ----------------------------------------------------------------- catalog
 -- Six subjects per center, five teachers; a teacher works in two or three centers.
@@ -164,10 +164,15 @@ insert into public.exam_results (exam_id, student_id, center_id, score)
   select pg_temp.k('ex' || subject || m), student, pg_temp.k('c' || c), 10 + abs(hashtext(n || m::text)) % 40 from en, months;
 insert into public.teacher_notes (center_id, student_id, subject_id, teacher_user_id, body)
   select pg_temp.k('c' || c), student, subject, teacher, 'Synthetic note' from en where n % 3 = 0;
-insert into public.notification_outbox (created_at, center_id, student_id, guardian_contact_id, kind, status, next_attempt_at)
+insert into public.notification_outbox (created_at, center_id, student_id, guardian_contact_id, kind, status, next_attempt_at, period_start, period_end)
   select now() - make_interval(secs => n % 3600), pg_temp.k('c' || c), id, pg_temp.k('g' || n), 'weekly_report',
-         case when n % 10 = 0 then 'pending' else 'sent' end::public.outbox_status, now() from st, generate_series(1, 4)
+         case when n % 10 = 1 then 'pending' else 'sent' end::public.outbox_status, now(), :'today'::date - 7, :'today'::date - 1 from st, generate_series(1, 4)
   where date_trunc('month', now() - interval '1 hour') = date_trunc('month', now()) or n % 3600 = 0;
+-- Everybody has the WhatsApp add-on, so closing a session also queues its alerts.
+update public.message_templates set approved_at = now();
+insert into public.feature_flags (center_id, key, enabled) select id, 'whatsapp', true from public.centers;
+update public.feature_flags set enabled = true where key = 'whatsapp';
+insert into private.center_send_rate (center_id) select id from public.centers on conflict do nothing;
 select count(private.refresh_center_stats(c.id, :'today'::date - 40, :'today'::date - 1)) from public.centers c;
 delete from private.stats_dirty;
 -- Each teacher took half of every finished month, on its last day.

@@ -96,6 +96,19 @@ Updated every phase. Status: identity, catalog, teachers, enrollments, guardians
 | **I**nformation disclosure | Another person opens the kept answer on the phone | It lies in the encrypted store of the signed-in user, which is emptied at sign-out; the screen blocks screenshots. *Done.* |
 | **R**epudiation | Somebody guesses passwords and the owner never knows | The dashboard shows logins locked in the last seven days. *Done.* |
 
+### Guardian messages (step 17)
+| Type | Example | Control |
+|---|---|---|
+| **I**nformation disclosure | A report about a child reaches somebody who did not agree, or an old number | Consent belongs to one number and is checked when queuing and when sending; a new number needs a new consent. *Done (pgTAP, end-to-end test).* |
+| **S**poofing | Somebody calls the webhook to mark messages or stop a guardian's | Meta's HMAC over the raw body, compared in constant time; other phone number ids are ignored. *Done (contract test).* |
+| **E**levation | Somebody calls the worker to send or read messages | A 256-bit key from Vault, checked by the database; the functions behind it are for `service_role` only. *Done (contract test).* |
+| **D**enial of service | One center floods the queue | 300 a minute per center, centers served in turn. *Done (pgTAP).* |
+| **R**epudiation | "You sent it without my consent" | Every consent and stop is kept with method, number and time; the log shows every message. *Done.* |
+| **T**ampering | The bill does not match what was sent | The price is written on the message itself when WhatsApp accepts it, and the bill adds up those rows. *Done.* |
+| **I**nformation disclosure | Names or phone numbers in logs | The functions log counts and a request id only. *Done.* |
+
+`pg_net` keeps its answers in the schema `net`, which Supabase opens to every database role. It is not an exposed API schema, and our calls carry no personal data. *Accepted.*
+
 ## Open risks
 - `IDENTITY_PEPPER` loss or change orphans every login; keep it in the secrets manager and the restore runbook (P1-5).
 - Legal review for Egypt PDPL (Law 151/2020) before launch — owner action.
