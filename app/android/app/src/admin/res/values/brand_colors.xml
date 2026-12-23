@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon and launch screen colors of this app. See docs/BRAND.md -->
+<resources>
+    <color name="brand_background">#E3C27E</color>
+    <color name="brand_mark">#0B3D33</color>
+</resources>

@@ -23,10 +23,18 @@ void main() {
   final pairs = <String, (Color, Color)>{
     'onPrimary/primary': (scheme.onPrimary, scheme.primary),
     'onSecondary/secondary': (scheme.onSecondary, scheme.secondary),
+    'onPrimaryContainer/primaryContainer': (
+      scheme.onPrimaryContainer,
+      scheme.primaryContainer,
+    ),
     'onSurface/surface': (scheme.onSurface, scheme.surface),
     'onSurfaceVariant/surface': (scheme.onSurfaceVariant, scheme.surface),
     'primary/surface': (scheme.primary, scheme.surface),
     'onError/error': (scheme.onError, scheme.error),
+    'white/success': (AppColors.white, AppColors.success),
+    'white/warning': (AppColors.white, AppColors.warning),
+    'white/info': (AppColors.white, AppColors.info),
+    'neutral/surface': (AppColors.neutral, AppColors.surface),
     'neutral/white': (AppColors.neutral, AppColors.white),
   };
   for (final MapEntry(key: name, value: (fg, bg)) in pairs.entries) {

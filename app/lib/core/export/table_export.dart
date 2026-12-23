@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'package:centers_app/core/theme/app_colors.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pdf/pdf.dart';
@@ -89,7 +90,7 @@ Future<Uint8List> buildTablePdf(
   final doc = Document(
     theme: ThemeData.withFont(base: Font.ttf(regular), bold: Font.ttf(bold)),
   );
-  const ink = PdfColor.fromInt(0xFF1B3A8A);
+  final ink = PdfColor.fromInt(AppColors.primary.toARGB32());
   doc.addPage(
     MultiPage(
       pageFormat: PdfPageFormat.a4,
@@ -107,7 +108,7 @@ Future<Uint8List> buildTablePdf(
       build: (_) => [
         Text(
           table.title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
             color: ink,
@@ -124,7 +125,7 @@ Future<Uint8List> buildTablePdf(
             fontWeight: FontWeight.bold,
             fontSize: 10,
           ),
-          headerDecoration: const BoxDecoration(color: ink),
+          headerDecoration: BoxDecoration(color: ink),
           cellStyle: const TextStyle(fontSize: 10),
           cellAlignment: AlignmentDirectional.centerStart,
           headerAlignment: AlignmentDirectional.centerStart,

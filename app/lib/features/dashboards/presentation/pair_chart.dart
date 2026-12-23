@@ -66,7 +66,7 @@ class PairChart extends StatelessWidget {
             Wrap(
               spacing: 16,
               children: [
-                _Legend(first, AppColors.primary),
+                _Legend(first, AppColors.chartFirst),
                 _Legend(second, AppColors.chartSecond),
               ],
             ),
@@ -146,7 +146,7 @@ class PairChart extends StatelessWidget {
                         BarChartGroupData(
                           x: i,
                           barRods: [
-                            rod(d.first, AppColors.primary),
+                            rod(d.first, AppColors.chartFirst),
                             rod(d.second, AppColors.chartSecond),
                           ],
                         ),

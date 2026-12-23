@@ -318,7 +318,7 @@ class _Banner extends StatelessWidget {
           o.waiting ? l10n.resultWaiting : l10n.resultRecorded,
         ),
         RecordResult.already => (
-          AppColors.primary,
+          AppColors.info,
           AppColors.white,
           Icons.info,
           switch (o.at) {
@@ -329,8 +329,8 @@ class _Banner extends StatelessWidget {
           },
         ),
         RecordResult.mustPay => (
-          AppColors.accent,
-          AppColors.onAccent,
+          AppColors.warning,
+          AppColors.white,
           Icons.payments,
           l10n.resultMustPay(money(o)),
         ),

@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:centers_app/core/theme/app_colors.dart';
 import 'package:centers_app/features/students/domain/student_files.dart';
 import 'package:centers_app/features/students/domain/student_models.dart';
 import 'package:pdf/pdf.dart';
@@ -68,7 +69,7 @@ class _CardView extends StatelessWidget {
   final CardTexts texts;
   final bool border;
 
-  static const _ink = PdfColor.fromInt(0xFF1E3A8A);
+  static final _ink = PdfColor.fromInt(AppColors.primary.toARGB32());
   static const _small = TextStyle(fontSize: 7.5);
 
   @override
@@ -126,7 +127,7 @@ class _CardView extends StatelessWidget {
                         Text(
                           '${card.number}',
                           textDirection: TextDirection.ltr,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: _ink,
                             fontSize: 22,
                             fontWeight: FontWeight.bold,

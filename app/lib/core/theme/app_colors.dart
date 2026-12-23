@@ -1,19 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Brand color tokens (CLAUDE.md §0). Change brand colors here only.
+/// Brand color tokens (docs/BRAND.md). Change brand colors here only; the
+/// native icons and launch screens have their own copy, listed there.
 abstract final class AppColors {
-  static const Color primary = Color(0xFF1B3A8A);
-  static const Color accent = Color(0xFFF59E0B);
-  static const Color neutral = Color(0xFF475569);
+  static const Color primary = Color(0xFF0B3D33);
+  static const Color accent = Color(0xFFE3C27E);
+  static const Color neutral = Color(0xFF4A5B56);
   static const Color white = Color(0xFFFFFFFF);
 
-  /// Text/icons on top of [accent]. Amber is light, so content must be dark.
-  static const Color onAccent = Color(0xFF1F2937);
-  static const Color surface = Color(0xFFF8FAFC);
-  static const Color onSurface = Color(0xFF0F172A);
-  static const Color error = Color(0xFFB91C1C);
-  static const Color success = Color(0xFF15803D);
+  /// Text/icons on top of [accent]. Gold is light, so content must be dark.
+  static const Color onAccent = Color(0xFF10201C);
+  static const Color surface = Color(0xFFF3F6F3);
 
-  /// Second line of a chart, next to [primary]. Checked for color blindness.
-  static const Color chartSecond = Color(0xFFB45309);
+  /// Edges of cards, and the background of what is selected.
+  static const Color line = Color(0xFFCFDAD4);
+  static const Color tint = Color(0xFFDCE9E3);
+  static const Color onSurface = Color(0xFF10201C);
+  static const Color error = Color(0xFFB3261E);
+  static const Color success = Color(0xFF1B7F4B);
+
+  /// White text on top of these two.
+  static const Color warning = Color(0xFF8A5200);
+  static const Color info = Color(0xFF1F5FA8);
+
+  /// The two lines of a chart. Checked together for color blindness.
+  static const Color chartFirst = Color(0xFF0E7F66);
+  static const Color chartSecond = Color(0xFFC8811A);
 }

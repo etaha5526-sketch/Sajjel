@@ -280,3 +280,12 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 - Billing runs on Cairo time for every center, whatever its own time zone.
 - The invoice PDF uses the shared table export and the receipt uses the 80 mm paper of the centers' receipts, so there is no third layout to maintain.
 **Consequences:** 500 centers with 144,000 pairs close in 9 seconds. A mistake on an invoice is settled by hand, not by editing it.
+
+## ADR-0038 — Visual identity: one logo image per language, no new package (2026-12-23)
+**Context:** The owner chose a green and gold identity whose symbol is the shadda of the name drawn as a check mark. The name may still change before launch.
+**Decision:**
+- The logo is a PNG in four densities (about 120 KB of files for both languages), not an SVG: no extra package to load and keep up to date. Its path comes from `AppBranding`, and it reads out the welcome line for screen readers.
+- The launcher icon is an Android vector (adaptive and themed) with PNG copies for old versions. The admin app reuses the same files and only swaps two colors.
+- With a green brand, "already recorded" and "upcoming" moved to a blue `info` token and warnings to a dark amber one, so no state shares a color with success.
+- The two chart colors are their own tokens, checked together for color blindness.
+**Consequences:** A rename needs new images (`docs/RENAME.md`). Colors still change in one file, apart from the native copies listed in `docs/BRAND.md`.

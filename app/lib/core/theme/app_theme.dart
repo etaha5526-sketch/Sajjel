@@ -12,6 +12,10 @@ abstract final class AppTheme {
       onPrimary: AppColors.white,
       secondary: AppColors.accent,
       onSecondary: AppColors.onAccent,
+      primaryContainer: AppColors.tint,
+      onPrimaryContainer: AppColors.primary,
+      secondaryContainer: AppColors.tint,
+      onSecondaryContainer: AppColors.primary,
       surface: AppColors.surface,
       onSurface: AppColors.onSurface,
       onSurfaceVariant: AppColors.neutral,
@@ -24,6 +28,22 @@ abstract final class AppTheme {
       // 48dp minimum touch targets (CLAUDE.md §11).
       materialTapTargetSize: MaterialTapTargetSize.padded,
       visualDensity: VisualDensity.standard,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.white,
+      ),
+      cardTheme: const CardThemeData(
+        color: AppColors.white,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+          side: BorderSide(color: AppColors.line),
+        ),
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: AppColors.accent,
+        foregroundColor: AppColors.onAccent,
+      ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
       ),

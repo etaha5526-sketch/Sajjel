@@ -71,7 +71,7 @@ class ProgressChart extends StatelessWidget {
                 children: [
                   _Legend(
                     self ? l10n.myGradeLegend : l10n.hisGradeLegend,
-                    AppColors.primary,
+                    AppColors.chartFirst,
                   ),
                   _Legend(
                     l10n.averageLegend,
@@ -154,7 +154,7 @@ class ProgressChart extends StatelessWidget {
                               (e) => e.averagePercent,
                               dashed: true,
                             ),
-                          line(AppColors.primary, (e) => e.percent),
+                          line(AppColors.chartFirst, (e) => e.percent),
                         ],
                       ),
                     ),

@@ -37,21 +37,22 @@ class WelcomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    l10n.welcomeTitle(AppBranding.nameFor(lang)),
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.w700,
+                  Center(
+                    child: Image.asset(
+                      AppBranding.logoFor(lang),
+                      width: 180,
+                      semanticLabel: l10n.welcomeTitle(
+                        AppBranding.nameFor(lang),
+                      ),
                     ),
-                    textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 16),
                   Text(
                     AppBranding.taglineFor(lang),
                     style: theme.textTheme.titleMedium,
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 40),
                   primary(l10n.studentLoginTitle, AuthRoutes.studentLogin),
                   primary(l10n.teacherLoginTitle, AuthRoutes.teacherLogin),
                   primary(l10n.centerLoginTitle, AuthRoutes.centerLogin),

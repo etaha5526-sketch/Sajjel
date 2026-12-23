@@ -23,7 +23,7 @@ class OfflineBar extends ConsumerWidget {
     final waiting = records.length - review;
     final (background, ink) = review > 0
         ? (colors.errorContainer, colors.onErrorContainer)
-        : (AppColors.accent, AppColors.onAccent);
+        : (AppColors.warning, AppColors.white);
     final text = [
       if (offline && records.isEmpty && !short)
         l10n.offlineNotice

@@ -210,7 +210,7 @@ class _SubscriptionCard extends StatelessWidget {
         theme.colorScheme.error,
       ),
       SubscriptionState.live => (Icons.check_circle, AppColors.success),
-      SubscriptionState.upcoming => (Icons.schedule, AppColors.primary),
+      SubscriptionState.upcoming => (Icons.schedule, AppColors.info),
       SubscriptionState.cancelled => (Icons.block, theme.colorScheme.error),
       _ => (Icons.history, theme.colorScheme.outline),
     };

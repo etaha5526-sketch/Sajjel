@@ -18,7 +18,12 @@ void main() {
       FakeAuthRepository(),
       publicRouterProvider,
     );
-    expect(find.text(l10n.welcomeTitle(AppBranding.nameAr)), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(l10n.welcomeTitle(AppBranding.nameAr)),
+      findsOneWidget,
+    );
+    // The logo file is there: a missing one shows no picture.
+    expect(tester.takeException(), isNull);
     expect(find.text(AppBranding.taglineAr), findsOneWidget);
     final context = tester.element(find.byType(Scaffold));
     expect(Directionality.of(context), TextDirection.rtl);

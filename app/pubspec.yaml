@@ -50,6 +50,8 @@ hooks:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    - assets/brand/
   fonts:
     - family: IBMPlexSansArabic
       fonts:

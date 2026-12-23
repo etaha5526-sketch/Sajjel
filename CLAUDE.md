@@ -9,7 +9,7 @@ The product name is NOT final. Never hard-code it in code or strings.
 - Keep it in one place: `app/lib/core/config/app_branding.dart` (Arabic name, English name, tagline) plus the native display-name files (`AndroidManifest`/`Info.plist`, flavors).
 - All user-facing text that mentions the app name must read it from that config.
 - Use the neutral code name `centers_app` for package names, repo folders and bundle ids until the final name is chosen. Document in `docs/RENAME.md` the exact steps to rename later.
-- Brand colors (from the draft logo): primary blue `#1B3A8A`, accent amber `#F59E0B`, neutral gray `#475569`, white. Make them theme tokens so they can change in one file.
+- Brand colors (identity chosen by the owner on 2026-12-23, `docs/BRAND.md`): primary green `#0B3D33`, accent gold `#E3C27E`, neutral `#4A5B56`, white. They are theme tokens so they can change in one file.
 
 ## 1. What we are building
 

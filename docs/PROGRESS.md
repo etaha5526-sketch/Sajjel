@@ -412,5 +412,17 @@ supabase/scripts/test-whatsapp.sh
 | S18-1 | No month has been closed on the hosted project yet; the first is on 5 January 2027. Look at the admin's list of problems on that day. |
 | S18-2 | Not tried on a real phone. |
 
+## Visual identity (2026-12-23)
+
+### Done
+- The identity chosen by the owner: logo on the welcome screen, colors, top bar, cards, launcher icons and launch screens for both apps, PDF colors. Rules and sources in `docs/BRAND.md`, choices in ADR-0038.
+- No database, rule or screen flow changed. Contrast tests cover the new pairs.
+
+### Open issues
+| Id | Issue |
+|---|---|
+| B-1 | The name is temporary. Several apps share it; an official trademark search in Egypt is due before launch (launch is planned for October 2027). |
+| B-2 | The iOS icon and launch screen were never built or seen (with P0-1). |
+
 ## Next
 Steps 1 to 18 are done. The owner asked to stop here. Steps 19 (staging, load tests, security review, restore drill, store readiness) and 20 (production and launch) start only when the owner says so.
