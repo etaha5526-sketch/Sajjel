@@ -9,7 +9,13 @@ abstract final class AuthRoutes {
   static const teacherSignup = '/signup/teacher';
   static const activate = '/activate';
   static const changePassword = '/change-password';
+  static const deleteAccount = '/delete-account';
+  static const privacy = '/privacy';
+  static const terms = '/terms';
   static const home = '/home';
+
+  /// Screens anybody may read, signed in or not.
+  static const Set<String> open = {privacy, terms};
 
   /// Screens for signed-out users only.
   static const Set<String> signedOutOnly = {
@@ -26,6 +32,7 @@ abstract final class AuthRoutes {
 /// screens, a forced password change comes before anything else, and
 /// signed-in users never see the sign-in screens.
 String? publicRedirect(AuthStatus status, String location) {
+  if (AuthRoutes.open.contains(location)) return null;
   switch (status) {
     case SignedOut():
       return AuthRoutes.signedOutOnly.contains(location)

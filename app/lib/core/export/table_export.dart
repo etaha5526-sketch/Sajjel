@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:centers_app/core/theme/app_colors.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +23,9 @@ enum ExportFormat { pdf, csv }
 abstract interface class TableExport {
   /// Opens the phone's share sheet with the file.
   Future<void> share(ExportTable table, ExportFormat format);
+
+  /// The same with one zip file that holds a CSV file for each name.
+  Future<void> shareAll(Map<String, ExportTable> files);
 }
 
 final tableExportProvider = Provider<TableExport>(
@@ -46,23 +50,35 @@ class DeviceTableExport implements TableExport {
           () => buildTablePdf(table, regular: regular, bold: bold),
         );
     }
-    final name = 'report.${format.name}';
+    await _send(bytes, 'report.${format.name}', switch (format) {
+      ExportFormat.pdf => 'application/pdf',
+      ExportFormat.csv => 'text/csv',
+    });
+  }
+
+  @override
+  Future<void> shareAll(Map<String, ExportTable> files) async => await _send(
+    await Isolate.run(() => buildZip(files)),
+    'center.zip',
+    'application/zip',
+  );
+
+  Future<void> _send(Uint8List bytes, String name, String mimeType) async {
     await SharePlus.instance.share(
       ShareParams(
-        files: [
-          XFile.fromData(
-            bytes,
-            name: name,
-            mimeType: switch (format) {
-              ExportFormat.pdf => 'application/pdf',
-              ExportFormat.csv => 'text/csv',
-            },
-          ),
-        ],
+        files: [XFile.fromData(bytes, name: name, mimeType: mimeType)],
         fileNameOverrides: [name],
       ),
     );
   }
+}
+
+Uint8List buildZip(Map<String, ExportTable> files) {
+  final archive = Archive();
+  for (final MapEntry(:key, :value) in files.entries) {
+    archive.addFile(ArchiveFile.bytes('$key.csv', buildCsv(value)));
+  }
+  return ZipEncoder().encodeBytes(archive);
 }
 
 /// UTF-8 with a byte order mark, so Excel shows Arabic correctly.

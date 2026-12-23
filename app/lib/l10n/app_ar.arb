@@ -2877,5 +2877,92 @@
     }
   },
   "billingClear": "مفيش عليه حاجة",
-  "billingFree": "من غير باقة: مابيتحاسبش"
+  "billingFree": "من غير باقة: مابيتحاسبش",
+  "privacyPolicy": "سياسة الخصوصية",
+  "termsOfUse": "شروط الاستخدام",
+  "deleteAccount": "حذف الحساب",
+  "deleteAccountWhat": "لما الحذف يتم مش هتقدر تدخل بالحساب ده تاني، ورقم تليفونك وتنبيهاتك هيتمسحوا.",
+  "deleteAccountStays": "سجلات السنتر زي الإيصالات والحضور بتفضل عنده. لو عايزها تتمسح كلّم السنتر.",
+  "deleteAccountConfirm": "الطلب هيوصل لإدارة التطبيق ويتنفذ خلال 30 يوم. تقدر تلغيه لحد ما يتنفذ.",
+  "deleteAccountAsk": "اطلب حذف الحساب",
+  "deleteAccountSent": "الطلب اتبعت.",
+  "deleteAccountPending": "طلبت حذف الحساب يوم {date}. هيتنفذ خلال 30 يوم من الطلب.",
+  "@deleteAccountPending": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAccountCancel": "إلغاء الطلب",
+  "deleteAccountCancelled": "الطلب اتلغى، وحسابك زي ما هو.",
+  "deletionRequests": "طلبات حذف الحسابات",
+  "noDeletionRequests": "مفيش طلبات.",
+  "deletionAsked": "طلب يوم {date}",
+  "@deletionAsked": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deletionFinish": "نفّذ الحذف",
+  "deletionFinishBody": "حساب {name} هيتقفل نهائي ورقم تليفونه هيتمسح. مفيش رجوع في الخطوة دي.",
+  "@deletionFinishBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deletionDone": "الحساب اتحذف.",
+  "deletionCenterOpen": "ده صاحب سنتر لسه شغال. وقّف السنتر الأول.",
+  "auditDeletionAsk": "طلب حذف حساب",
+  "auditDeletionCancel": "إلغاء طلب حذف حساب",
+  "auditDeletionDone": "تنفيذ حذف حساب",
+  "auditCenterExport": "تنزيل نسخة من بيانات السنتر",
+  "exportCenter": "نسخة من بيانات السنتر",
+  "exportCenterWhat": "ملف واحد فيه الطلاب وأولياء الأمور والاشتراكات والمدفوعات والحضور والدرجات. بيتفتح على إكسل.",
+  "exportCenterCare": "الملف فيه بيانات شخصية. احفظه في مكان آمن ومتبعتوش لحد.",
+  "exportCenterStart": "جهّز النسخة",
+  "exportCenterRows": "اتجمع {count} سطر…",
+  "@exportCenterRows": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportStudent": "اسم الطالب",
+  "exportSubject": "المادة أو الباقة",
+  "exportDay": "اليوم",
+  "exportAdded": "اتضاف يوم",
+  "exportArchived": "اتأرشف يوم",
+  "exportGuardian": "ولي الأمر",
+  "exportPrimary": "الأساسي",
+  "exportYes": "أيوه",
+  "exportKind": "النوع",
+  "exportFrom": "من",
+  "exportTo": "إلى",
+  "exportSessions": "عدد الحصص",
+  "exportUsed": "حصص اتستخدمت",
+  "exportPrice": "السعر",
+  "exportDiscount": "الخصم",
+  "exportPaid": "مدفوع",
+  "exportCancelled": "اتلغى يوم",
+  "exportReceipt": "رقم الإيصال",
+  "exportAmount": "المبلغ",
+  "exportCollector": "استلمها",
+  "exportReason": "السبب",
+  "exportStatus": "الحالة",
+  "exportAt": "وقت التسجيل",
+  "exportExam": "الامتحان",
+  "exportScore": "الدرجة",
+  "exportOutOf": "من كام",
+  "exportVoided": "ملغي",
+  "exportRefund": "مرتجع",
+  "exportPackage": "باقة",
+  "exportBundle": "عدد حصص",
+  "exportPerSession": "بالحصة",
+  "exportOther": "أخرى"
 }

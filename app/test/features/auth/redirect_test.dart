@@ -13,6 +13,9 @@ void main() {
       for (final r in AuthRoutes.signedOutOnly) {
         expect(publicRedirect(out, r), isNull, reason: r);
       }
+      for (final r in AuthRoutes.open) {
+        expect(publicRedirect(out, r), isNull, reason: r);
+      }
       expect(publicRedirect(out, AuthRoutes.home), AuthRoutes.welcome);
       expect(
         publicRedirect(out, AuthRoutes.changePassword),

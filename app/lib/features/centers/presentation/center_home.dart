@@ -358,6 +358,12 @@ class CenterMorePage extends ConsumerWidget {
                       l10n.settingsTitle,
                       CenterRoutes.settings,
                     ),
+                    item(
+                      Icons.download_outlined,
+                      AppAccent.green,
+                      l10n.exportCenter,
+                      CenterRoutes.export,
+                    ),
                   ],
                 ],
               ),

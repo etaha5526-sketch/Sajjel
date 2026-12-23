@@ -1,6 +1,7 @@
 import 'package:centers_app/core/credentials.dart';
 import 'package:centers_app/core/json.dart';
 import 'package:centers_app/core/money/money.dart';
+import 'package:centers_app/features/auth/domain/app_role.dart';
 
 export 'package:centers_app/core/credentials.dart';
 export 'package:centers_app/core/json.dart';
@@ -296,6 +297,22 @@ final class JobProblem {
 
   /// Technical, in English.
   final String detail;
+}
+
+/// Somebody who asked for the account to be deleted.
+final class DeletionRequest {
+  new fromJson(Json j)
+    : userId = j['user_id']! as String,
+      at = DateTime.parse(j['requested_at']! as String),
+      name = j['name']! as String,
+      role = AppRole.tryParse(j['kind'] as String?),
+      centers = j['centers'] as String?;
+
+  final String userId;
+  final DateTime at;
+  final String name;
+  final AppRole? role;
+  final String? centers;
 }
 
 /// One of the texts registered at WhatsApp.

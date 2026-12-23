@@ -313,3 +313,12 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 **Decision:** a trigger on `auth.users` refuses a change of password or email unless `svc_permit_password_change` was called for that user within the last 30 seconds. Only `service_role` can call it, and a permit works once. The Auth setting "require current password" is on as well.
 **Why not the setting alone:** it lives in the dashboard of each project, can be forgotten, and still skips policy and audit.
 **Consequences:** changing a password by hand in the Supabase dashboard fails too; use the admin app. New accounts are not affected.
+
+## ADR-0042 — Deleting an account and taking a copy of a center (2026-12-23)
+**Context:** Both stores require that an account can be deleted from inside the app. A center must be able to take its data with it (CLAUDE.md §7, Law 151/2020). Payments, attendance and the audit log are append-only and belong to the center.
+**Decision:**
+- The user asks in the app and can take it back. The platform admin carries it out: the login is closed for good, its password, sessions, phone number and notifications are removed. The records of the center stay.
+- The owner of a center that is still open cannot be deleted; the center is suspended first.
+- The owner takes a copy as one zip of six CSV files, in pages of 1,000 rows that follow an index, so the largest center costs the server no more per second than the smallest. Every copy is audited.
+- The privacy policy and the terms are text files inside the app: they open without internet, and before signing in.
+**Consequences:** The admin has to look at the list every week. The username of a deleted account is not given out again, because the hidden login address stays taken.

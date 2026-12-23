@@ -1,3 +1,4 @@
+import 'package:centers_app/core/result/result.dart';
 import 'package:centers_app/features/auth/domain/auth_repository.dart';
 import 'package:centers_app/features/auth/domain/auth_status.dart';
 import 'package:flutter/foundation.dart';
@@ -27,6 +28,11 @@ class AuthStatusNotifier extends Notifier<AuthStatus> {
     return repo.current;
   }
 }
+
+final FutureProvider<Result<DateTime?>> deletionRequestProvider =
+    FutureProvider.autoDispose(
+      (ref) => ref.watch(authRepositoryProvider).deletionRequest(),
+    );
 
 /// Mirrors [authStatusProvider] into a [ValueNotifier] so the router re-runs
 /// its redirect on every sign-in state change.

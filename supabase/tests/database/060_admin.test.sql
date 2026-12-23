@@ -14,6 +14,8 @@ create temp table calls (sql text);
 insert into calls values
   ($$select public.admin_dashboard()$$),
   ($$select * from public.admin_problems()$$),
+  ($$select public.admin_deletion_requests()$$),
+  ($$select public.admin_finish_deletion(tests.id('teacherT2'))$$),
   ($$select public.admin_whatsapp()$$),
   ($$select public.admin_set_feature('whatsapp', false)$$),
   ($$select public.admin_set_template(gen_random_uuid(), false)$$),
@@ -42,7 +44,7 @@ select is(tests.err(w, 'aal2', sql), 'PT403', w || ' refused: ' || sql)
 from calls, unnest(array['ownerA', 'staffA2', 'teacherT', 'studentSA']) w;
 select is(tests.err('admin', 'aal1', sql), 'PT403', 'admin without TOTP refused: ' || sql) from calls;
 select is(tests.err('anon', '', sql), '42501', 'anon refused: ' || sql) from calls;
-select is(count(*)::int, 26, 'every admin_ function is in this matrix')
+select is(count(*)::int, 28, 'every admin_ function is in this matrix')
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'admin\_%';
 
 -- Centers

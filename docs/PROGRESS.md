@@ -52,7 +52,7 @@ cd app && flutter run --flavor public -t lib/main_public.dart --dart-define-from
 | ID | Issue | Owner |
 |---|---|---|
 | P0-1 | iOS flavors (schemes + xcconfigs per flavor/env) and iOS hardening; needs a macOS build host. | Dev, before first iOS build |
-| P0-2 | Release signing for Android (upload key in CI secrets, `key.properties` locally). Release builds use debug keys until then. | Dev, release phase |
+| P0-2 | Release signing for Android: the build uses `key.properties` when it exists (2026-12-23, `RELEASE.md`). The owner still has to make the key. | Dev, release phase |
 | P0-3 | ~~Android build not verified~~ Done 2026-12-21: CI builds obfuscated release APKs for both flavors (green). | — |
 | P0-4 | ~~Pin GitHub Actions and scanner Docker images to commit SHAs / digests.~~ Done 2026-12-21. Add a dependency-update routine (Dependabot/Renovate) for these pins. | Dev, Phase 1 |
 | P0-5 | Create Supabase cloud projects `dev`, `staging`, `prod`; enable PITR on prod; perform and record a restore drill. | Owner + Dev |
@@ -443,5 +443,28 @@ supabase/scripts/test-whatsapp.sh
 |---|---|
 | L-1 | The bars, the movements and the speed were not tried on a real phone. |
 
+## Roadmap step 19 — Hardening, the part without a paid plan (2026-12-23)
+
+### Done
+- **Security review** (`SECURITY_REVIEW.md`): four findings fixed, two accepted. A script calls every function with another center's ids as every role, and runs in CI.
+- **Mixed load test** on the full data: all targets met at 352 requests a second (`PERF_BASELINE.md`).
+- **Restore drill** with 5.6 GB: every row equal after 92 to 121 s. Runs in CI on small data. RUNBOOK now has the real restore, undoing a release, incidents and alerts.
+- **Store readiness:** signing with an upload key outside git, size limit in CI, privacy policy and terms (drafts) in the app, account deletion on request, a copy of the center's data for its owner, an accessibility audit of the main pages as a test (`RELEASE.md`, ADR-0042).
+- **Documents:** `ADMIN_GUIDE.md`, `KNOWN_LIMITATIONS.md`, `RELEASE.md`.
+
+### Demo script
+1. Signed out: open the privacy policy from the first screen.
+2. As any user: account menu, "حذف الحساب", ask, then take it back.
+3. As a center owner: "المزيد", "السنتر", "نسخة من بيانات السنتر". The zip opens in Excel.
+4. As the admin: "المزيد", "المتابعة", "طلبات حذف الحسابات".
+
+### Not done
+| Id | Issue |
+|---|---|
+| S19-1 | Staging on the paid plan: load at 3× the target, the security sweep, point-in-time recovery, alerts tried for real, leaked-password protection (P0-5). |
+| S19-2 | A real phone: cold start, TalkBack, scanning, the zip in Excel. |
+| S19-3 | Owner: upload key, final name and application id, lawyer for the two texts, a public page with them, Sentry DSN. |
+| S19-4 | Owner, each hosted project: Auth settings "require current password" and the higher limit for token refreshes. |
+
 ## Next
-Steps 1 to 18 are done. The owner asked to stop here. Steps 19 (staging, load tests, security review, restore drill, store readiness) and 20 (production and launch) start only when the owner says so.
+Steps 1 to 18 and the free part of step 19 are done. What is left of step 19 needs the paid plan (planned for summer 2027) and people: see "Not done" above. Step 20 (production and launch) starts only when the owner says so; the launch is planned for October 2027.

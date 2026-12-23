@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 abstract final class CenterRoutes {
   static const settings = '/center/settings';
+  static const export = '/center/export';
   static const staff = '/center/staff';
   static const subjects = '/center/subjects';
   static String subject(String id) => '$subjects/$id';

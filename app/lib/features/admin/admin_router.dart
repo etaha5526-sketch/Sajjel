@@ -4,6 +4,7 @@ import 'package:centers_app/features/admin/presentation/audit_screen.dart';
 import 'package:centers_app/features/admin/presentation/billing_screens.dart';
 import 'package:centers_app/features/admin/presentation/center_screen.dart';
 import 'package:centers_app/features/admin/presentation/centers_screen.dart';
+import 'package:centers_app/features/admin/presentation/deletions_screen.dart';
 import 'package:centers_app/features/admin/presentation/plans_screens.dart';
 import 'package:centers_app/features/admin/presentation/problems_screen.dart';
 import 'package:centers_app/features/admin/presentation/students_screens.dart';
@@ -30,6 +31,7 @@ abstract final class AdminRoutes {
   static const plans = '/plans';
   static const audit = '/audit';
   static const problems = '/problems';
+  static const deletions = '/deletions';
   static const whatsapp = '/whatsapp';
 
   static const billing = '/billing';
@@ -115,6 +117,10 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AdminRoutes.problems,
         builder: (context, state) => const ProblemsScreen(),
+      ),
+      GoRoute(
+        path: AdminRoutes.deletions,
+        builder: (_, _) => const DeletionsScreen(),
       ),
       GoRoute(
         path: AdminRoutes.notAdmin,

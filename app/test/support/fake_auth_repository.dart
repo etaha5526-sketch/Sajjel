@@ -112,6 +112,18 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<Result<Profile>> myProfile() => Future.syncValue(Ok(profile));
 
+  DateTime? deletionAt;
+
+  @override
+  Future<Result<DateTime?>> deletionRequest() =>
+      Future.syncValue(Ok(deletionAt));
+
+  @override
+  Future<Result<void>> requestDeletion({required bool wanted}) {
+    deletionAt = wanted ? DateTime.utc(2026, 12, 23, 9) : null;
+    return _complete('requestDeletion:$wanted', null);
+  }
+
   @override
   Future<void> signOut({bool everywhere = false}) async {
     calls.add(everywhere ? 'signOutEverywhere' : 'signOut');

@@ -5,6 +5,8 @@ Multi-tenant app for running educational centers (سناتر). Flutter (Android 
 - Rules for contributors and AI sessions: [`CLAUDE.md`](CLAUDE.md)
 - Status and next steps: [`docs/PROGRESS.md`](docs/PROGRESS.md)
 - Local setup: [`docs/RUNBOOK.md`](docs/RUNBOOK.md)
+- Release and stores: [`docs/RELEASE.md`](docs/RELEASE.md), limitations: [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md)
+- First steps for the admin: [`docs/ADMIN_GUIDE.md`](docs/ADMIN_GUIDE.md)
 
 | Folder | Contents |
 |---|---|

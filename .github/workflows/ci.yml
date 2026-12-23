@@ -61,8 +61,12 @@ jobs:
           flutter build apk --release --flavor admin -t lib/main_admin.dart
           --dart-define-from-file=env/example.env.json
           --obfuscate --split-debug-info=build/debug-info/admin
-      - name: Report APK sizes
-        run: ls -l build/app/outputs/flutter-apk/
+      # Three processor types in one file; a phone downloads about a third
+      # (docs/PERF_BASELINE.md, Size).
+      - name: Size budget (100 MB for the file with all processors)
+        run: |
+          ls -l build/app/outputs/flutter-apk/*.apk
+          test -z "$(find build/app/outputs/flutter-apk -name '*.apk' -size +100000000c)"
 
   database:
     name: Database (migrations from scratch, lint, pgTAP, function contracts)
@@ -94,6 +98,8 @@ jobs:
         run: supabase/perf/generate.sh 20 2000 10 && supabase/perf/measure.py --small
       - name: Wall between centers (every function and table with another center's ids)
         run: supabase/scripts/test-isolation.sh
+      - name: Restore drill (backup into an empty server, compared row by row)
+        run: supabase/scripts/restore-drill.sh
       - name: Stop
         if: always()
         run: supabase stop --no-backup

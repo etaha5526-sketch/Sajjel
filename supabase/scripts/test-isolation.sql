@@ -141,7 +141,7 @@ insert into iso.args values
   ('p_rows', '[{"full_name": "New student"}]'), ('p_kind', null), ('p_key', 'whatsapp'), ('p_enabled', 'true'), ('p_discount_bp', '0'), ('p_tiers', '[{"min": 1, "price": 100}]'),
   ('p_whatsapp_piasters', '1'), ('p_ai_call_piasters', '1'), ('p_issue_day', '5'), ('p_due_days', '7'), ('p_grace_days', '7'), ('p_due_on', (current_date + 20)::text),
   ('p_approved', 'true'), ('p_guardian_name', 'A guardian'), ('p_guardian_phone', '01000000002'), ('p_guardian_relation', 'father'), ('p_whatsapp_consent', 'paper'),
-  ('p_from_number', '1001'), ('p_limit', '20'), ('p_not_activated_only', 'false'), ('p_new_codes', 'false');
+  ('p_from_number', '1001'), ('p_wanted', 'true'), ('p_limit', '20'), ('p_not_activated_only', 'false'), ('p_new_codes', 'false');
 -- Functions that need more than the defaults above; several rows are several calls.
 insert into iso.case_args values
   ('record_attendance', '{"p_session_id": "@session@", "p_event_id": "", "p_student_id": "@student@", "p_let_in": "true"}'),
@@ -169,7 +169,13 @@ insert into iso.case_args values
   ('create_session', '{"p_subject_id": "@subject@", "p_starts_at": "tomorrow", "p_minutes": "30", "p_group_id": "@group@"}'),
   ('admin_set_center_status', '{"p_center_id": "@center@", "p_status": "suspended"}'), ('lookup_teacher_by_code', '{"p_code": "@code@"}'),
   ('admin_undo_invoice_payment', '{"p_payment_id": "@invoice@", "p_reason": "A reason"}'), ('admin_save_plan', '{"p_name": "x", "p_tiers": "[]", "p_whatsapp_piasters": "1", "p_ai_call_piasters": "1"}'),
-  ('admin_audit', '{"p_center_id": "@center@"}'), ('admin_set_account_disabled', '{"p_user_id": "@staff@", "p_disabled": "true"}'),
+  ('export_center_data', '{"p_part": "students"}'),
+  ('export_center_data', '{"p_part": "guardians"}'),
+  ('export_center_data', '{"p_part": "subscriptions"}'),
+  ('export_center_data', '{"p_part": "payments"}'),
+  ('export_center_data', '{"p_part": "attendance"}'),
+  ('export_center_data', '{"p_part": "grades"}'),
+  ('admin_audit', '{"p_center_id": "@center@"}'), ('admin_finish_deletion', '{"p_user_id": "@staff@"}'), ('admin_set_account_disabled', '{"p_user_id": "@staff@", "p_disabled": "true"}'),
   ('attendance_summary', '{"p_center_id": "@center@", "p_from": "yesterday", "p_to": "today", "p_subject_id": "@subject@"}'),
   ('import_students', '{"p_rows": "[{\"full_name\": \"New student\"}]", "p_subject_id": "@subject@", "p_group_id": "@group@"}');
 
@@ -254,7 +260,7 @@ begin
 
   -- What a student gets any answer from.
   select string_agg(distinct fn, ', ') into bad from iso.result where who = 'student' and answered
-    and fn <> all (array['my_student_home', 'receipts', 'receipt_details', 'student_attendance', 'student_exams', 'student_notes']);
+    and fn <> all (array['my_student_home', 'request_account_deletion', 'receipts', 'receipt_details', 'student_attendance', 'student_exams', 'student_notes']);
   if bad is not null then raise exception 'a student reaches: %', bad; end if;
 
   -- Errors nobody planned: bad casts, missing grants, internal errors.

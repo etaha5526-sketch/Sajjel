@@ -99,6 +99,19 @@ class WelcomeScreen extends StatelessWidget {
                   const SizedBox(height: 8),
                   secondary(l10n.teacherSignupTitle, AuthRoutes.teacherSignup),
                   secondary(l10n.firstTimeActivate, AuthRoutes.activate),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    children: [
+                      TextButton(
+                        onPressed: () => context.push(AuthRoutes.privacy),
+                        child: Text(l10n.privacyPolicy),
+                      ),
+                      TextButton(
+                        onPressed: () => context.push(AuthRoutes.terms),
+                        child: Text(l10n.termsOfUse),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),

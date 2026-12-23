@@ -232,3 +232,30 @@ Same method and data; every query measured again and all within budget. The cent
 | Billing: note on the owner's home page | owner | 1.1 | 6.5 | 41 | 1 | 50 |
 | Billing: one invoice | owner | 5.1 | 15.3 | 576 | 1 | 100 |
 | Billing: revenue (admin) | admin | 4.5 | 11.8 | 39 | 1 | 200 |
+
+### Mixed load, copy of a center — 2026-12-23 (roadmap step 19)
+
+**A busy moment of the whole platform** (`loadtest/mix.sh`): students, teachers and staff open 13 kinds of screens, desks scan, some people sign in. 500 centers, 50,000 students, 5.1 million attendance rows, 1.2 million receipts, 5.6 GB. Database, API, Auth, functions and the load generator share one machine with 4 cores, and there is no network distance.
+
+| Load per second | Errors | Screens p50 / p95 / p99 | Scans p50 / p95 / p99 | Sign-ins p95 |
+|---|---|---|---|---|
+| 300 screens + 50 scans + 2 sign-ins, 40 s | 0 of 14,083 | 3.7 / 13 / 36 ms | 4.9 / 8.8 / 29 ms | 109 ms |
+| 550 + 50 + 3, 35 s | 0.16% | 0.7 / 3.7 / 5.9 s | 0.7 / 3.7 / 5.6 s | 10 s |
+| Target (CLAUDE.md §8) | < 0.1% | p95 300, p99 800 ms | p95 150 ms | |
+
+- The first row passes every target with room to spare. The machine is full at about **440 requests per second**: 95% of its 4 cores, of which the database takes under two, PostgREST more than one, and the rest goes to Auth, the gateway and the load generator. No lock, no missing index, no single query stands out; the most expensive screens are the two dashboards (13 ms alone).
+- Together with `attendance.sh` (300 scans a second) this covers the shape of the load, **not** the 3× target of 50,000 daily users. That is about 750 requests a second and must be shown on staging.
+- **Size for staging and production:** about 3.5 ms of processor time in the database per request means close to three cores at 750 a second, and the hot part of the data should fit in memory. Test on 4 cores and 16 GB. The first centers need far less: start small and follow the processor and connection graphs.
+
+**A copy of a center** and the list of deletion requests, full-size data:
+
+| Query | Caller | Median ms | Worst ms | Buffers | Rows | Budget ms |
+|---|---|---|---|---|---|---|
+| Copy of the center: students (page of 1000) | owner | 5.8 | 9.7 | 69 | 1 | 500 |
+| Copy of the center: subscriptions (page of 1000) | owner | 14.1 | 43.7 | 783 | 1 | 500 |
+| Copy of the center: payments (page of 1000) | owner | 12.3 | 50.9 | 1110 | 1 | 500 |
+| Copy of the center: attendance (page of 1000) | owner | 88.9 | 119.6 | 71326 | 1 | 500 |
+| Copy of the center: grades (page of 1000) | owner | 18.3 | 68.5 | 8015 | 1 | 500 |
+| Account deletion requests (admin) | admin | 0.2 | 3.4 | 3 | 1 | 100 |
+
+Every other query was measured again and is within its budget.

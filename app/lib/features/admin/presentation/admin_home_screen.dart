@@ -235,6 +235,12 @@ class _More extends StatelessWidget {
                   l10n.jobProblems,
                   AdminRoutes.problems,
                 ),
+                item(
+                  Icons.person_remove_outlined,
+                  AppAccent.blue,
+                  l10n.deletionRequests,
+                  AdminRoutes.deletions,
+                ),
               ],
             ),
           ].indexed)

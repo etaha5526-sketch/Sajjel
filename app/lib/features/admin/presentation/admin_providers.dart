@@ -20,6 +20,11 @@ final FutureProvider<Result<List<JobProblem>>> problemsProvider =
       (ref) => ref.watch(adminRepositoryProvider).problems(),
     );
 
+final FutureProvider<Result<List<DeletionRequest>>> deletionsProvider =
+    FutureProvider.autoDispose(
+      (ref) => ref.watch(adminRepositoryProvider).deletions(),
+    );
+
 final FutureProvider<Result<PlatformRevenue>> adminBillingProvider =
     FutureProvider.autoDispose(
       (ref) => ref.watch(adminRepositoryProvider).billing(),

@@ -11,6 +11,10 @@ abstract interface class AdminRepository {
 
   /// What the nightly jobs found in the last 30 days, newest first.
   Future<Result<List<JobProblem>>> problems();
+  Future<Result<List<DeletionRequest>>> deletions();
+
+  /// Ends the login for good. A conflict when it owns a center still open.
+  Future<Result<void>> finishDeletion(String userId);
 
   /// Pages of [pageSize]; [after] is the last row already shown.
   Future<Result<List<CenterRow>>> centers({String search, CenterRow? after});

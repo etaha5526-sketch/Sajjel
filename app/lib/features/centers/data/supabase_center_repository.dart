@@ -2,6 +2,7 @@ import 'package:centers_app/core/credentials.dart';
 import 'package:centers_app/core/json.dart';
 import 'package:centers_app/core/result/result.dart';
 import 'package:centers_app/core/supabase/supabase_gateway.dart';
+import 'package:centers_app/features/centers/domain/center_export.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
 import 'package:centers_app/features/centers/domain/center_repository.dart';
 
@@ -67,6 +68,20 @@ class SupabaseCenterRepository implements CenterRepository {
             .select('id')
             .single();
       });
+
+  @override
+  Future<Result<ExportPage>> exportPage(ExportPart part, {String? after}) =>
+      _gateway.rpc(
+        'export_center_data',
+        params: {'p_part': part.name, 'p_after': after},
+        parse: (data) {
+          final page = data! as Json;
+          return (
+            rows: [for (final row in page['rows']! as List) row as List],
+            next: page['next'] as String?,
+          );
+        },
+      );
 
   @override
   Future<Result<List<StaffMember>>> staff(String centerId) =>

@@ -30,6 +30,19 @@ class SupabaseAdminRepository implements AdminRepository {
   );
 
   @override
+  Future<Result<List<DeletionRequest>>> deletions() => _gateway.rpc(
+    'admin_deletion_requests',
+    parse: (d) => jsonList(d, DeletionRequest.fromJson),
+  );
+
+  @override
+  Future<Result<void>> finishDeletion(String userId) => _gateway.rpc(
+    'admin_finish_deletion',
+    params: {'p_user_id': userId},
+    parse: _nothing,
+  );
+
+  @override
   Future<Result<List<CenterRow>>> centers({
     String search = '',
     CenterRow? after,

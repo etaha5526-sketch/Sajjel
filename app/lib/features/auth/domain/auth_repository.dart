@@ -65,6 +65,10 @@ abstract interface class AuthRepository {
 
   Future<Result<Profile>> myProfile();
 
+  /// When the user asked for the account to be deleted; null if he did not.
+  Future<Result<DateTime?>> deletionRequest();
+  Future<Result<void>> requestDeletion({required bool wanted});
+
   /// Signs out this device, or every device when [everywhere] is true.
   Future<void> signOut({bool everywhere = false});
 

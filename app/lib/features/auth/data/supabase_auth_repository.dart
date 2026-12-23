@@ -134,6 +134,19 @@ class SupabaseAuthRepository implements AuthRepository {
   );
 
   @override
+  Future<Result<DateTime?>> deletionRequest() => _gateway.rpc(
+    'my_deletion_request',
+    parse: (at) => at == null ? null : DateTime.parse(at as String),
+  );
+
+  @override
+  Future<Result<void>> requestDeletion({required bool wanted}) => _gateway.rpc(
+    'request_account_deletion',
+    params: {'p_wanted': wanted},
+    parse: (_) {},
+  );
+
+  @override
   Future<void> signOut({bool everywhere = false}) async {
     try {
       await _client.auth.signOut(

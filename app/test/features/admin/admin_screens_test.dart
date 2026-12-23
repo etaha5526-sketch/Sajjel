@@ -397,4 +397,29 @@ void main() {
     final l10n = await AppLocalizations.delegate.load(const Locale('ar'));
     expect(auditActionLabel(l10n, 'x.y'), 'x.y');
   });
+
+  testWidgets('deletion requests are carried out after a warning', (
+    tester,
+  ) async {
+    final admin = FakeAdminRepository()
+      ..deletionRows = [
+        {
+          'user_id': 'u9',
+          'requested_at': '2026-12-01T09:00:00Z',
+          'kind': 'center_owner',
+          'name': 'Mona',
+          'centers': 'Noor',
+        },
+      ];
+    final l10n = await _open(tester, admin, route: AdminRoutes.deletions);
+    expect(find.textContaining(l10n.roleCenterOwner), findsOneWidget);
+    admin.failNext = const ConflictFailure();
+    await _tap(tester, find.text(l10n.deletionFinish));
+    await _tap(tester, find.text(l10n.deletionFinish).last);
+    expect(find.text(l10n.deletionCenterOpen), findsOneWidget);
+    await _tap(tester, find.text(l10n.deletionFinish));
+    await _tap(tester, find.text(l10n.deletionFinish).last);
+    expect(admin.calls.last, 'finishDeletion:u9');
+    expect(find.text(l10n.noDeletionRequests), findsOneWidget);
+  });
 }

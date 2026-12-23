@@ -1,5 +1,6 @@
 import 'package:centers_app/core/credentials.dart';
 import 'package:centers_app/core/result/result.dart';
+import 'package:centers_app/features/centers/domain/center_export.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
 
 /// The owner's and staff's own center: settings and staff accounts.
@@ -10,6 +11,9 @@ abstract interface class CenterRepository {
     required bool isOwner,
   });
   Future<Result<void>> saveSettings(String centerId, CenterSettings settings);
+
+  /// One page of the owner's copy of the center's data.
+  Future<Result<ExportPage>> exportPage(ExportPart part, {String? after});
 
   Future<Result<List<StaffMember>>> staff(String centerId);
 

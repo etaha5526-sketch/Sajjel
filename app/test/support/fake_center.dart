@@ -5,6 +5,7 @@ import 'package:centers_app/core/money/money.dart';
 import 'package:centers_app/core/result/result.dart';
 import 'package:centers_app/features/catalog/domain/catalog_models.dart';
 import 'package:centers_app/features/catalog/domain/catalog_repository.dart';
+import 'package:centers_app/features/centers/domain/center_export.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
 import 'package:centers_app/features/centers/domain/center_repository.dart';
 import 'package:centers_app/features/teachers/domain/teacher_models.dart';
@@ -100,6 +101,15 @@ class FakeCenter
   @override
   Future<Result<void>> saveSettings(String centerId, CenterSettings settings) =>
       _change('settings:$centerId:${settings.toJson()}', null);
+
+  /// Pages of the center's copy by "part/after"; a missing one is empty.
+  Map<String, ExportPage> exportPages = {};
+
+  @override
+  Future<Result<ExportPage>> exportPage(ExportPart part, {String? after}) {
+    final key = after == null ? part.name : '${part.name}/$after';
+    return _change('export:$key', exportPages[key] ?? (rows: [], next: null));
+  }
 
   @override
   Future<Result<List<StaffMember>>> staff(String centerId) => _read(members);

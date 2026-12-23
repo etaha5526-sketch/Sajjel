@@ -11,3 +11,9 @@ k6 run -e BASE_URL=http://127.0.0.1:54321 -e PUBLISHABLE_KEY=<publishable key> l
 ```bash
 loadtest/attendance.sh 300 40
 ```
+
+`mix.sh` is the realistic mix: 13 kinds of screens, scans and sign-ins at once, with the targets of CLAUDE.md §8 as limits. Use the full data (`supabase/perf/generate.sh`, 5 minutes) for a result worth recording.
+
+```bash
+loadtest/mix.sh 300 50 2 40
+```

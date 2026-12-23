@@ -1,3 +1,5 @@
+import 'package:centers_app/core/config/app_flavor.dart';
+import 'package:centers_app/core/config/app_providers.dart';
 import 'package:centers_app/core/security/biometrics.dart';
 import 'package:centers_app/features/auth/domain/auth_status.dart';
 import 'package:centers_app/features/auth/presentation/app_lock.dart';
@@ -9,7 +11,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _Action { password, biometric, signOut, signOutEverywhere }
+enum _Action {
+  password,
+  biometric,
+  privacy,
+  terms,
+  delete,
+  signOut,
+  signOutEverywhere,
+}
 
 /// Account actions shared by the home screens of both flavors.
 class AccountMenu extends ConsumerWidget {
@@ -44,6 +54,9 @@ class AccountMenu extends ConsumerWidget {
       onSelected: (action) => switch (action) {
         _Action.password => context.push(AuthRoutes.changePassword),
         _Action.biometric => _toggleBiometric(context, ref),
+        _Action.privacy => context.push(AuthRoutes.privacy),
+        _Action.terms => context.push(AuthRoutes.terms),
+        _Action.delete => context.push(AuthRoutes.deleteAccount),
         _Action.signOut => signOut(context, ref),
         _Action.signOutEverywhere => signOut(context, ref, everywhere: true),
       },
@@ -58,6 +71,15 @@ class AccountMenu extends ConsumerWidget {
             checked: biometric,
             child: Text(l10n.unlockWithBiometrics),
           ),
+        // The admin app has no such pages; it is not in any store.
+        if (ref.read(appFlavorProvider) == AppFlavor.public) ...[
+          PopupMenuItem(
+            value: _Action.privacy,
+            child: Text(l10n.privacyPolicy),
+          ),
+          PopupMenuItem(value: _Action.terms, child: Text(l10n.termsOfUse)),
+          PopupMenuItem(value: _Action.delete, child: Text(l10n.deleteAccount)),
+        ],
         PopupMenuItem(value: _Action.signOut, child: Text(l10n.signOut)),
         PopupMenuItem(
           value: _Action.signOutEverywhere,

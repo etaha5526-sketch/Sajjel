@@ -222,4 +222,10 @@ class FakeAttendance implements AttendanceRepository, TableExport {
   @override
   Future<void> share(ExportTable table, ExportFormat format) async =>
       exported.add((table, format));
+
+  Map<String, ExportTable> exportedFiles = {};
+
+  @override
+  Future<void> shareAll(Map<String, ExportTable> files) async =>
+      exportedFiles = files;
 }

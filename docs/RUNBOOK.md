@@ -109,7 +109,37 @@ Disable signups; JWT expiry 900 s; TOTP MFA enabled; minimum password length 8; 
 ## Backups and restore
 - Enable point-in-time recovery on prod. Target **RPO ≤ 5 min, RTO ≤ 1 h** (to confirm with the owner and plan tier).
 - Restoring a backup also needs the same `IDENTITY_PEPPER`; without it no one can sign in.
-- Restore drill: not yet performed — required before launch; record date and result here.
+- A full copy also needs the Vault: `project_url` and `worker_key` are encrypted for one project. After restoring into a **new** project create both again (see WhatsApp).
+- Until the paid plan, RPO is as old as the last copy. The Free plan keeps none for us, which is acceptable only while there is no real data.
+
+### Restore drill
+Rehearses the whole thing on the local stack: backup, an empty server, restore, then a comparison of every table row by row and of all functions, policies, grants, triggers, indexes, constraints and jobs. It also runs in CI on small data.
+```bash
+supabase/scripts/restore-drill.sh
+```
+
+| Date | Data | Backup | Restore | Result |
+|---|---|---|---|---|
+| 2026-12-23 | 500 centers, 50,000 students, 5.1 million attendance rows, 1.2 million receipts, 5.6 GB | 843 MB in 27 to 31 s | 92 to 121 s | Equal: 116 tables row by row, 1,386 functions, rules, indexes and jobs. Receipts, ledger and allocations agree to the piaster. |
+
+Repeat on staging with point-in-time recovery before launch, then every three months.
+
+### Restoring for real
+1. Stop writing: suspend the centers concerned in the admin app. Note the time.
+2. Decide on the moment to go back to: the last minute before the damage.
+3. Restore into a **new** project first whenever there is time, and compare. Restoring over production loses everything after that moment.
+4. Set the function secrets again (the same `IDENTITY_PEPPER`), the Vault secrets and the hosted Auth settings.
+5. Check: `select * from private.job_problems order by 1 desc limit 50;`, one center's receipts of the day, one sign-in per role, one scan.
+6. Point the app at the project if its address changed (a new release), then tell the centers what was lost.
+
+## Undoing a release
+- **App:** stop the rollout in the store console. A store never goes back to an older version: build the last good code with a higher build number.
+- **Edge Functions:** deploy the files of the last good commit again. No state is lost.
+- **Migrations are never edited or deleted.** Write a new migration that undoes the change:
+  1. Functions: create the last good version again, copied from the earlier migration.
+  2. A new column or table: leave it, unused. Drop it in a later release, when no app version reads it.
+  3. Changed data: only from a restored copy, table by table, never by guessing.
+- To make this possible a release never removes what the previous app version needs. Add first, move the app, remove later.
 
 ## Nightly money jobs
 `close-months` (01:23 UTC) closes finished months, `reconcile-money` (01:53 UTC) compares rollups and closed months with the ledger. Both write problems to one table, which should stay empty:
@@ -131,4 +161,67 @@ call private.close_billing();
 - A center gets its first invoice only after it has a plan. The admin's billing page counts the centers without one.
 
 ## Incidents
-To be written with the observability phase (Sentry, alerts).
+Write down the time of every step. First stop the damage, then look for the cause.
+
+| Level | What | Answer within |
+|---|---|---|
+| 1 | One center sees another's data, money is wrong, nobody can sign in, a secret leaked | At once, day or night |
+| 2 | Recording attendance or payments fails for some; messages repeat | 1 hour |
+| 3 | A report is slow, one screen fails | Next working day |
+
+### Where to look
+1. https://status.supabase.com: is it them?
+2. Dashboard, Reports: CPU, connections, slow queries. Logs: Auth, API, Postgres, Edge Functions.
+3. Admin app: "مشاكل المراجعة الليلية" and the audit log.
+4. `select * from private.job_problems order by 1 desc limit 50;` and `select jobid, status, return_message, start_time from cron.job_run_details order by start_time desc limit 20;`
+
+### Nobody can sign in
+1. Look at the Auth and function logs. 429 means the hosted Auth limits (see Hosted Auth settings); 500 a missing secret, usually `IDENTITY_PEPPER`.
+2. Attendance goes on offline on phones that are signed in: tell the centers not to sign out.
+3. One address locked after many failures opens by itself within 15 minutes. To open it at once: `delete from private.rate_limits where bucket like 'login-ip:%';`
+
+### Slow or down under load
+1. `select pid, now() - query_start as age, state, wait_event, left(query, 120) from pg_stat_activity where state <> 'idle' order by age desc;`
+2. Stop one bad query with `select pg_cancel_backend(<pid>);`.
+3. If the CPU is full for normal traffic, take a larger compute size. It restarts the database: about two minutes.
+4. Compare with `PERF_BASELINE.md` afterwards.
+
+### One center saw another's data
+1. Suspend nothing yet if it is one function: take the right to call it away, `revoke execute on function public.<name> from authenticated;`.
+2. Find who saw what: audit log, API logs of the function.
+3. Run `supabase/scripts/test-isolation.sh` against the same version, and add the case it missed.
+4. Tell the owner of the platform at once. The data protection law sets short deadlines for telling the authority and the people concerned; a lawyer decides.
+
+### Money is wrong
+1. `select * from private.reconcile('<center id>', '-infinity');`
+2. Never correct a row by hand. Receipts are taken back with a new entry, in the app.
+3. Find the cause before anything else, then correct through a reviewed migration.
+
+### A secret leaked
+| Secret | What to do |
+|---|---|
+| Supabase secret key | Make a new one in the dashboard, set it, delete the old one |
+| `WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET` | New ones in Meta, set the function secrets |
+| `worker_key` | Update the Vault secret |
+| `TURNSTILE_SECRET_KEY` | Rotate in Cloudflare |
+| `IDENTITY_PEPPER` | **Never replace it.** Alone it only lets somebody compute a login's hidden address, which is useless without the password; treat it as a finding and look for how it leaked |
+| Admin password or phone | Change the password, sign out everywhere, remove the TOTP factor in the dashboard and enroll again |
+| Android upload key | Ask Google for a reset in the Play Console |
+
+Then delete it from where it was, and check the audit log and API logs since it leaked.
+
+### Messages went out wrongly
+Switch the service off in the admin app: it stops every center at once. What waits stays in the outbox.
+
+### Afterwards
+Within three days: what happened, when it was noticed, what it cost, the test or alert that would have caught it. Write it into `PROGRESS.md`.
+
+## Alerts
+| Alert | Where | State |
+|---|---|---|
+| Nightly money and billing checks | `job_problems`, admin app | Works; failures are simulated in pgTAP (`120`, `140`, `170`) |
+| Errors in the app and the functions | Sentry: new error, more than 1% of sessions | Needs the DSN (owner) |
+| Database CPU over 80% for 10 minutes, connections over 80%, disk over 80% | Supabase reports | Needs staging; test each once |
+| p95 of the API over 300 ms, errors over 0.1% | Supabase logs | Needs staging |
+| Sign-in failures much above normal, messages waiting over 30 minutes or given up | SQL checks on a schedule | Before launch |
+| The app is reachable | Any uptime service on the health endpoint, every minute | Owner |

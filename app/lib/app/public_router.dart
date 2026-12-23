@@ -11,6 +11,8 @@ import 'package:centers_app/features/attendance/presentation/unsent_screen.dart'
 import 'package:centers_app/features/auth/presentation/auth_providers.dart';
 import 'package:centers_app/features/auth/presentation/auth_routes.dart';
 import 'package:centers_app/features/auth/presentation/screens/change_password_screen.dart';
+import 'package:centers_app/features/auth/presentation/screens/delete_account_screen.dart';
+import 'package:centers_app/features/auth/presentation/screens/legal_screen.dart';
 import 'package:centers_app/features/auth/presentation/screens/student_activate_screen.dart';
 import 'package:centers_app/features/auth/presentation/screens/student_login_screen.dart';
 import 'package:centers_app/features/auth/presentation/screens/teacher_signup_screen.dart';
@@ -27,6 +29,7 @@ import 'package:centers_app/features/catalog/presentation/subject_screen.dart';
 import 'package:centers_app/features/catalog/presentation/subjects_screen.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
 import 'package:centers_app/features/centers/presentation/center_settings_screen.dart';
+import 'package:centers_app/features/centers/presentation/export_screen.dart';
 import 'package:centers_app/features/centers/presentation/staff_screen.dart';
 import 'package:centers_app/features/dashboards/presentation/center_dashboard_screen.dart';
 import 'package:centers_app/features/dashboards/presentation/dashboard_providers.dart';
@@ -114,6 +117,28 @@ final publicRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AuthRoutes.changePassword,
         builder: (context, state) => const ChangePasswordScreen(),
+      ),
+      GoRoute(
+        path: AuthRoutes.deleteAccount,
+        builder: (_, _) => const DeleteAccountScreen(),
+      ),
+      GoRoute(
+        path: AuthRoutes.privacy,
+        builder: (context, _) => LegalScreen(
+          title: AppLocalizations.of(context).privacyPolicy,
+          file: 'privacy',
+        ),
+      ),
+      GoRoute(
+        path: AuthRoutes.terms,
+        builder: (context, _) => LegalScreen(
+          title: AppLocalizations.of(context).termsOfUse,
+          file: 'terms',
+        ),
+      ),
+      GoRoute(
+        path: CenterRoutes.export,
+        builder: (_, _) => const ExportScreen(),
       ),
       GoRoute(
         path: CenterRoutes.settings,

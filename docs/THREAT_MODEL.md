@@ -1,6 +1,6 @@
 # Threat Model (STRIDE)
 
-Updated every phase. Status: identity, catalog, teachers, enrollments, guardians, payments and attendance (online and offline) are built; messaging is not.
+Updated every phase. Status: everything up to roadmap step 18 is built. Reviewed as a whole on 2026-12-23: `SECURITY_REVIEW.md`.
 
 ## Assets
 - Student personal data (includes minors), guardian contacts.
@@ -31,6 +31,7 @@ Updated every phase. Status: identity, catalog, teachers, enrollments, guardians
 | **D**enial of service | Attendance burst overloads DB | One short call per scan, batches of at most 200, partitioned tables; 300 scans a second in `loadtest/attendance.sh`. *Done locally; staging: step 19.* |
 | **E**levation of privilege | `SECURITY DEFINER` function hijacked via `search_path` | `set search_path = ''`, qualified names, `revoke execute from public`. *Rule recorded; enforced in review checklist.* |
 | **S**poofing | Calling the Auth password endpoint directly to skip the wrapper | Synthetic emails are peppered HMACs (ADR-0014); public signup disabled (ADR-0009). *Done.* |
+| **I**nformation disclosure | A copy of all center data is taken by staff or with a borrowed phone | Owner only; every copy is audited; the app locks when idle (ADR-0042). *Done.* |
 | **E**levation of privilege | A borrowed or stolen session sets a new password through the Auth API and takes the account over | Trigger on `auth.users`: only with a one-time permit from our functions (ADR-0041). *Done, pgTAP and end to end.* |
 | **D**enial of service | Limits per address lock out honest people behind a mobile network | Only failures count per address, short locks; a busy Auth server never signs anybody out (SR-2, SR-3). *Done.* |
 | **S**poofing | Stolen session token reused after password change or disabling | Password change revokes other sessions; reset and disabling revoke all; disabling also bans in Auth; 15-min access tokens. *Done.* |
