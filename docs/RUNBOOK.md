@@ -104,7 +104,7 @@ Separate Supabase projects for `dev`, `staging`, `prod`. Real data never leaves 
 5. Smoke test with the publishable key: `GET` → 405; unknown login → 401 `invalid_credentials`; signup without CAPTCHA → 400; anon REST/RPC → `permission denied for schema public`.
 
 ### Hosted Auth settings (not applied from `config.jsonc`; set in the dashboard per project)
-Disable signups; JWT expiry 900 s; TOTP MFA enabled; minimum password length 8; custom access token hook `pg-functions://postgres/private/custom_access_token_hook`; trust `Sb-Forwarded-For` from secret keys; leaked-password protection if the plan allows.
+Disable signups; JWT expiry 900 s; TOTP MFA enabled; minimum password length 8; custom access token hook `pg-functions://postgres/private/custom_access_token_hook`; trust `Sb-Forwarded-For` from secret keys; leaked-password protection if the plan allows; require the current password; rate limit for token refreshes 3000 per 5 minutes (it is per address, and mobile networks put thousands of phones behind one).
 
 ## Backups and restore
 - Enable point-in-time recovery on prod. Target **RPO ≤ 5 min, RTO ≤ 1 h** (to confirm with the owner and plan tier).

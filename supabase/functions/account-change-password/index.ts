@@ -39,6 +39,7 @@ Deno.serve(handler(async ({ req, ip }) => {
   if (body.new_password === body.old_password) throw new AppError('weak_password', 422, { reason: 'same_as_old' });
   enforcePassword(body.new_password, [info.username, info.student_number, info.phone]);
 
+  await rpc('svc_permit_password_change', { p_user_id: caller.userId });
   const upd = await adminClient().auth.admin.updateUserById(caller.userId, { password: body.new_password });
   if (upd.error) throw new AppError('internal', 500);
   // Keep only the session making this request; every other device is signed out.

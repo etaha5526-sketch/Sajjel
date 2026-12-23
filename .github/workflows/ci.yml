@@ -92,6 +92,8 @@ jobs:
         run: supabase/scripts/test-whatsapp.sh
       - name: Synthetic data and hot queries still work (small volume)
         run: supabase/perf/generate.sh 20 2000 10 && supabase/perf/measure.py --small
+      - name: Wall between centers (every function and table with another center's ids)
+        run: supabase/scripts/test-isolation.sh
       - name: Stop
         if: always()
         run: supabase stop --no-backup

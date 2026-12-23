@@ -6,7 +6,7 @@ import { handler, readBody } from '../_shared/http.ts';
 import { AppError, invalidCredentials } from '../_shared/errors.ts';
 import { activationCode, captchaToken, centerCode, password, studentNumber } from '../_shared/schemas.ts';
 import { bucket, studentEmail } from '../_shared/identity.ts';
-import { ensureNotLocked, failure, hit } from '../_shared/ratelimit.ts';
+import { ensureNotLocked, failure } from '../_shared/ratelimit.ts';
 import { verifyCaptcha } from '../_shared/captcha.ts';
 import { createAuthUser, deleteAuthUser, enforcePassword, minDelay } from '../_shared/accounts.ts';
 import { rpc } from '../_shared/supabase.ts';
@@ -24,13 +24,16 @@ const Body = z.object({
 Deno.serve(handler(async ({ req, ip }) => {
   const started = Date.now();
   const body = await readBody(req, Body);
-  await hit(await bucket('activate-ip', ip), 10, 3600, 3600);
+  // Only failures count: a whole class may activate on the center's Wi-Fi (A14).
+  const ipBucket = await bucket('activate-ip', ip);
+  await ensureNotLocked(ipBucket);
   const accountBucket = await bucket('activate-acct', `${body.center_code}:${body.student_number}`);
   await ensureNotLocked(accountBucket);
   await verifyCaptcha(body.captcha_token, ip);
 
   const fail = async (): Promise<never> => {
     const locked = await failure(accountBucket, 5, 3600, 3600);
+    await failure(ipBucket, 100, 3600, 900);
     if (locked) await audit(null, 'auth.activation_lockout', 'student', null, {}, null);
     await minDelay(started, 400);
     throw invalidCredentials();

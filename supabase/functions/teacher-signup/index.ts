@@ -14,7 +14,7 @@ const Body = z.object({ username, password, full_name: personName, phone, captch
 
 Deno.serve(handler(async ({ req, ip }) => {
   const body = await readBody(req, Body);
-  await hit(await bucket('signup-ip', ip), 5, 3600, 3600);
+  await hit(await bucket('signup-ip', ip), 20, 3600, 900);
   await verifyCaptcha(body.captcha_token, ip);
   enforcePassword(body.password, [body.username, body.phone]);
 

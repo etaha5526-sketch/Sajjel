@@ -300,6 +300,28 @@ Deno.test({
       assert(locked.body.error.details.retry_after_seconds > 0);
     });
 
+    await t.step('a session alone cannot change the password or the login', async () => {
+      const put = (body: unknown) =>
+        fetch(`${API}/auth/v1/user`, {
+          method: 'PUT',
+          headers: { apikey: PUB, authorization: `Bearer ${ownerToken}`, 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        }).then(async (r) => {
+          await r.body?.cancel();
+          return r.status;
+        });
+      assert(await put({ password: strongPw() }) >= 400);
+      assert(await put({ password: strongPw(), current_password: OWNER_PW }) >= 400, 'not past our policy and audit');
+      assert(await put({ email: 'thief@example.com' }) >= 400);
+      assertEquals((await login('owner.one', OWNER_PW)).status, 200, 'the old password still works');
+    });
+
+    await t.step('one address may fail often before it locks', async () => {
+      const tries = await Promise.all(Array.from({ length: 40 }, (_, i) => login(`nobody.${i}`, 'whatever-123')));
+      assertEquals(tries.filter((r) => r.status !== 401).length, 0);
+      assertEquals((await login('owner.one', OWNER_PW)).status, 200);
+    });
+
     await t.step('synthetic emails cannot be guessed to bypass the wrapper', async () => {
       const r = await fetch(`${API}/auth/v1/token?grant_type=password`, {
         method: 'POST',

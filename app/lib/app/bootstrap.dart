@@ -6,6 +6,7 @@ import 'package:centers_app/core/config/app_providers.dart';
 import 'package:centers_app/core/logging/app_log.dart';
 import 'package:centers_app/core/offline/local_store.dart';
 import 'package:centers_app/core/security/lock_store.dart';
+import 'package:centers_app/core/supabase/patient_client.dart';
 import 'package:centers_app/core/supabase/secure_session_storage.dart';
 import 'package:centers_app/core/supabase/supabase_gateway.dart';
 import 'package:centers_app/features/auth/data/supabase_auth_repository.dart';
@@ -96,6 +97,7 @@ Future<SupabaseClient> connect(AppEnv env) async {
   final supabase = await Supabase.initialize(
     url: env.supabaseUrl,
     publishableKey: env.supabasePublishableKey,
+    httpClient: PatientClient(),
     authOptions: const FlutterAuthClientOptions(
       // Tokens live only in the Keystore/Keychain (CLAUDE.md §7).
       localStorage: SecureSessionStorage(),

@@ -217,6 +217,26 @@ select tests.as_user('ownerA');
 select throws_ok(format('select 1 from private.audit_log_y%sm%s', to_char(now(), 'YYYY'), to_char(now(), 'MM')),
   '42501', null, 'partitions are not readable directly');
 
+-- ============================================ passwords only through us
+select tests.as_postgres();
+select throws_ok(format('update auth.users set encrypted_password = %L where id = %L', 'x', tests.id('teacherT')),
+  'PT403', null, 'a password does not change without a permit');
+select throws_ok(format('update auth.users set email = %L where id = %L', 'x@y.invalid', tests.id('teacherT')),
+  'PT403', null, 'a login never changes');
+select tests.as_user('ownerA');
+select throws_ok(format('select public.svc_permit_password_change(%L)', tests.id('ownerA')), '42501', null, 'clients cannot give the permit');
+select tests.as_service();
+select public.svc_permit_password_change(tests.id('teacherT'));
+select tests.as_postgres();
+select throws_ok(format('update auth.users set encrypted_password = %L where id = %L', 'x', tests.id('staffA1')),
+  'PT403', null, 'a permit is for one user');
+select lives_ok(format('update auth.users set encrypted_password = %L where id = %L', 'x', tests.id('teacherT')), 'with a permit it changes');
+select throws_ok(format('update auth.users set encrypted_password = %L where id = %L', 'y', tests.id('teacherT')),
+  'PT403', null, 'a permit works once');
+insert into private.rate_limits (bucket, hits, lock_count) values ('login-ip:t', 5, 12), ('login-acct:t', 5, 12);
+select ok((select retry_after_seconds <= 900 from private.rate_limit_hit('login-ip:t', 1, '1 hour', '5 minutes')), 'a shared address opens again soon');
+select is((select retry_after_seconds from private.rate_limit_hit('login-acct:t', 1, '1 hour', '5 minutes')), 86400, 'an account locks for up to a day');
+
 -- ============================================ bootstrap, ban, sessions
 select tests.as_postgres();
 select tests.create_user('admin2');

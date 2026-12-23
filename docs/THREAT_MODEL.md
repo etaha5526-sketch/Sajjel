@@ -31,6 +31,8 @@ Updated every phase. Status: identity, catalog, teachers, enrollments, guardians
 | **D**enial of service | Attendance burst overloads DB | One short call per scan, batches of at most 200, partitioned tables; 300 scans a second in `loadtest/attendance.sh`. *Done locally; staging: step 19.* |
 | **E**levation of privilege | `SECURITY DEFINER` function hijacked via `search_path` | `set search_path = ''`, qualified names, `revoke execute from public`. *Rule recorded; enforced in review checklist.* |
 | **S**poofing | Calling the Auth password endpoint directly to skip the wrapper | Synthetic emails are peppered HMACs (ADR-0014); public signup disabled (ADR-0009). *Done.* |
+| **E**levation of privilege | A borrowed or stolen session sets a new password through the Auth API and takes the account over | Trigger on `auth.users`: only with a one-time permit from our functions (ADR-0041). *Done, pgTAP and end to end.* |
+| **D**enial of service | Limits per address lock out honest people behind a mobile network | Only failures count per address, short locks; a busy Auth server never signs anybody out (SR-2, SR-3). *Done.* |
 | **S**poofing | Stolen session token reused after password change or disabling | Password change revokes other sessions; reset and disabling revoke all; disabling also bans in Auth; 15-min access tokens. *Done.* |
 | **I**nformation disclosure | Tokens read from device storage | Sessions only in Keystore/Keychain (ADR-0016); `allowBackup=false`. *Done.* |
 | **E**levation of privilege | Staff resets the owner's password or another center's account | `svc_can_reset_password` matrix (owner → own staff only, admin AAL2 → any non-admin; a student's password: admin only, A36); pgTAP + contract tests. *Done.* |

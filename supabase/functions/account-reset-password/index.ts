@@ -46,6 +46,7 @@ Deno.serve(handler(async ({ req }) => {
   if (!rows[0]?.allowed) throw forbidden();
 
   const temporary = randomPassword(12);
+  await rpc('svc_permit_password_change', { p_user_id: target });
   const upd = await adminClient().auth.admin.updateUserById(target!, { password: temporary });
   if (upd.error) throw new AppError('internal', 500);
   await rpc('svc_revoke_sessions', { p_user_id: target, p_keep_session: null });

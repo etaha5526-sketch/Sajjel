@@ -1,5 +1,5 @@
 import { secretKey, supabaseUrl } from './env.ts';
-import { invalidCredentials } from './errors.ts';
+import { AppError, invalidCredentials, rateLimited } from './errors.ts';
 
 export type SessionTokens = {
   access_token: string;
@@ -23,7 +23,12 @@ export async function passwordSignIn(email: string, password: string, ip: string
     body: JSON.stringify({ email, password }),
     signal: AbortSignal.timeout(8000),
   });
-  if (!res.ok) throw invalidCredentials();
+  if (!res.ok) {
+    // A busy or failing Auth server is not a wrong password.
+    if (res.status === 429) throw rateLimited(60);
+    if (res.status >= 500) throw new AppError('internal', 500);
+    throw invalidCredentials();
+  }
   const s = await res.json();
   return {
     access_token: s.access_token,

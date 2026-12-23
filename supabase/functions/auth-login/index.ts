@@ -5,7 +5,7 @@ import { z } from '../_shared/deps.ts';
 import { handler, readBody } from '../_shared/http.ts';
 import { AppError, invalidCredentials } from '../_shared/errors.ts';
 import { bucket, normalizeCenterCode, normalizeUsername, studentEmail, usernameEmail } from '../_shared/identity.ts';
-import { ensureNotLocked, failure, hit, reset } from '../_shared/ratelimit.ts';
+import { ensureNotLocked, failure, reset } from '../_shared/ratelimit.ts';
 import { rpc } from '../_shared/supabase.ts';
 import { passwordSignIn } from '../_shared/session.ts';
 import { accountInfo, minDelay } from '../_shared/accounts.ts';
@@ -25,7 +25,9 @@ Deno.serve(handler(async ({ req, ip }) => {
   const started = Date.now();
   const body = await readBody(req, Body);
 
-  await hit(await bucket('login-ip', ip), 30, 600, 300);
+  // Only failures count: many honest people share one address (A14).
+  const ipBucket = await bucket('login-ip', ip);
+  await ensureNotLocked(ipBucket);
   const key = body.kind === 'username'
     ? `u:${normalizeUsername(body.username)}`
     : `s:${normalizeCenterCode(body.center_code)}:${body.student_number}`;
@@ -75,6 +77,7 @@ Deno.serve(handler(async ({ req, ip }) => {
     if (!(e instanceof AppError) || e.code !== 'invalid_credentials') throw e;
     // 5 failures in 15 min → lock 5 min, doubling on each further lock (max 24 h).
     const locked = await failure(accountBucket, 5, 900, 300);
+    await failure(ipBucket, 100, 600, 300);
     if (locked) await audit(centerId, 'auth.lockout', 'login', null, { kind: body.kind }, null);
     await minDelay(started, 400);
     throw invalidCredentials();

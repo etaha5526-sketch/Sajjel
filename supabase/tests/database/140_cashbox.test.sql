@@ -81,7 +81,7 @@ select is(tests.err('staffA3', format($$select public.undo_cash_entry(%s, 'x')$$
 select is(tests.err('staffA3', format($$select public.undo_cash_entry(%s, 'wrong amount')$$, tests.entry_id('Paper A4'))), 'ok', 'his own');
 select is(tests.err('ownerA', format($$select public.undo_cash_entry(%s, 'wrong amount')$$, tests.entry_id('Paper A4'))), 'PT409', 'once only');
 select is(tests.err('ownerA', format($$select public.undo_cash_entry(%s, 'wrong amount')$$, tests.entry_id('Paper A4', true))), 'PT404', 'an undo is not undone');
-select is((select array_agg(x ->> 'undone_reason' order by x ->> 'id') from (select tests.ask('ownerA', '(select jsonb_agg(e) from public.cash_entries(tests.today() - 5, tests.today()) e)') j) q, jsonb_array_elements(q.j) x
+select is((select array_agg(x ->> 'undone_reason' order by (x ->> 'id')::bigint) from (select tests.ask('ownerA', '(select jsonb_agg(e) from public.cash_entries(tests.today() - 5, tests.today()) e)') j) q, jsonb_array_elements(q.j) x
            where x ->> 'category' = 'Paper A4'), array['wrong amount', null], 'both entries stay visible');
 
 -- ============================================================ closing

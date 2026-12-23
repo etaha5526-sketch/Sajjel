@@ -307,3 +307,9 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 - Movements come from Flutter itself, no new package: 110 to 600 ms, never in the way of a tap, and off when the phone asks for less motion.
 - The phone's own bars take the color of the page, in Dart and in the native theme.
 **Consequences:** No new dependency and no new hot query. A new place needs a spot in a group, not a new line on the home page.
+
+## ADR-0041 — Passwords change only with a permit (2026-12-23)
+**Context:** Supabase Auth has its own endpoint for changing the password of the signed-in user. It skips the old password, our policy, the audit and the sign-out of other devices.
+**Decision:** a trigger on `auth.users` refuses a change of password or email unless `svc_permit_password_change` was called for that user within the last 30 seconds. Only `service_role` can call it, and a permit works once. The Auth setting "require current password" is on as well.
+**Why not the setting alone:** it lives in the dashboard of each project, can be forgotten, and still skips policy and audit.
+**Consequences:** changing a password by hand in the Supabase dashboard fails too; use the admin app. New accounts are not affected.
