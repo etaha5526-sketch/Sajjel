@@ -62,7 +62,7 @@ jobs:
           --dart-define-from-file=env/example.env.json
           --obfuscate --split-debug-info=build/debug-info/admin
       # Three processor types in one file; a phone downloads about a third
-      # (docs/PERF_BASELINE.md, Size).
+      # (docs/RELEASE.md, Size).
       - name: Size budget (100 MB for the file with all processors)
         run: |
           ls -l build/app/outputs/flutter-apk/*.apk
