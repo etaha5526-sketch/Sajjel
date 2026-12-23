@@ -2,9 +2,11 @@ import 'package:centers_app/core/money/percent.dart';
 import 'package:centers_app/core/result/result.dart';
 import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/async_result_view.dart';
+import 'package:centers_app/core/widgets/icon_badge.dart';
 import 'package:centers_app/features/admin/admin_router.dart';
 import 'package:centers_app/features/admin/domain/admin_models.dart';
 import 'package:centers_app/features/admin/presentation/admin_providers.dart';
+import 'package:centers_app/features/admin/presentation/centers_screen.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -156,6 +158,11 @@ class _Body extends ConsumerWidget {
           trailing: const Icon(Icons.edit_outlined),
           onTap: () => _plan(context),
         ),
+        if (center.billing case final billing?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: CenterBillingLines(billing),
+          ),
         ListTile(
           leading: const Icon(Icons.receipt_long_outlined),
           title: Text(l10n.invoicesTitle),
@@ -177,6 +184,7 @@ class _Body extends ConsumerWidget {
         SectionTitle(l10n.centerPeople),
         for (final m in center.members)
           ListTile(
+            leading: PersonBadge(m.name),
             title: Text(m.name),
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,7 +1,10 @@
+import 'package:centers_app/core/money/money.dart';
+import 'package:centers_app/core/theme/app_accents.dart';
 import 'package:centers_app/core/time/center_time.dart';
 import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/async_result_view.dart';
 import 'package:centers_app/core/widgets/stat_grid.dart';
+import 'package:centers_app/core/widgets/stat_tiles.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/dashboards/domain/dashboard_models.dart';
 import 'package:centers_app/features/dashboards/presentation/dashboard_providers.dart';
@@ -28,9 +31,21 @@ class TeacherDashboardView extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SavedNote(d.saved),
-          StatGrid([
-            (l10n.statStudents, '${d.students}'),
-            (l10n.myBalanceLabel, l10n.money(d.balance)),
+          StatTiles([
+            (
+              icon: Icons.groups_rounded,
+              accent: AppAccent.violet,
+              label: l10n.statStudents,
+              value: d.students,
+              text: null,
+            ),
+            (
+              icon: Icons.account_balance_wallet_rounded,
+              accent: AppAccent.gold,
+              label: l10n.myBalanceLabel,
+              value: d.balance.piasters,
+              text: (v) => l10n.money(Money.fromPiasters(v)),
+            ),
           ]),
           SectionTitle(l10n.todaySessions),
           if (d.today.isEmpty) ListTile(title: Text(l10n.noTodaySessions)),
@@ -60,10 +75,14 @@ class TeacherDashboardView extends ConsumerWidget {
               ListTile(
                 title: Text(s.subject),
                 subtitle: Text('${s.center} · ${l10n.studentsN(s.students)}'),
-                trailing: Text(switch (attendanceRate(s.present, s.absent)) {
-                  final rate? => gradePercent(rate),
-                  null => '—',
-                }, style: Theme.of(context).textTheme.titleMedium),
+                trailing: switch (attendanceRate(s.present, s.absent)) {
+                  final rate? => RateRing(
+                    percent: rate,
+                    label: gradePercent(rate),
+                    size: 52,
+                  ),
+                  null => const Text('—'),
+                },
               ),
           ],
           if (d.exams.isNotEmpty) ...[

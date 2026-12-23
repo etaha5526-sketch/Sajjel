@@ -146,3 +146,25 @@ Future<void> tapOn(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
   await tester.tap(finder);
 }
+
+/// Opens one of the main pages from the bottom bar.
+Future<void> openTab(WidgetTester tester, String label) async {
+  await tester.tap(
+    find.descendant(of: find.byType(NavigationBar), matching: find.text(label)),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Opens a group of the last main page, then one of its places.
+Future<void> openMore(
+  WidgetTester tester,
+  AppLocalizations l10n, {
+  String? group,
+  String? place,
+}) async {
+  await openTab(tester, l10n.navMore);
+  for (final text in [?group, ?place]) {
+    await tapOn(tester, find.text(text));
+    await tester.pumpAndSettle();
+  }
+}

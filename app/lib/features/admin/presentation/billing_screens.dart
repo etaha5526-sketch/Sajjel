@@ -1,10 +1,13 @@
 import 'package:centers_app/core/money/money.dart';
 import 'package:centers_app/core/money/percent.dart';
 import 'package:centers_app/core/result/result.dart';
+import 'package:centers_app/core/theme/app_accents.dart';
+import 'package:centers_app/core/theme/app_colors.dart';
 import 'package:centers_app/core/uuid.dart';
 import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/data_page.dart';
 import 'package:centers_app/core/widgets/form_dialog.dart';
+import 'package:centers_app/core/widgets/icon_badge.dart';
 import 'package:centers_app/core/widgets/paged_list.dart';
 import 'package:centers_app/core/widgets/stat_grid.dart';
 import 'package:centers_app/features/admin/admin_router.dart';
@@ -23,11 +26,60 @@ import 'package:centers_app/features/teachers/presentation/teacher_providers.dar
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 /// What the platform billed and collected, and who is late.
 class AdminBillingScreen extends ConsumerWidget {
   const new({super.key});
+
+  Future<void> _terms(
+    BuildContext context,
+    WidgetRef ref,
+    BillingTerms now,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    var issue = '${now.issueDay}';
+    var due = '${now.dueDays}';
+    var grace = '${now.graceDays}';
+    final saved = await showFormDialog<void>(
+      context,
+      title: l10n.billingTermsTitle,
+      fields: (_) => [
+        Text(l10n.billingTermsHint),
+        FormInput(
+          label: l10n.issueDayLabel,
+          helper: l10n.issueDayHint,
+          initial: issue,
+          numeric: true,
+          validator: FormRules.number(l10n, 1, 28),
+          onChanged: (v) => issue = v,
+        ),
+        FormInput(
+          label: l10n.dueDaysLabel,
+          initial: due,
+          numeric: true,
+          validator: FormRules.number(l10n, 1, 60),
+          onChanged: (v) => due = v,
+        ),
+        FormInput(
+          label: l10n.graceDaysLabel,
+          initial: grace,
+          numeric: true,
+          validator: FormRules.number(l10n, 0, 90),
+          onChanged: (v) => grace = v,
+        ),
+      ],
+      save: () => ref.read(adminRepositoryProvider).setBillingTerms((
+        issueDay: int.parse(issue.trim()),
+        dueDays: int.parse(due.trim()),
+        graceDays: int.parse(grace.trim()),
+      )),
+    );
+    if (saved == null || !context.mounted) return;
+    ref.invalidate(adminBillingProvider);
+    reportResult(context, saved, l10n.saved);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -55,16 +107,35 @@ class AdminBillingScreen extends ConsumerWidget {
           ]),
         ),
         ListTile(
-          leading: const Icon(Icons.receipt_long),
+          leading: const IconBadge(Icons.receipt_long_rounded, AppAccent.blue),
           title: Text(l10n.invoicesTitle),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => open(AdminRoutes.invoices),
         ),
         ListTile(
-          leading: const Icon(Icons.stacked_bar_chart),
+          leading: const IconBadge(
+            Icons.stacked_bar_chart_rounded,
+            AppAccent.gold,
+          ),
           title: Text(l10n.centersUsage),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => open(AdminRoutes.usage),
+        ),
+        ListTile(
+          leading: const IconBadge(
+            Icons.edit_calendar_rounded,
+            AppAccent.violet,
+          ),
+          title: Text(l10n.billingTermsTitle),
+          subtitle: Text(
+            l10n.billingTermsLine(
+              r.terms.issueDay,
+              r.terms.dueDays,
+              r.terms.graceDays,
+            ),
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => _terms(context, ref, r.terms),
         ),
         if (r.toLock.isNotEmpty) ...[
           SectionTitle(l10n.graceOver),
@@ -74,7 +145,10 @@ class AdminBillingScreen extends ConsumerWidget {
           ),
           for (final c in r.toLock)
             ListTile(
-              leading: const Icon(Icons.warning_amber),
+              leading: const Icon(
+                Icons.warning_amber,
+                color: AppColors.warning,
+              ),
               title: Text(c.name),
               subtitle: Text(
                 l10n.invoiceLeftLine(l10n.money(c.due), l10n.day(c.dueOn)),
@@ -304,6 +378,47 @@ class AdminInvoiceScreen extends ConsumerWidget {
     reportResult(context, paid, l10n.saved);
   }
 
+  Future<void> _extend(BuildContext context, WidgetRef ref, Invoice i) async {
+    final l10n = AppLocalizations.of(context);
+    final today = centerToday();
+    final first = i.firstDueOn.compareTo(today) > 0 ? i.firstDueOn : today;
+    var day = i.dueOn.compareTo(first) > 0 ? i.dueOn : first;
+    var reason = '';
+    Future<void> pick(StateSetter update) async {
+      final picked = await showDatePicker(
+        context: context,
+        firstDate: DateTime.parse(first),
+        lastDate: DateTime.parse(today).add(const Duration(days: 180)),
+        initialDate: DateTime.parse(day),
+      );
+      if (picked != null) {
+        update(() => day = DateFormat('yyyy-MM-dd', 'en').format(picked));
+      }
+    }
+
+    final done = await showFormDialog<void>(
+      context,
+      title: l10n.extendInvoice,
+      action: l10n.extendInvoice,
+      conflict: l10n.extendInvoiceConflict,
+      fields: (update) => [
+        Text(l10n.extendInvoiceHint),
+        OutlinedButton.icon(
+          onPressed: () => pick(update),
+          icon: const Icon(Icons.event),
+          label: Text(l10n.day(day)),
+        ),
+        ReasonInput(onChanged: (v) => reason = v),
+      ],
+      save: () => ref
+          .read(adminRepositoryProvider)
+          .extendInvoice(i.id, day, reason.trim()),
+    );
+    if (done == null || !context.mounted) return;
+    ref.invalidate(adminInvoiceProvider(id));
+    reportResult(context, done, l10n.saved);
+  }
+
   Future<void> _undo(
     BuildContext context,
     WidgetRef ref,
@@ -354,6 +469,13 @@ class AdminInvoiceScreen extends ConsumerWidget {
           : () => _pay(context, ref, invoice),
       builder: (context, i) => [
         ...invoiceBody(context, ref, i, undo: (p) => _undo(context, ref, i, p)),
+        if (i.state != InvoiceState.paid)
+          ListTile(
+            leading: const Icon(Icons.more_time),
+            title: Text(l10n.extendInvoice),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _extend(context, ref, i),
+          ),
         ListTile(
           leading: const Icon(Icons.store_outlined),
           title: Text(l10n.openCenter),

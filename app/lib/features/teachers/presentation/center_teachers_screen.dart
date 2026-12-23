@@ -5,6 +5,7 @@ import 'package:centers_app/core/time/center_time.dart';
 import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/data_page.dart';
 import 'package:centers_app/core/widgets/form_dialog.dart';
+import 'package:centers_app/core/widgets/icon_badge.dart';
 import 'package:centers_app/features/catalog/domain/catalog_models.dart';
 import 'package:centers_app/features/catalog/presentation/catalog_providers.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
@@ -228,6 +229,7 @@ class CenterTeachersScreen extends ConsumerWidget {
               if (a.teacherId == t.id) a,
           ], today);
           return ListTile(
+            leading: PersonBadge(t.name),
             title: Text(t.name),
             subtitle: owner
                 ? Text(

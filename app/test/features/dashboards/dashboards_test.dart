@@ -5,6 +5,7 @@ import 'package:centers_app/core/money/money.dart';
 import 'package:centers_app/core/offline/json_cache.dart';
 import 'package:centers_app/core/result/result.dart';
 import 'package:centers_app/core/supabase/supabase_gateway.dart';
+import 'package:centers_app/core/widgets/stat_tiles.dart';
 import 'package:centers_app/features/attendance/domain/attendance_models.dart';
 import 'package:centers_app/features/auth/domain/app_role.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
@@ -142,10 +143,14 @@ void main() {
   testWidgets('owner: everything, for the chosen month', (tester) async {
     final fake = FakeDashboards();
     final l10n = await _open(tester, dashboards: fake, push: false);
-    await tapOn(tester, find.text(l10n.dashboardTitle));
-    await tester.pumpAndSettle();
     final month = Month.of(centerToday());
+    // The home page shows this month at a glance, with one question.
     expect(fake.calls, ['center ${month.first} ${month.last}']);
+    expect(find.text(l10n.lockoutsNotice(2)), findsOneWidget);
+    expect(find.byType(RateRing), findsOneWidget);
+    await tapOn(tester, find.text(l10n.allDetails));
+    await tester.pumpAndSettle();
+    expect(fake.calls, hasLength(1), reason: 'the same answer serves both');
     expect(find.text(l10n.lockoutsNotice(2)), findsOneWidget);
     expect(find.text(l10n.renewalsNotice(7)), findsOneWidget);
     expect(find.text('90%'), findsOneWidget);
@@ -154,8 +159,18 @@ void main() {
       find.text(l10n.teachersWaiting(1), findRichText: true),
       findsNothing,
     );
-    expect(find.textContaining(l10n.teachersWaiting(1)), findsOneWidget);
-    expect(find.byType(PairChart), findsNWidgets(2));
+    final list = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(
+      find.textContaining(l10n.teachersWaiting(1)),
+      200,
+      scrollable: list,
+    );
+    expect(find.byType(PairChart), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.byTooltip(l10n.previousMonth),
+      -300,
+      scrollable: list,
+    );
     await tapOn(tester, find.byTooltip(l10n.previousMonth));
     await tester.pumpAndSettle();
     expect(
@@ -194,7 +209,9 @@ void main() {
       push: false,
     );
     expect(find.text(l10n.studentsTitle), findsOneWidget);
-    expect(find.text(l10n.dashboardTitle), findsNothing);
+    expect(find.text(l10n.allDetails), findsNothing);
+    await openMore(tester, l10n);
+    expect(find.textContaining(l10n.dashboardTitle), findsNothing);
   });
 
   testWidgets('failure, retry, and old figures say so', (tester) async {

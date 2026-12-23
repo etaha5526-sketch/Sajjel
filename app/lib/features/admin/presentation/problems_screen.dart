@@ -1,3 +1,4 @@
+import 'package:centers_app/core/theme/app_colors.dart';
 import 'package:centers_app/core/time/center_time.dart';
 import 'package:centers_app/core/widgets/data_page.dart';
 import 'package:centers_app/features/admin/domain/admin_models.dart';
@@ -23,7 +24,7 @@ class ProblemsScreen extends ConsumerWidget {
       builder: (context, rows) => [
         for (final p in rows)
           ListTile(
-            leading: const Icon(Icons.warning_amber),
+            leading: const Icon(Icons.warning_amber, color: AppColors.warning),
             title: Text(p.center),
             subtitle: Text(
               '${time.date(p.at, l10n.localeName)}\n${p.job}: ${p.detail}',

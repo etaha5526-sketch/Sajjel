@@ -9,6 +9,7 @@ Json invoiceJson({
   String state = 'overdue',
   int paid = 500000,
   bool undone = false,
+  String? extension,
 }) => {
   'id': 'i1',
   'seq': 7,
@@ -21,6 +22,8 @@ Json invoiceJson({
   'issued_at': '2026-12-05T02:07:00Z',
   'due_on': '2026-12-15',
   'lock_on': '2026-12-29',
+  'first_due_on': '2026-12-15',
+  'extension': extension,
   'plan': 'أساسية',
   'subscriptions': 1200,
   'subscriptions_piasters': 1160000,
@@ -122,6 +125,7 @@ class FakeBilling implements BillingRepository {
     BillingMonth.fromJson({
       'month': '2026-12-01',
       'subscriptions': 1200,
+      'issue_day': 5,
       'due': dueJson,
       'bill': hasPlan ? invoiceJson() : null,
     }),

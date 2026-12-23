@@ -115,6 +115,9 @@ void main() {
   testWidgets('home shows only the sections the user may open', (tester) async {
     final center = FakeCenter();
     final l10n = await _open(tester, center);
+    expect(find.text('nour1'), findsOneWidget);
+    await openMore(tester, l10n, group: l10n.groupPeople);
+    await _tap(tester, find.text(l10n.groupCenter));
     for (final s in [
       l10n.subjectsTitle,
       l10n.packagesTitle,
@@ -124,6 +127,9 @@ void main() {
     ]) {
       expect(find.text(s), findsOneWidget);
     }
+    // Back leads to the first page before it leaves the app.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     expect(find.text('nour1'), findsOneWidget);
   });
 
@@ -131,10 +137,12 @@ void main() {
     tester,
   ) async {
     final l10n = await _open(tester, FakeCenter(), role: AppRole.centerStaff);
+    // Nothing allowed: the first and the last page only.
+    expect(find.byType(NavigationDestination), findsNWidgets(2));
+    await openMore(tester, l10n);
     expect(find.text(l10n.subjectsTitle), findsOneWidget);
-    expect(find.text(l10n.staffTitle), findsNothing);
-    expect(find.text(l10n.settingsTitle), findsNothing);
-    expect(find.text(l10n.adminTeachers), findsNothing);
+    expect(find.text(l10n.groupPeople), findsNothing);
+    expect(find.text(l10n.groupCenter), findsNothing);
     await _tap(tester, find.text(l10n.subjectsTitle));
     expect(find.text(l10n.addSubject), findsNothing);
     await _tap(tester, find.text('فيزياء · تالتة ثانوي'));
@@ -369,6 +377,7 @@ void main() {
     expect(find.text(l10n.shareChanged('سنتر الأمل')), findsOneWidget);
     await _tap(tester, find.text(l10n.understood));
     expect(center.calls, ['read:7']);
+    await openTab(tester, l10n.myCenters);
     await _tap(tester, find.text('سنتر النور'));
     expect(find.textContaining('السبت'), findsOneWidget);
     await _tap(tester, find.byTooltip(l10n.switchCenter));

@@ -289,3 +289,21 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 - With a green brand, "already recorded" and "upcoming" moved to a blue `info` token and warnings to a dark amber one, so no state shares a color with success.
 - The two chart colors are their own tokens, checked together for color blindness.
 **Consequences:** A rename needs new images (`docs/RENAME.md`). Colors still change in one file, apart from the native copies listed in `docs/BRAND.md`.
+
+## ADR-0039 — Billing dates are data, not code (2026-12-23)
+**Context:** The owner wants to move the day of issue, the time to pay and the days before locking, and to give one center more time.
+**Decision:**
+- `private.billing_terms` and `private.invoice_extensions` are append-only: the last row counts, the older ones are the history. Both are closed to every client; two admin RPCs (AAL2, audited) write them.
+- An invoice stores its own due day and days of grace when it is issued, so a change never reaches back. An extension does not touch the invoice either (ADR-0037): the due day in force is read from the last extension.
+- The list of centers gets its billing line from one function per row, for a page of 30.
+**Consequences:** The list of centers takes 40 ms for a page (budget 100).
+
+## ADR-0040 — Main pages behind a bottom bar, and small movements (2026-12-23)
+**Context:** The owner found the first look lifeless: one long list of links, the same grey icons everywhere, nothing moving.
+**Decision:**
+- Every role gets a `NavigationBar` with two to five main pages. The first is a home page with the figures that matter; the rest of the places sit in groups that open and close. The pages of the bar follow the same permissions as the old links, and the server still refuses what a role may not do.
+- Only the page in view exists. Its providers load again when it is opened, as with a pushed page, and `SecureScreen` ends with its page. The center dashboard is the exception: its answer is kept for one minute and tied to the signed-in user, because it is now the first thing an owner sees and costs 80 ms.
+- Five accents (`AppAccent`) mark places, never states, and always come with a label. They pass 4.5:1 on white and on their own soft tone.
+- Movements come from Flutter itself, no new package: 110 to 600 ms, never in the way of a tap, and off when the phone asks for less motion.
+- The phone's own bars take the color of the page, in Dart and in the native theme.
+**Consequences:** No new dependency and no new hot query. A new place needs a spot in a group, not a new line on the home page.

@@ -33,6 +33,20 @@ Tokens: `app/lib/core/theme/app_colors.dart`.
 
 `info` is blue on purpose: with a green brand, "already recorded" must not look like "recorded".
 
+## Accents
+Tokens: `app/lib/core/theme/app_accents.dart`. One color per kind of place, on its icon, so it is found again quickly. Never for a state, never without its label.
+
+| Accent | Places |
+|---|---|
+| green | The center, attendance |
+| gold | Money |
+| blue | Studies, teachers |
+| violet | Students, exams, people |
+| coral | What needs a look |
+
+## Movement
+Tokens and widgets: `app/lib/core/widgets/motion.dart`. Things fade and rise into place once, figures count up, buttons give way a little, and loading shows the shape of what is coming. Nothing repeats after loading, nothing delays a tap, and everything stops when the phone asks for less motion.
+
 ## Font
 IBM Plex Sans Arabic, bundled (ADR-0008).
 

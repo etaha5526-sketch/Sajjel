@@ -30,13 +30,45 @@ final class CenterRow {
       code = j['code']! as String,
       name = j['name']! as String,
       suspended = j['status'] == 'suspended',
-      students = j['students_count']! as int;
+      students = j['students_count']! as int,
+      billing = CenterBilling.parse(j['billing']);
 
   final String id;
   final String code;
   final String name;
   final bool suspended;
   final int students;
+
+  /// Null while the center has no plan.
+  final CenterBilling? billing;
+}
+
+/// A center's bill in short: since when, and what comes next.
+final class CenterBilling {
+  new _fromJson(Json j)
+    : since = j['since']! as String,
+      plan = j['plan'] as String? ?? '',
+      month = j['month']! as String,
+      monthEnds = j['month_ends']! as String,
+      invoiceOn = j['invoice_on']! as String,
+      due = Money.fromPiasters(j['due_piasters']! as int),
+      dueOn = j['due_on'] as String?,
+      overdue = j['overdue']! as bool;
+
+  static CenterBilling? parse(Object? value) =>
+      value is Json ? CenterBilling._fromJson(value) : null;
+
+  /// The first month it pays for.
+  final String since;
+  final String plan;
+
+  /// The first month without an invoice, usually the running one.
+  final String month;
+  final String monthEnds;
+  final String invoiceOn;
+  final Money due;
+  final String? dueOn;
+  final bool overdue;
 }
 
 enum MemberRole {
@@ -78,6 +110,7 @@ final class CenterDetails {
       collectedThisMonth = Money.fromPiasters(
         j['collected_this_month']! as int,
       ),
+      billing = CenterBilling.parse(j['billing']),
       whatsapp = j['whatsapp'] as bool? ?? false,
       planId = (j['plan'] as Json?)?['plan_id'] as String?,
       planName = (j['plan'] as Json?)?['name'] as String?,
@@ -91,6 +124,8 @@ final class CenterDetails {
   final int students;
   final int activeSubscriptions;
   final Money collectedThisMonth;
+
+  final CenterBilling? billing;
 
   /// Has the WhatsApp add-on.
   final bool whatsapp;
@@ -311,9 +346,18 @@ final class WhatsappOverview {
 }
 
 /// Billing over all centers.
+typedef BillingTerms = ({int issueDay, int dueDays, int graceDays});
+
 final class PlatformRevenue {
   new fromJson(Json j)
-    : unpaid = Money.fromPiasters(j['unpaid_piasters']! as int),
+    : terms = switch (j['terms']! as Json) {
+        final t => (
+          issueDay: t['issue_day']! as int,
+          dueDays: t['due_days']! as int,
+          graceDays: t['grace_days']! as int,
+        ),
+      },
+      unpaid = Money.fromPiasters(j['unpaid_piasters']! as int),
       overdue = Money.fromPiasters(j['overdue_piasters']! as int),
       overdueCenters = j['overdue_centers']! as int,
       withoutPlan = j['no_plan']! as int,
@@ -336,6 +380,8 @@ final class PlatformRevenue {
         ),
       );
 
+  /// Dates of the invoices issued from now on.
+  final BillingTerms terms;
   final Money unpaid;
   final Money overdue;
   final int overdueCenters;

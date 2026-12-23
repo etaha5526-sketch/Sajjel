@@ -424,5 +424,22 @@ supabase/scripts/test-whatsapp.sh
 | B-1 | The name is temporary. Several apps share it; an official trademark search in Egypt is due before launch (launch is planned for October 2027). |
 | B-2 | The iOS icon and launch screen were never built or seen (with P0-1). |
 
+## Billing dates and the new look (2026-12-23)
+
+### Done
+- Migration `20270103090000`: the admin sets the day of issue, the days to pay and the days before locking, and gives one invoice more time with a reason (ADR-0039, A113 to A115). The list of centers shows since when each one pays, when the running month ends and what is owed.
+- Main pages behind a bottom bar for every role and the admin, a home page with figures first, the rest in groups that open and close, colored icons, small movements, and phone bars in the color of the page (ADR-0040, `docs/BRAND.md`).
+- Tests: pgTAP for the dates and the extension; widget tests for the bar per permission, the back button, reduced motion, both billing forms and the billing lines at double text size; contrast of the accents. All hot queries measured again.
+
+### Demo script
+1. Admin app: open "الفواتير", then "مواعيد الفواتير", and change the days to pay.
+2. Open an unpaid invoice and give it more time; as the center's owner open the same invoice and see the reason.
+3. Open "السناتر": every center shows its billing lines.
+
+### Open issues
+| Id | Issue |
+|---|---|
+| L-1 | The bars, the movements and the speed were not tried on a real phone. |
+
 ## Next
 Steps 1 to 18 are done. The owner asked to stop here. Steps 19 (staging, load tests, security review, restore drill, store readiness) and 20 (production and launch) start only when the owner says so.

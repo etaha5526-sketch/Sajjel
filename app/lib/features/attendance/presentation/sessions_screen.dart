@@ -1,9 +1,11 @@
 import 'package:centers_app/core/result/result.dart';
+import 'package:centers_app/core/theme/app_accents.dart';
 import 'package:centers_app/core/time/center_time.dart';
 import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/async_result_view.dart';
 import 'package:centers_app/core/widgets/data_page.dart';
 import 'package:centers_app/core/widgets/form_dialog.dart';
+import 'package:centers_app/core/widgets/icon_badge.dart';
 import 'package:centers_app/features/attendance/domain/attendance_models.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/attendance/presentation/offline_bar.dart';
@@ -211,6 +213,20 @@ class _SessionCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ListTile(
+            leading: switch (s.status) {
+              SessionStatus.scheduled => const IconBadge(
+                Icons.event_available_rounded,
+                AppAccent.green,
+              ),
+              SessionStatus.closed => const IconBadge(
+                Icons.task_alt_rounded,
+                AppAccent.blue,
+              ),
+              SessionStatus.cancelled => const IconBadge(
+                Icons.event_busy_rounded,
+                AppAccent.coral,
+              ),
+            },
             title: Text(s.title),
             subtitle: Text(
               [

@@ -266,6 +266,25 @@ class SupabaseAdminRepository implements AdminRepository {
       );
 
   @override
+  Future<Result<void>> setBillingTerms(BillingTerms terms) => _gateway.rpc(
+    'admin_set_billing_terms',
+    params: {
+      'p_issue_day': terms.issueDay,
+      'p_due_days': terms.dueDays,
+      'p_grace_days': terms.graceDays,
+    },
+    parse: _nothing,
+  );
+
+  @override
+  Future<Result<void>> extendInvoice(String id, String dueOn, String reason) =>
+      _gateway.rpc(
+        'admin_extend_invoice',
+        params: {'p_invoice_id': id, 'p_due_on': dueOn, 'p_reason': reason},
+        parse: _nothing,
+      );
+
+  @override
   Future<Result<WhatsappOverview>> whatsapp() => _gateway.rpc(
     'admin_whatsapp',
     parse: (data) => WhatsappOverview.fromJson(data! as Json),

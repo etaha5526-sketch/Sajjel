@@ -1,6 +1,7 @@
 import 'package:centers_app/core/error/failure.dart';
 import 'package:centers_app/core/error/failure_message.dart';
 import 'package:centers_app/core/result/result.dart';
+import 'package:centers_app/core/widgets/motion.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,7 +40,7 @@ class AsyncResultView<T> extends StatelessWidget {
       failure: const UnexpectedFailure(),
       onRetry: onRetry,
     ),
-    _ => const Center(child: CircularProgressIndicator()),
+    _ => const Skeleton(),
   };
 }
 
@@ -74,6 +75,47 @@ class EmptyView extends StatelessWidget {
   );
 }
 
+/// The icon in soft circles, with two gold dots.
+class _StateArt extends StatelessWidget {
+  const new(this.icon);
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    Widget circle(double size, Color color, [Widget? child]) => Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+      child: child,
+    );
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: 116,
+        child: Stack(
+          children: [
+            Center(
+              child: circle(
+                104,
+                colors.primaryContainer.withValues(alpha: .55),
+                circle(
+                  72,
+                  colors.primaryContainer,
+                  Icon(icon, size: 34, color: colors.primary),
+                ),
+              ),
+            ),
+            Positioned(top: 10, right: 12, child: circle(12, colors.secondary)),
+            Positioned(bottom: 16, left: 8, child: circle(8, colors.secondary)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _StateColumn extends StatelessWidget {
   const new({required this.icon, required this.text, this.action});
 
@@ -88,7 +130,7 @@ class _StateColumn extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 16,
       children: [
-        Icon(icon, size: 40, color: Theme.of(context).colorScheme.outline),
+        Entrance(child: _StateArt(icon)),
         Semantics(
           liveRegion: true,
           child: Text(text, textAlign: TextAlign.center),

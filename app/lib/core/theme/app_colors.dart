@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 /// native icons and launch screens have their own copy, listed there.
 abstract final class AppColors {
   static const Color primary = Color(0xFF0B3D33);
+
+  /// The lower end of the green top of a home page.
+  static const Color primaryBright = Color(0xFF12594A);
   static const Color accent = Color(0xFFE3C27E);
   static const Color neutral = Color(0xFF4A5B56);
   static const Color white = Color(0xFFFFFFFF);

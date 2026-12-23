@@ -1,4 +1,5 @@
 import 'package:centers_app/core/widgets/actions.dart';
+import 'package:centers_app/core/widgets/icon_badge.dart';
 import 'package:centers_app/core/widgets/paged_list.dart';
 import 'package:centers_app/features/admin/domain/admin_models.dart';
 import 'package:centers_app/features/admin/domain/admin_repository.dart';
@@ -40,6 +41,7 @@ class _AdminTeachersState extends ConsumerState<AdminTeachersScreen> {
                   .teachers(search: _search, after: after),
               itemBuilder: (context, t) => ListTile(
                 isThreeLine: true,
+                leading: PersonBadge(t.name),
                 title: Text(t.name),
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

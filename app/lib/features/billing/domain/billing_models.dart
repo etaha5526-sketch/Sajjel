@@ -70,6 +70,7 @@ final class BillingMonth {
   new fromJson(Json j)
     : month = j['month']! as String,
       count = j['subscriptions']! as int,
+      issueDay = j['issue_day']! as int,
       due = BillingDue.fromJson(j['due']! as Json),
       bill = switch (j['bill']) {
         final Json bill => Bill.fromJson(bill),
@@ -78,6 +79,9 @@ final class BillingMonth {
 
   final String month;
   final int count;
+
+  /// Day of the next month on which the invoice is issued.
+  final int issueDay;
   final BillingDue due;
 
   /// Null while the platform has not set a plan for the center.
@@ -142,6 +146,8 @@ final class Invoice {
       state = InvoiceState.parse(j['state']),
       issuedAt = DateTime.parse(j['issued_at']! as String),
       dueOn = j['due_on']! as String,
+      firstDueOn = j['first_due_on']! as String,
+      extension = j['extension'] as String?,
       lockOn = j['lock_on']! as String,
       count = j['subscriptions']! as int,
       bill = Bill.fromJson(j),
@@ -166,6 +172,10 @@ final class Invoice {
   final InvoiceState state;
   final DateTime issuedAt;
   final String dueOn;
+
+  /// The due day when it was issued; [extension] says why it moved.
+  final String firstDueOn;
+  final String? extension;
   final String lockOn;
   final int count;
   final Bill bill;

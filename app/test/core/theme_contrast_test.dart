@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:centers_app/core/theme/app_accents.dart';
 import 'package:centers_app/core/theme/app_colors.dart';
 import 'package:centers_app/core/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,6 +37,12 @@ void main() {
     'white/info': (AppColors.white, AppColors.info),
     'neutral/surface': (AppColors.neutral, AppColors.surface),
     'neutral/white': (AppColors.neutral, AppColors.white),
+    'white/primaryBright': (AppColors.white, AppColors.primaryBright),
+    'accent/primaryBright': (AppColors.accent, AppColors.primaryBright),
+    for (final a in AppAccent.values) ...{
+      '${a.name}/white': (a.ink, AppColors.white),
+      '${a.name}/soft': (a.ink, a.soft),
+    },
   };
   for (final MapEntry(key: name, value: (fg, bg)) in pairs.entries) {
     test('contrast $name ≥ 4.5', () {

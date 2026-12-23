@@ -340,7 +340,7 @@ void main() {
   testWidgets('the student reads his own and changes nothing', (tester) async {
     final fake = FakePayments();
     final l10n = await _open(tester, fake, role: AppRole.student);
-    await _tapText(tester, l10n.myAccount);
+    await openTab(tester, l10n.navAccount);
     expect(find.text(l10n.iOwe('250.00 ج.م')), findsOneWidget);
     for (final text in [
       l10n.collectDues,
@@ -372,6 +372,12 @@ void main() {
       );
       final reason = '$permissions';
       Matcher shown(bool on) => on ? findsOneWidget : findsNothing;
+      final tab = find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text(l10n.navMoney),
+      );
+      expect(tab, shown(receipts), reason: reason);
+      if (receipts) await openTab(tester, l10n.navMoney);
       expect(find.text(l10n.duesTitle), shown(dues), reason: reason);
       expect(find.text(l10n.renewalsTitle), shown(dues), reason: reason);
       expect(find.text(l10n.receiptsTitle), shown(receipts), reason: reason);

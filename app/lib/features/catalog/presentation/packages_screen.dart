@@ -1,9 +1,11 @@
 import 'package:centers_app/core/money/money.dart';
 import 'package:centers_app/core/money/percent.dart';
 import 'package:centers_app/core/result/result.dart';
+import 'package:centers_app/core/theme/app_accents.dart';
 import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/data_page.dart';
 import 'package:centers_app/core/widgets/form_dialog.dart';
+import 'package:centers_app/core/widgets/icon_badge.dart';
 import 'package:centers_app/features/catalog/domain/catalog_models.dart';
 import 'package:centers_app/features/catalog/presentation/catalog_providers.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
@@ -177,6 +179,7 @@ class PackagesScreen extends ConsumerWidget {
       builder: (context, packages) => [
         for (final p in packages)
           ListTile(
+            leading: const IconBadge(Icons.inventory_2_rounded, AppAccent.gold),
             title: Text(p.name),
             subtitle: Text(
               [

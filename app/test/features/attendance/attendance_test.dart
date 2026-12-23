@@ -418,7 +418,7 @@ void main() {
   testWidgets('student sees his own month', (tester) async {
     final fake = FakeAttendance();
     final l10n = await _open(tester, fake, role: AppRole.student);
-    await _tap(tester, l10n.myAttendance);
+    await openTab(tester, l10n.attendanceSection);
     expect(fake.calls.last, startsWith('student null '));
     expect(find.text('حضر 3 · غاب 1'), findsOneWidget);
   });

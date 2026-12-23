@@ -1,6 +1,8 @@
 import 'package:centers_app/core/result/result.dart';
+import 'package:centers_app/core/theme/app_accents.dart';
 import 'package:centers_app/core/widgets/data_page.dart';
 import 'package:centers_app/core/widgets/form_dialog.dart';
+import 'package:centers_app/core/widgets/icon_badge.dart';
 import 'package:centers_app/features/catalog/domain/catalog_models.dart';
 import 'package:centers_app/features/catalog/presentation/catalog_providers.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
@@ -103,6 +105,7 @@ class SubjectsScreen extends ConsumerWidget {
       builder: (context, subjects) => [
         for (final s in subjects)
           ListTile(
+            leading: const IconBadge(Icons.menu_book_rounded, AppAccent.blue),
             title: Text(s.title),
             subtitle: Text(
               [

@@ -31,9 +31,13 @@ class CentersApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) => AppGate(
-        flavor: ref.watch(appFlavorProvider),
-        child: child ?? const SizedBox.shrink(),
+      builder: (context, child) => AnnotatedRegion(
+        // Pages without a bar of their own.
+        value: AppTheme.onLight,
+        child: AppGate(
+          flavor: ref.watch(appFlavorProvider),
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
     );
   }

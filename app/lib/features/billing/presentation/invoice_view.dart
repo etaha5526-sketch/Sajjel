@@ -148,6 +148,11 @@ List<Widget> invoiceBody(
     ),
     InfoTile(l10n.invoiceIssuedOn, time.date(i.issuedAt, l10n.localeName)),
     InfoTile(l10n.invoiceDueOn, l10n.day(i.dueOn)),
+    if (i.extension case final reason?)
+      ListTile(
+        leading: const Icon(Icons.update),
+        title: Text(l10n.invoiceExtendedLine(l10n.day(i.firstDueOn), reason)),
+      ),
     SectionTitle(l10n.billDetails),
     for (final (label, value) in billLines(l10n, i.bill))
       InfoTile(label, value),

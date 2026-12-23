@@ -24,6 +24,8 @@ insert into calls values
   ($$select public.admin_invoice(gen_random_uuid())$$),
   ($$select public.admin_pay_invoice(gen_random_uuid(), 1, 'cash', gen_random_uuid())$$),
   ($$select public.admin_undo_invoice_payment(gen_random_uuid(), 'x y z')$$),
+  ($$select public.admin_set_billing_terms(5, 10, 14)$$),
+  ($$select public.admin_extend_invoice(gen_random_uuid(), '2027-01-01', 'x y z')$$),
   ($$select public.admin_center(tests.id('A'))$$),
   ($$select public.admin_rename_center(tests.id('A'), 'Center A')$$),
   ($$select public.admin_set_center_status(tests.id('A'), 'active')$$),
@@ -40,7 +42,7 @@ select is(tests.err(w, 'aal2', sql), 'PT403', w || ' refused: ' || sql)
 from calls, unnest(array['ownerA', 'staffA2', 'teacherT', 'studentSA']) w;
 select is(tests.err('admin', 'aal1', sql), 'PT403', 'admin without TOTP refused: ' || sql) from calls;
 select is(tests.err('anon', '', sql), '42501', 'anon refused: ' || sql) from calls;
-select is(count(*)::int, 24, 'every admin_ function is in this matrix')
+select is(count(*)::int, 26, 'every admin_ function is in this matrix')
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'admin\_%';
 
 -- Centers

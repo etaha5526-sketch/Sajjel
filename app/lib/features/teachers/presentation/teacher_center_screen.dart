@@ -1,8 +1,10 @@
 import 'package:centers_app/core/error/failure.dart';
 import 'package:centers_app/core/money/percent.dart';
 import 'package:centers_app/core/result/result.dart';
+import 'package:centers_app/core/theme/app_accents.dart';
 import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/data_page.dart';
+import 'package:centers_app/core/widgets/icon_badge.dart';
 import 'package:centers_app/features/accounting/presentation/accounting_providers.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/catalog/presentation/schedule_text.dart';
@@ -84,25 +86,28 @@ class TeacherCenterScreen extends ConsumerWidget {
               ),
           if (c.subjects.isNotEmpty)
             ListTile(
-              leading: const Icon(Icons.how_to_reg),
+              leading: const IconBadge(
+                Icons.fact_check_rounded,
+                AppAccent.green,
+              ),
               title: Text(l10n.attendanceSection),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push(AttendanceRoutes.day(id)),
             ),
           ListTile(
-            leading: const Icon(Icons.quiz),
+            leading: const IconBadge(Icons.quiz_rounded, AppAccent.violet),
             title: Text(l10n.examsSection),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(ExamRoutes.center(id)),
           ),
           ListTile(
-            leading: const Icon(Icons.groups),
+            leading: const IconBadge(Icons.groups_rounded, AppAccent.blue),
             title: Text(l10n.studentsTitle),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(StudentRoutes.teacher(id)),
           ),
           ListTile(
-            leading: const Icon(Icons.calculate),
+            leading: const IconBadge(Icons.calculate_rounded, AppAccent.gold),
             title: Text(l10n.calcTitle),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(AccountingRoutes.mineIn(id)),

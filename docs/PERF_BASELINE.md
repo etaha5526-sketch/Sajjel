@@ -218,3 +218,17 @@ Same method and data, with a plan for every center and the last month closed by 
 | Billing: overdue invoices (page of 30) | admin | 3.1 | 8.4 | 56 | 0 | 100 |
 
 The monthly job issues the invoices of 500 centers (144,406 student and subject pairs) and checks them in 9 s.
+
+### Billing dates and new home pages — 2026-12-23
+
+Same method and data; every query measured again and all within budget. The center dashboard now opens with the app, so its answer is kept on the phone for one minute.
+
+| Query | Caller | Median ms | Worst ms | Buffers | Rows | Budget ms |
+|---|---|---|---|---|---|---|
+| Owner dashboard: this month (RPC) | owner | 81.7 | 205.4 | 14740 | 1 | 100 |
+| Admin: dashboard (all centers) | admin | 155.1 | 174.0 | 129762 | 1 | 200 |
+| Admin: centers with their bill (page of 30) | admin | 40.1 | 45.1 | 1349 | 30 | 100 |
+| Admin: one center | admin | 14.4 | 49.6 | 5571 | 1 | 100 |
+| Billing: note on the owner's home page | owner | 1.1 | 6.5 | 41 | 1 | 50 |
+| Billing: one invoice | owner | 5.1 | 15.3 | 576 | 1 | 100 |
+| Billing: revenue (admin) | admin | 4.5 | 11.8 | 39 | 1 | 200 |

@@ -6,10 +6,8 @@ import 'package:centers_app/core/widgets/stat_grid.dart';
 import 'package:centers_app/features/accounting/presentation/accounting_providers.dart';
 import 'package:centers_app/features/attendance/domain/attendance_models.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_widgets.dart';
-import 'package:centers_app/features/cashbox/presentation/cash_providers.dart';
-import 'package:centers_app/features/centers/domain/center_models.dart';
-import 'package:centers_app/features/centers/presentation/center_providers.dart';
 import 'package:centers_app/features/dashboards/domain/dashboard_models.dart';
+import 'package:centers_app/features/dashboards/presentation/center_overview.dart';
 import 'package:centers_app/features/dashboards/presentation/dashboard_providers.dart';
 import 'package:centers_app/features/dashboards/presentation/pair_chart.dart';
 import 'package:centers_app/features/exams/presentation/exam_providers.dart';
@@ -32,13 +30,6 @@ class CenterDashboardScreen extends ConsumerStatefulWidget {
 class _DashboardState extends ConsumerState<CenterDashboardScreen> {
   Period _period = (month: Month.of(centerToday()), range: null);
 
-  Widget _notice(String text, IconData icon, [String? route]) => ListTile(
-    leading: Icon(icon),
-    title: Text(text),
-    trailing: route == null ? null : const Icon(Icons.chevron_right),
-    onTap: route == null ? null : () => context.push(route),
-  );
-
   Widget _grid(List<(String, String)> cells) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
     child: StatGrid(cells),
@@ -48,7 +39,6 @@ class _DashboardState extends ConsumerState<CenterDashboardScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final provider = centerDashboardProvider((_period.from, _period.to));
-    final cash = canDo(ref, StaffPermission.cashboxManage);
     return SecureScreen(
       child: DataPage<CenterDashboard>(
         title: l10n.dashboardTitle,
@@ -60,23 +50,7 @@ class _DashboardState extends ConsumerState<CenterDashboardScreen> {
         ),
         builder: (context, d) => [
           SavedNote(d.saved),
-          if (d.lockouts > 0)
-            _notice(l10n.lockoutsNotice(d.lockouts), Icons.warning_amber),
-          if (d.renewals case final n? when n > 0)
-            _notice(
-              n >= 100 ? l10n.renewalsMany : l10n.renewalsNotice(n),
-              Icons.autorenew,
-              canDo(ref, StaffPermission.paymentsCollect) ||
-                      canDo(ref, StaffPermission.accountingView)
-                  ? PaymentRoutes.renewals
-                  : null,
-            ),
-          if (d.money case final m? when !m.difference.isZero)
-            _notice(
-              l10n.drawerNotice(l10n.cashDifference(m.difference)),
-              Icons.warning_amber,
-              cash ? CashRoutes.days : null,
-            ),
+          ...dashboardNotices(context, ref, d),
           if (d.now case final now?)
             _grid([
               (l10n.statStudents, '${now.students}'),

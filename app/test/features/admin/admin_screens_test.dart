@@ -7,6 +7,8 @@ import 'package:centers_app/features/admin/presentation/admin_providers.dart';
 import 'package:centers_app/features/admin/presentation/audit_screen.dart';
 import 'package:centers_app/features/admin/presentation/center_screen.dart';
 import 'package:centers_app/features/auth/domain/app_role.dart';
+import 'package:centers_app/features/billing/presentation/invoice_view.dart';
+import 'package:centers_app/features/teachers/presentation/teacher_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -79,13 +81,65 @@ void main() {
     expect(find.byTooltip(l10n.undoPayment), findsNothing);
   });
 
+  testWidgets('billing: the dates are set in one form', (tester) async {
+    final admin = FakeAdminRepository();
+    final l10n = await _open(tester, admin, route: AdminRoutes.billing);
+    final line = find.text(l10n.billingTermsLine(5, 10, 14));
+    await tester.scrollUntilVisible(line, 200);
+    await _tap(tester, line);
+    await tester.enterText(_field(l10n.issueDayLabel), '29');
+    await _tap(tester, find.text(l10n.save));
+    expect(find.text(l10n.numberRule(1, 28)), findsOneWidget);
+    expect(admin.calls, isEmpty);
+    await tester.enterText(_field(l10n.issueDayLabel), '٣');
+    await tester.enterText(_field(l10n.graceDaysLabel), '0');
+    await _tap(tester, find.text(l10n.save));
+    expect(admin.calls, ['terms:3:10:0']);
+  });
+
+  testWidgets('billing: more time for one invoice, with a reason', (
+    tester,
+  ) async {
+    final admin = FakeAdminRepository();
+    final l10n = await _open(tester, admin, route: AdminRoutes.invoice('i1'));
+    final more = find.text(l10n.extendInvoice);
+    await tester.scrollUntilVisible(more, 200);
+    await _tap(tester, more);
+    final save = find.widgetWithText(FilledButton, l10n.extendInvoice);
+    await _tap(tester, save);
+    expect(find.text(l10n.reasonRule), findsOneWidget);
+    expect(admin.calls, isEmpty);
+    await tester.enterText(_field(l10n.reasonLabel), 'اتفقنا');
+    await _tap(tester, save);
+    expect(admin.calls, ['extend:i1:${centerToday()}:اتفقنا']);
+  });
+
+  testWidgets('each center tells its bill from outside', (tester) async {
+    for (final scale in [1.0, 2.0]) {
+      final l10n = await _open(
+        tester,
+        FakeAdminRepository(),
+        route: AdminRoutes.centers,
+        textScale: scale,
+      );
+      expect(find.text(l10n.billingFree), findsOneWidget);
+      if (scale == 1) {
+        final since = l10n.billingSince(l10n.monthName('2026-09-01'), 'أساسية');
+        expect(find.text(since), findsWidgets);
+        expect(find.textContaining('5,515.00'), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('billing: revenue, late centers, usage and invoice filters', (
     tester,
   ) async {
     final admin = FakeAdminRepository();
     final l10n = await _open(tester, admin, route: AdminRoutes.billing);
     expect(find.text(l10n.revenueOverdue), findsOneWidget);
-    await tester.scrollUntilVisible(find.text(l10n.graceOver), 200);
+    await tester.scrollUntilVisible(find.text('سنتر النور'), 200);
     expect(find.text('سنتر النور'), findsOneWidget);
 
     await _tap(tester, find.text(l10n.centersUsage));

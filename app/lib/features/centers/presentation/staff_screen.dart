@@ -2,6 +2,7 @@ import 'package:centers_app/core/credentials.dart';
 import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/data_page.dart';
 import 'package:centers_app/core/widgets/form_dialog.dart';
+import 'package:centers_app/core/widgets/icon_badge.dart';
 import 'package:centers_app/features/auth/presentation/widgets/auth_form.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
@@ -109,6 +110,7 @@ class StaffScreen extends ConsumerWidget {
       builder: (context, staff) => [
         for (final m in staff)
           ListTile(
+            leading: PersonBadge(m.name),
             title: Text(m.name),
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -3,6 +3,7 @@ import 'package:centers_app/core/error/failure.dart';
 import 'package:centers_app/core/error/failure_message.dart';
 import 'package:centers_app/core/result/result.dart';
 import 'package:centers_app/core/security/platform_security.dart';
+import 'package:centers_app/core/theme/app_colors.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,6 +34,16 @@ Future<bool> confirmAction(
     ) ??
     false;
 
+/// Copies a code and says so.
+Future<void> copyText(BuildContext context, String text) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  await Clipboard.setData(ClipboardData(text: text));
+  messenger
+    ..removeCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(l10n.copied)));
+}
+
 /// Shows [done] or the failure in a snack bar; true when it worked. [conflict]
 /// and [forbidden] say why, where the general message would not help.
 bool reportResult(
@@ -50,10 +61,25 @@ bool reportResult(
     Err(:final failure) => failureMessage(l10n, failure),
   };
   // The latest result matters; an older one must not make it wait.
+  final ok = result is Ok;
+  if (ok) HapticFeedback.lightImpact().ignore();
   ScaffoldMessenger.of(context)
     ..removeCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text)));
-  return result is Ok;
+    ..showSnackBar(
+      SnackBar(
+        content: Row(
+          spacing: 12,
+          children: [
+            Icon(
+              ok ? Icons.check_circle_rounded : Icons.error_rounded,
+              color: AppColors.accent,
+            ),
+            Expanded(child: Text(text)),
+          ],
+        ),
+      ),
+    );
+  return ok;
 }
 
 /// Login details, shown this one time only.
@@ -237,7 +263,22 @@ class SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
-    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+    child: Row(
+      spacing: 10,
+      children: [
+        Container(
+          width: 4,
+          height: 18,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.secondary,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        Expanded(
+          child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+        ),
+      ],
+    ),
   );
 }
 

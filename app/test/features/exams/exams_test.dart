@@ -352,6 +352,8 @@ void main() {
       permissions: {StaffPermission.studentsRead},
     );
     expect(find.text(l10n.examsSection), findsNothing);
+    await openMore(tester, l10n);
+    expect(find.text(l10n.examsSection), findsNothing);
   });
 
   testWidgets('before the exam day nothing can be entered', (tester) async {
@@ -411,7 +413,7 @@ void main() {
   ) async {
     final fake = FakeExams()..noteRows = [];
     final l10n = await _open(tester, fake, role: AppRole.student);
-    await _tap(tester, find.text(l10n.myGrades));
+    await openTab(tester, l10n.navGrades);
     expect(fake.calls, contains('student null'));
     expect(find.text('امتحان 4'), findsNothing);
     expect(find.textContaining(l10n.rankTied('3')), findsOneWidget);

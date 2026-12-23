@@ -71,6 +71,7 @@ void main() {
   ) async {
     final fake = FakeAccounting();
     final l10n = await _open(tester, fake);
+    await openTab(tester, l10n.navMoney);
     await _tap(tester, find.text(l10n.accountsTitle));
     expect(find.text('9,000.00 ج.م'), findsOneWidget);
     expect(find.text(l10n.balanceLine('1,500.00 ج.م')), findsOneWidget);
@@ -263,7 +264,7 @@ void main() {
     final fake = FakeAccounting();
     final files = FakeAttendance();
     final l10n = await _open(tester, fake, files: files, role: AppRole.teacher);
-    await _tap(tester, find.text(l10n.myAccountsTitle));
+    await openTab(tester, l10n.myAccountsTitle);
     expect(find.text('4,000.00 ج.م'), findsOneWidget);
     expect(find.text('1,450.00 ج.م'), findsOneWidget);
     await _tap(tester, find.text('أ. سامي'));

@@ -23,6 +23,8 @@ class BillingNote extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return switch (ref.watch(billingDueProvider).value) {
       Ok(value: final due) when due.owes => Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
         child: ListTile(
           leading: Icon(due.overdue ? Icons.warning_amber : Icons.schedule),
           title: Text(l10n.billingTitle),
@@ -76,7 +78,7 @@ class BillingScreen extends ConsumerWidget {
             ListTile(title: Text(l10n.billNoPlan)),
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Text(l10n.billHowCounted),
+            child: Text(l10n.billHowCounted(m.issueDay)),
           ),
         ],
       ),

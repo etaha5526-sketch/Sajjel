@@ -4,6 +4,7 @@ import 'package:centers_app/core/error/failure.dart';
 import 'package:centers_app/core/result/result.dart';
 import 'package:centers_app/core/widgets/async_result_view.dart';
 import 'package:centers_app/core/widgets/form_dialog.dart';
+import 'package:centers_app/core/widgets/motion.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Scrolling list that loads the next page as the end comes near. Give it a
@@ -83,7 +84,7 @@ class PagedListState<T> extends State<PagedList<T>> {
       }
       return _done
           ? Center(child: EmptyView(message: widget.emptyMessage))
-          : const Center(child: CircularProgressIndicator());
+          : const Skeleton(rows: 7);
     }
     return RefreshIndicator(
       onRefresh: refresh,

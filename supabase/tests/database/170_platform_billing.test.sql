@@ -212,5 +212,41 @@ from unnest(array['staffA2', 'teacherT', 'studentSA', 'admin']) w,
      unnest(array['select public.my_billing()', 'select public.my_billing_due()', 'select public.my_invoices()', 'select public.my_invoice(tests.id(''inv''))']) q;
 select is(tests.pay(5, gen_random_uuid(), 'ownerA'), 'PT403', 'the owner cannot say that he paid');
 
+-- --- dates set by the admin ---------------------------------------------------
+create function tests.more(p_day integer, p_who text default 'admin', p_reason text default 'اتفقنا') returns text language sql as
+  $$ select tests.err(p_who, format('select public.admin_extend_invoice(tests.id(''inv''), %L, %L)', private.billing_today() + p_day, p_reason)) $$;
+select is(tests.ask('admin', 'public.admin_billing()') -> 'terms', '{"issue_day": 5, "due_days": 10, "grace_days": 14}'::jsonb, 'the dates before any change');
+select is(tests.err('admin', format('select public.admin_set_billing_terms(%s)', a)), 'PT422', 'refused: ' || a)
+from unnest(array['0, 10, 14', '29, 10, 14', '5, 0, 14', '5, 61, 14', '5, 10, -1', '5, 10, 91', 'null, 10, 14']) a;
+select is(tests.err(w, 'select public.admin_set_billing_terms(1, 1, 1)'), 'PT403', w || ' cannot set the dates') from unnest(array['ownerA', 'staffA2', 'teacherT', 'studentSA']) w;
+select is(tests.more(5, w), 'PT403', w || ' cannot give more time') from unnest(array['ownerA', 'staffA2', 'teacherT', 'studentSA']) w;
+select is(tests.more(5, p_reason => 'x'), 'PT422', 'a reason is needed');
+select is(tests.more(-1), 'PT422', 'not in the past');
+select is(tests.more(181), 'PT422', 'not without end');
+select is(tests.err('admin', 'select public.admin_extend_invoice(gen_random_uuid(), ''2026-12-01'', ''سبب'')'), 'PT404', 'unknown invoice to extend');
+select is(tests.state(), 'overdue', 'overdue before');
+select is(tests.more(5), 'ok', 'more time');
+select is(tests.more(5), 'ok', 'twice is once');
+select is((select count(*)::integer from private.invoice_extensions), 1, 'one row');
+select is(tests.state(), 'issued', 'not overdue any more');
+select is(tests.ask('admin', 'public.admin_invoice(tests.id(''inv''))') ->> 'due_on', (private.billing_today() + 5)::text, 'the new last day');
+select is(tests.ask('ownerA', 'public.my_invoice(tests.id(''inv''))') ->> 'lock_on', (private.billing_today() + 19)::text, 'the grace moves with it, and the owner sees it');
+select is((select due_on from public.platform_invoices where id = tests.id('inv')), private.billing_today() - 15, 'the invoice itself is as issued');
+select is(tests.more(2), 'ok', 'a day set by mistake is set again');
+select is(tests.ask('admin', 'public.admin_invoice(tests.id(''inv''))') ->> 'due_on', (private.billing_today() + 2)::text, 'the last one counts');
+select throws_ok('delete from private.invoice_extensions', null, null, 'kept for good');
+select is(tests.err('admin', 'select public.admin_set_billing_terms(20, 7, 0)'), 'ok', 'new dates');
+select is(tests.ask('admin', 'public.admin_invoice(tests.id(''inv''))') ->> 'lock_on', (private.billing_today() + 16)::text, 'an issued invoice keeps its grace');
+select is(tests.ask('ownerA', 'public.my_billing()') ->> 'issue_day', '20', 'the owner sees the day');
+create function tests.outside(p_center text) returns jsonb language sql as $$ select c -> 'billing' from jsonb_array_elements(tests.rows('admin', 'public.admin_centers()')) c where c ->> 'name' = p_center $$;
+select is(tests.outside('Center B'), 'null'::jsonb, 'the list of centers: no plan, no bill');
+select is(tests.outside('Center A') - array['due_on'], jsonb_build_object('since', '2026-03-01', 'month', '2026-07-01', 'month_ends', '2026-07-31',
+  'invoice_on', greatest('2026-08-20', private.billing_today()), 'plan', tests.outside('Center A') ->> 'plan', 'due_piasters', 25396, 'overdue', true),
+  'since when, the next month to bill and what is owed');
+select isnt(tests.outside('Center A') ->> 'plan', null, 'with the plan');
+select is(tests.ask('admin', 'public.admin_center(tests.id(''A''))') -> 'billing', tests.outside('Center A'), 'the page of the center says the same');
+select is(private.issue_due_invoices(tests.id('A'), (select (max(month) + interval '2 months')::date + 18 from public.platform_invoices)), 0, 'nothing on the 19th');
+select is((select count(*)::integer from public.audit_log where action in ('billing_terms.set', 'invoice.extend')), 3, 'audited');
+
 select * from finish();
 rollback;

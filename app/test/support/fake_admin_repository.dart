@@ -8,6 +8,17 @@ import 'package:centers_app/features/payments/domain/payment_models.dart';
 
 import 'fake_billing.dart';
 
+Json billingJson({int due = 0}) => {
+  'since': '2026-09-01',
+  'plan': 'أساسية',
+  'month': '2026-12-01',
+  'month_ends': '2026-12-31',
+  'invoice_on': '2027-01-05',
+  'due_piasters': due,
+  'due_on': due == 0 ? null : '2026-12-15',
+  'overdue': due > 0,
+};
+
 /// Answers from memory and records every change in [calls].
 class FakeAdminRepository implements AdminRepository {
   final calls = <String>[];
@@ -15,7 +26,7 @@ class FakeAdminRepository implements AdminRepository {
   /// The next call that would work fails with this instead.
   Failure? failNext;
   bool suspended = false;
-  int centerCount = 2;
+  int centerCount = 3;
   List<PlatformPlan> planList = [
     PlatformPlan.fromJson({
       'id': 'p1',
@@ -128,6 +139,7 @@ class FakeAdminRepository implements AdminRepository {
           'name': 'سنتر $i',
           'status': 'active',
           'students_count': i,
+          'billing': i == 0 ? null : billingJson(due: i == 1 ? 551500 : 0),
         }),
     ]);
   }
@@ -330,6 +342,7 @@ class FakeAdminRepository implements AdminRepository {
   @override
   Future<Result<PlatformRevenue>> billing() async => _answer(
     PlatformRevenue.fromJson({
+      'terms': {'issue_day': 5, 'due_days': 10, 'grace_days': 14},
       'unpaid_piasters': 900000,
       'overdue_piasters': 551500,
       'overdue_centers': 1,
@@ -426,6 +439,14 @@ class FakeAdminRepository implements AdminRepository {
     if (result is Ok) invoicePaid += amount.piasters;
     return result;
   }
+
+  @override
+  Future<Result<void>> setBillingTerms(BillingTerms t) =>
+      _change('terms:${t.issueDay}:${t.dueDays}:${t.graceDays}');
+
+  @override
+  Future<Result<void>> extendInvoice(String id, String dueOn, String reason) =>
+      _change('extend:$id:$dueOn:$reason');
 
   @override
   Future<Result<void>> undoInvoicePayment(

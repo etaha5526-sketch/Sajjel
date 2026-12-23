@@ -173,8 +173,15 @@ class _Legend extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     spacing: 8,
     children: [
-      Container(width: 12, height: 12, color: color),
-      Text(text, style: Theme.of(context).textTheme.bodySmall),
+      Container(
+        width: 12,
+        height: 12,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(4),
+        ),
+      ),
+      Flexible(child: Text(text, style: Theme.of(context).textTheme.bodySmall)),
     ],
   );
 }

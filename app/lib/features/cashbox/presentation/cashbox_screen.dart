@@ -1,4 +1,5 @@
 import 'package:centers_app/core/security/platform_security.dart';
+import 'package:centers_app/core/theme/app_colors.dart';
 import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/data_page.dart';
 import 'package:centers_app/features/cashbox/domain/cash_models.dart';
@@ -45,7 +46,10 @@ class CashboxScreen extends ConsumerWidget {
             )
           else if (box.waitingFrom case final from?)
             ListTile(
-              leading: const Icon(Icons.warning_amber),
+              leading: const Icon(
+                Icons.warning_amber,
+                color: AppColors.warning,
+              ),
               title: Text(l10n.cashDaysWaiting(l10n.day(from))),
             ),
           DrawerTiles(box.drawer),

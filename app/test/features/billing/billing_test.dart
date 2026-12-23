@@ -41,7 +41,12 @@ void main() {
     final due = BillingDue.fromJson(billing.dueJson);
     expect(find.text(dueText(l10n, due)), findsOneWidget);
 
-    await _tap(tester, find.text(l10n.billingTitle).last);
+    await openMore(
+      tester,
+      l10n,
+      group: l10n.groupCenter,
+      place: l10n.billingTitle,
+    );
     expect(billing.calls, contains('month'));
     expect(find.text(dueText(l10n, due)), findsOneWidget);
     expect(find.text('1200'), findsOneWidget);
@@ -60,8 +65,13 @@ void main() {
   ) async {
     final billing = FakeBilling()..hasPlan = false;
     final l10n = await _home(tester, billing, textScale: 2);
-    expect(find.text(l10n.billingTitle), findsOneWidget);
-    await _tap(tester, find.text(l10n.billingTitle));
+    expect(find.text(l10n.billingTitle), findsNothing);
+    await openMore(
+      tester,
+      l10n,
+      group: l10n.groupCenter,
+      place: l10n.billingTitle,
+    );
     await tester.scrollUntilVisible(find.text(l10n.billNoPlan), 200);
     expect(tester.takeException(), isNull);
   });
@@ -69,7 +79,8 @@ void main() {
   testWidgets('staff neither see it nor ask for it', (tester) async {
     final billing = FakeBilling();
     final l10n = await _home(tester, billing, role: AppRole.centerStaff);
-    expect(find.text(l10n.billingTitle), findsNothing);
+    await openMore(tester, l10n);
+    expect(find.textContaining(l10n.billingTitle), findsNothing);
     expect(billing.calls, isEmpty);
   });
 

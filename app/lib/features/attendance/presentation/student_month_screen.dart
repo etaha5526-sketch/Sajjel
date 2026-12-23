@@ -3,9 +3,12 @@ import 'package:centers_app/core/time/center_time.dart';
 import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/async_result_view.dart';
 import 'package:centers_app/core/widgets/data_page.dart';
+import 'package:centers_app/core/widgets/stat_tiles.dart';
 import 'package:centers_app/features/attendance/domain/attendance_models.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_widgets.dart';
+import 'package:centers_app/features/dashboards/domain/dashboard_models.dart';
+import 'package:centers_app/features/exams/presentation/exam_providers.dart';
 import 'package:centers_app/features/teachers/presentation/teacher_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,6 +47,17 @@ class _StudentMonthState extends ConsumerState<StudentMonthScreen> {
             ListTile(
               title: Text(s.name),
               subtitle: Text(countsText(l10n, s.counts)),
+              trailing: switch (attendanceRate(
+                s.counts.present,
+                s.counts.absent,
+              )) {
+                final rate? => RateRing(
+                  percent: rate,
+                  label: gradePercent(rate),
+                  size: 52,
+                ),
+                null => null,
+              },
             ),
           if (m.rows.isNotEmpty) SectionTitle(l10n.sessionsTitle),
           for (final r in m.rows)

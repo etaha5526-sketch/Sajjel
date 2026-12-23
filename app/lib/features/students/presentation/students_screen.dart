@@ -1,3 +1,4 @@
+import 'package:centers_app/core/widgets/icon_badge.dart';
 import 'package:centers_app/core/widgets/paged_list.dart';
 import 'package:centers_app/features/catalog/presentation/catalog_providers.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
@@ -126,6 +127,7 @@ class StudentTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
+    leading: PersonBadge(student.name),
     title: Text(student.name),
     subtitle: Text(
       [

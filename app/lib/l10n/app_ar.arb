@@ -2692,7 +2692,7 @@
   },
   "billBySubject": "الاشتراكات حسب المادة",
   "billNoPlan": "لسه مفيش باقة متحددة للسنتر، ومش هتتحسب عليك فاتورة لحد ما تتحدد.",
-  "billHowCounted": "كل طالب بيتحسب مرة واحدة في الشهر عن كل مادة مشترك فيها. اللي بيدفع بالحصة بيتحسب بس لو حضر. الفاتورة بتصدر يوم 5 في الشهر اللي بعده، والمبلغ اللي هنا ممكن يتغير لحد وقتها.",
+  "billHowCounted": "كل طالب بيتحسب مرة واحدة في الشهر عن كل مادة مشترك فيها. اللي بيدفع بالحصة بيتحسب بس لو حضر. الفاتورة بتصدر يوم {day} في الشهر اللي بعده، والمبلغ اللي هنا ممكن يتغير لحد وقتها.",
   "invoicePayments": "الدفعات",
   "paymentUndone": "الدفعة دي اتلغت",
   "paymentReversal": "إلغاء دفعة {amount}",
@@ -2712,7 +2712,7 @@
   "centersUsage": "استخدام السناتر",
   "notBilledYet": "لسه من غير فاتورة",
   "graceOver": "عدّت فترة السماح",
-  "graceOverHint": "عدّى أكتر من 14 يوم على آخر ميعاد. افتح السنتر لو عايز توقفه.",
+  "graceOverHint": "عدّت المهلة اللي بعد آخر ميعاد للدفع. افتح السنتر لو عايز توقفه.",
   "graceUntil": "فترة السماح لحد {day}",
   "@graceUntil": {
     "placeholders": {
@@ -2771,5 +2771,111 @@
   "openCenter": "صفحة السنتر",
   "auditInvoiceIssue": "إصدار فاتورة للسنتر",
   "auditInvoicePay": "تسجيل دفعة فاتورة",
-  "auditInvoiceUndo": "إلغاء دفعة فاتورة"
+  "auditInvoiceUndo": "إلغاء دفعة فاتورة",
+  "@billHowCounted": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "billingTermsTitle": "مواعيد الفواتير",
+  "billingTermsLine": "بتطلع يوم {issue} · مهلة الدفع {due} يوم · قبل الإيقاف {grace} يوم",
+  "@billingTermsLine": {
+    "placeholders": {
+      "issue": {
+        "type": "int"
+      },
+      "due": {
+        "type": "int"
+      },
+      "grace": {
+        "type": "int"
+      }
+    }
+  },
+  "billingTermsHint": "بتمشي على الفواتير اللي هتطلع بعد كده. الفواتير اللي طلعت بتفضل بمواعيدها.",
+  "issueDayLabel": "يوم إصدار الفاتورة في الشهر",
+  "issueDayHint": "قبل يوم 5 ممكن حضور اتسجل من غير نت ما يلحقش يتحسب.",
+  "dueDaysLabel": "كام يوم للدفع",
+  "graceDaysLabel": "كام يوم بعد الميعاد قبل ما يظهرلك للإيقاف",
+  "extendInvoice": "مد المهلة",
+  "extendInvoiceHint": "اختار آخر ميعاد جديد للدفع. صاحب السنتر هيشوف الميعاد والسبب.",
+  "extendInvoiceConflict": "الفاتورة دي اتدفعت خلاص.",
+  "invoiceExtendedLine": "الميعاد الأصلي {day} · {reason}",
+  "@invoiceExtendedLine": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "auditInvoiceExtend": "مد مهلة فاتورة",
+  "auditBillingTerms": "تغيير مواعيد الفواتير",
+  "navHome": "الرئيسية",
+  "navMoney": "الفلوس",
+  "navMore": "المزيد",
+  "navGrades": "الدرجات",
+  "navAccount": "الحساب",
+  "quickActions": "اختصارات",
+  "groupStudy": "الدراسة",
+  "groupPeople": "الناس والتواصل",
+  "groupCenter": "السنتر",
+  "groupFollow": "المتابعة",
+  "thisMonth": "الشهر ده",
+  "allDetails": "كل التفاصيل",
+  "loading": "بيحمّل…",
+  "copyCode": "نسخ كود السنتر",
+  "billingSince": "بادئ من {month} · باقة {plan}",
+  "@billingSince": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "billingRunning": "شهر {month} بيخلص {end} · فاتورته {day}",
+  "@billingRunning": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "billingOwes": "عليه {amount} · آخر ميعاد {day}",
+  "@billingOwes": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "billingOwesLate": "متأخر: عليه {amount} · كان آخر ميعاد {day}",
+  "@billingOwesLate": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "billingClear": "مفيش عليه حاجة",
+  "billingFree": "من غير باقة: مابيتحاسبش"
 }

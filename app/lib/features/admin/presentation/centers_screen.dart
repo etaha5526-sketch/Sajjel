@@ -2,13 +2,18 @@ import 'dart:async';
 
 import 'package:centers_app/core/error/failure.dart';
 import 'package:centers_app/core/result/result.dart';
+import 'package:centers_app/core/theme/app_accents.dart';
+import 'package:centers_app/core/theme/app_colors.dart';
 import 'package:centers_app/core/widgets/actions.dart';
+import 'package:centers_app/core/widgets/icon_badge.dart';
 import 'package:centers_app/core/widgets/paged_list.dart';
 import 'package:centers_app/features/admin/admin_router.dart';
 import 'package:centers_app/features/admin/domain/admin_models.dart';
 import 'package:centers_app/features/admin/domain/admin_repository.dart';
 import 'package:centers_app/features/admin/presentation/admin_providers.dart';
 import 'package:centers_app/features/auth/presentation/widgets/auth_form.dart';
+import 'package:centers_app/features/billing/presentation/invoice_view.dart';
+import 'package:centers_app/features/payments/presentation/payment_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -59,18 +64,112 @@ class _CentersScreenState extends ConsumerState<CentersScreen> {
               load: (after) => ref
                   .read(adminRepositoryProvider)
                   .centers(search: _search, after: after),
-              itemBuilder: (context, c) => ListTile(
-                title: Text(c.name),
-                subtitle: Text(l10n.centerLine(c.code, c.students)),
-                trailing: c.suspended
-                    ? StatusMark(l10n.suspended)
-                    : const Icon(Icons.chevron_right),
-                onTap: () => _open(AdminRoutes.center(c.id)),
+              itemBuilder: (context, c) => Card(
+                margin: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => _open(AdminRoutes.center(c.id)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ListTile(
+                        leading: IconBadge(
+                          Icons.storefront_rounded,
+                          c.suspended ? AppAccent.coral : AppAccent.green,
+                        ),
+                        title: Text(c.name),
+                        subtitle: Text(l10n.centerLine(c.code, c.students)),
+                        trailing: c.suspended
+                            ? StatusMark(l10n.suspended)
+                            : const Icon(Icons.chevron_right),
+                      ),
+                      const Divider(height: 1, indent: 16, endIndent: 16),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                        child: CenterBillingLines(c.billing),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Since when a center pays, when its month ends and what it owes.
+class CenterBillingLines extends StatelessWidget {
+  const new(this.billing, {super.key});
+
+  final CenterBilling? billing;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    Widget line(IconData icon, String text, Color color) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        Icon(icon, size: 18, color: color),
+        Expanded(
+          child: Text(
+            text,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: color),
+          ),
+        ),
+      ],
+    );
+    final b = billing;
+    if (b == null) {
+      return line(
+        Icons.money_off_rounded,
+        l10n.billingFree,
+        AppAccent.coral.ink,
+      );
+    }
+    final owed = l10n.money(b.due);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        line(
+          Icons.flag_rounded,
+          l10n.billingSince(l10n.monthName(b.since), b.plan),
+          AppColors.neutral,
+        ),
+        line(
+          Icons.event_rounded,
+          l10n.billingRunning(
+            l10n.monthName(b.month),
+            l10n.day(b.monthEnds),
+            l10n.day(b.invoiceOn),
+          ),
+          AppColors.neutral,
+        ),
+        if (b.dueOn case final day? when !b.due.isZero)
+          if (b.overdue)
+            line(
+              Icons.warning_amber_rounded,
+              l10n.billingOwesLate(owed, l10n.day(day)),
+              AppColors.error,
+            )
+          else
+            line(
+              Icons.schedule_rounded,
+              l10n.billingOwes(owed, l10n.day(day)),
+              AppColors.warning,
+            )
+        else
+          line(
+            Icons.check_circle_rounded,
+            l10n.billingClear,
+            AppColors.success,
+          ),
+      ],
     );
   }
 }

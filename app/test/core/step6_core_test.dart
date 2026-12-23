@@ -4,6 +4,7 @@ import 'package:centers_app/core/logging/app_log.dart';
 import 'package:centers_app/core/result/result.dart';
 import 'package:centers_app/core/time/center_time.dart';
 import 'package:centers_app/core/widgets/async_result_view.dart';
+import 'package:centers_app/core/widgets/motion.dart';
 import 'package:centers_app/features/auth/domain/password_hints.dart';
 import 'package:centers_app/features/auth/presentation/widgets/captcha.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
@@ -153,7 +154,7 @@ void main() {
 
     testWidgets('loading, data, empty, error with retry', (tester) async {
       await show(tester, const AsyncLoading());
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(Skeleton), findsOneWidget);
       await show(tester, const AsyncData(Ok([1])));
       expect(find.text('data [1]'), findsOneWidget);
       await show(tester, const AsyncData(Ok([])));

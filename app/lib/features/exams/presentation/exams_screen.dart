@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:centers_app/core/security/platform_security.dart';
+import 'package:centers_app/core/theme/app_accents.dart';
 import 'package:centers_app/core/uuid.dart';
 import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/form_dialog.dart';
+import 'package:centers_app/core/widgets/icon_badge.dart';
 import 'package:centers_app/core/widgets/paged_list.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/catalog/domain/catalog_models.dart';
@@ -97,6 +99,10 @@ class _ExamsState extends ConsumerState<ExamsScreen> {
                         after: after,
                       ),
                   itemBuilder: (context, e) => ListTile(
+                    leading: const IconBadge(
+                      Icons.quiz_rounded,
+                      AppAccent.violet,
+                    ),
                     title: Text(e.title),
                     subtitle: Text(
                       [

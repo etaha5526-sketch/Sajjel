@@ -2,15 +2,16 @@ import 'package:centers_app/core/time/center_time.dart';
 import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/async_result_view.dart';
 import 'package:centers_app/core/widgets/stat_grid.dart';
-import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
+import 'package:centers_app/core/widgets/stat_tiles.dart';
 import 'package:centers_app/features/catalog/presentation/schedule_text.dart';
+import 'package:centers_app/features/dashboards/domain/dashboard_models.dart';
 import 'package:centers_app/features/exams/domain/exam_models.dart';
 import 'package:centers_app/features/exams/presentation/exam_providers.dart';
+import 'package:centers_app/features/home/presentation/home_page.dart';
 import 'package:centers_app/features/payments/presentation/payment_providers.dart';
 import 'package:centers_app/features/students/presentation/student_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -23,127 +24,133 @@ class StudentHome extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final time = CenterTime();
-    return AsyncResultView(
-      value: ref.watch(studentHomeProvider),
-      onRetry: () => ref.invalidate(studentHomeProvider),
-      builder: (context, home) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SavedNote(home.saved),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                spacing: 8,
-                children: [
-                  Text(home.centerName, style: theme.textTheme.titleMedium),
-                  Semantics(
-                    label: l10n.myCardQr,
-                    image: true,
-                    container: true,
-                    excludeSemantics: true,
-                    child: QrImageView(
-                      data: home.card.qr,
-                      size: 220,
-                      backgroundColor: Colors.white,
-                      errorCorrectionLevel: QrErrorCorrectLevel.M,
+    return HomePage(
+      title: l10n.roleStudent,
+      onRefresh: () => ref.invalidate(studentHomeProvider),
+      children: [
+        AsyncResultView(
+          value: ref.watch(studentHomeProvider),
+          onRetry: () => ref.invalidate(studentHomeProvider),
+          builder: (context, home) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SavedNote(home.saved),
+              Card(
+                margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    spacing: 8,
+                    children: [
+                      Text(home.centerName, style: theme.textTheme.titleMedium),
+                      Semantics(
+                        label: l10n.myCardQr,
+                        image: true,
+                        container: true,
+                        excludeSemantics: true,
+                        child: QrImageView(
+                          data: home.card.qr,
+                          size: 220,
+                          backgroundColor: Colors.white,
+                          errorCorrectionLevel: QrErrorCorrectLevel.M,
+                        ),
+                      ),
+                      Text(l10n.studentNumberLabel),
+                      Text(
+                        '${home.card.number}',
+                        style: theme.textTheme.displaySmall,
+                      ),
+                      ?switch (home.card.grade) {
+                        final g? => Text(g),
+                        null => null,
+                      },
+                    ],
+                  ),
+                ),
+              ),
+              if (attendanceRate(home.present, home.absent) case final rate?)
+                Card(
+                  margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      spacing: 16,
+                      children: [
+                        RateRing(
+                          percent: rate,
+                          label: gradePercent(rate),
+                          size: 72,
+                        ),
+                        Expanded(
+                          child: Text(
+                            l10n.attendanceCounts(home.present, home.absent),
+                            style: theme.textTheme.titleMedium,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  Text(l10n.studentNumberLabel),
-                  Text(
-                    '${home.card.number}',
-                    style: theme.textTheme.displaySmall,
+                ),
+              SectionTitle(l10n.nextSessions),
+              if (home.nextSessions.isEmpty)
+                ListTile(title: Text(l10n.noNextSessions)),
+              for (final s in home.nextSessions)
+                ListTile(
+                  leading: const Icon(Icons.schedule),
+                  title: Text(s.subject),
+                  subtitle: Text(
+                    '${time.date(s.startsAt, l10n.localeName)} · '
+                    '${time.time(s.startsAt, l10n.localeName)}',
                   ),
-                  ?switch (home.card.grade) {
-                    final g? => Text(g),
-                    null => null,
-                  },
-                ],
-              ),
-            ),
+                ),
+              SectionTitle(l10n.mySubscriptions),
+              if (home.subscriptions.isEmpty)
+                ListTile(title: Text(l10n.noLiveSubscriptions)),
+              for (final s in home.subscriptions)
+                ListTile(
+                  leading: Icon(
+                    s.ending ? Icons.warning_amber : Icons.verified,
+                  ),
+                  title: Text(s.title),
+                  subtitle: Text(
+                    [
+                      if (s.ending) l10n.endingSoon,
+                      if (s.sessionsLeft case final n?) l10n.sessionsLeft(n),
+                      l10n.endsOnLine(l10n.day(s.endsOn)),
+                    ].join('\n'),
+                  ),
+                ),
+              if (home.grades.isNotEmpty) SectionTitle(l10n.lastGrades),
+              for (final g in home.grades)
+                ListTile(
+                  title: Text('${g.subject} · ${g.title}'),
+                  subtitle: g.rank == null
+                      ? null
+                      : Text(rankText(l10n, (rank: g.rank!, tied: g.tied))),
+                  trailing: Text(
+                    g.score == null
+                        ? l10n.didNotSit
+                        : '${scoreText(g.score!)} / ${scoreText(g.max)}',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+              SectionTitle(l10n.mySubjects),
+              if (home.subjects.isEmpty)
+                ListTile(title: Text(l10n.mySubjectsEmpty)),
+              for (final s in home.subjects)
+                ListTile(
+                  title: Text(s.name),
+                  subtitle: Text(
+                    [
+                      [?s.teacher, ?s.group].join(' · '),
+                      for (final slot in s.slots) slotText(l10n, slot),
+                    ].where((line) => line.isNotEmpty).join('\n'),
+                  ),
+                ),
+            ],
           ),
-          SectionTitle(l10n.nextSessions),
-          if (home.nextSessions.isEmpty)
-            ListTile(title: Text(l10n.noNextSessions)),
-          for (final s in home.nextSessions)
-            ListTile(
-              leading: const Icon(Icons.schedule),
-              title: Text(s.subject),
-              subtitle: Text(
-                '${time.date(s.startsAt, l10n.localeName)} · '
-                '${time.time(s.startsAt, l10n.localeName)}',
-              ),
-            ),
-          SectionTitle(l10n.mySubscriptions),
-          if (home.subscriptions.isEmpty)
-            ListTile(title: Text(l10n.noLiveSubscriptions)),
-          for (final s in home.subscriptions)
-            ListTile(
-              leading: Icon(s.ending ? Icons.warning_amber : Icons.verified),
-              title: Text(s.title),
-              subtitle: Text(
-                [
-                  if (s.ending) l10n.endingSoon,
-                  if (s.sessionsLeft case final n?) l10n.sessionsLeft(n),
-                  l10n.endsOnLine(l10n.day(s.endsOn)),
-                ].join('\n'),
-              ),
-            ),
-          if (home.grades.isNotEmpty) SectionTitle(l10n.lastGrades),
-          for (final g in home.grades)
-            ListTile(
-              title: Text('${g.subject} · ${g.title}'),
-              subtitle: g.rank == null
-                  ? null
-                  : Text(rankText(l10n, (rank: g.rank!, tied: g.tied))),
-              trailing: Text(
-                g.score == null
-                    ? l10n.didNotSit
-                    : '${scoreText(g.score!)} / ${scoreText(g.max)}',
-                style: theme.textTheme.titleMedium,
-              ),
-            ),
-          const SizedBox(height: 8),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.how_to_reg),
-              title: Text(l10n.myAttendance),
-              subtitle: Text(l10n.attendanceCounts(home.present, home.absent)),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push(AttendanceRoutes.mine),
-            ),
-          ),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.insights),
-              title: Text(l10n.myGrades),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push(ExamRoutes.mine),
-            ),
-          ),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.receipt_long),
-              title: Text(l10n.myAccount),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push(PaymentRoutes.mine),
-            ),
-          ),
-          SectionTitle(l10n.mySubjects),
-          if (home.subjects.isEmpty)
-            ListTile(title: Text(l10n.mySubjectsEmpty)),
-          for (final s in home.subjects)
-            ListTile(
-              title: Text(s.name),
-              subtitle: Text(
-                [
-                  [?s.teacher, ?s.group].join(' · '),
-                  for (final slot in s.slots) slotText(l10n, slot),
-                ].where((line) => line.isNotEmpty).join('\n'),
-              ),
-            ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

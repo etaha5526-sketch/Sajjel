@@ -77,6 +77,10 @@ abstract interface class AdminRepository {
     String note,
   });
   Future<Result<void>> undoInvoicePayment(String paymentId, String reason);
+  Future<Result<void>> setBillingTerms(BillingTerms terms);
+
+  /// Moves the last day to pay, `yyyy-MM-dd`.
+  Future<Result<void>> extendInvoice(String id, String dueOn, String reason);
 
   Future<Result<WhatsappOverview>> whatsapp();
 

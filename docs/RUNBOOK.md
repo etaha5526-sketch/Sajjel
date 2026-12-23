@@ -122,11 +122,12 @@ select * from private.reconcile('<center id>', '-infinity');
 ```
 
 ## Platform billing
-- The job `platform-billing` runs every night at 02:07 UTC. From the 5th it issues the invoices of the month before, and makes up for months it missed.
+- The job `platform-billing` runs every night at 02:07 UTC. From the day of issue (5th unless changed) it issues the invoices of the month before, and makes up for months it missed.
 - What went wrong is in the admin app under "مشاكل المراجعة الليلية". To run it again, which never issues anything twice:
 ```sql
 call private.close_billing();
 ```
+- The dates are changed in the admin app, on the billing page. They count for the invoices issued after that. More time for one invoice is given on the invoice itself.
 - A center gets its first invoice only after it has a plan. The admin's billing page counts the centers without one.
 
 ## Incidents
