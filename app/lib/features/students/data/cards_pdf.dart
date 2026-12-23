@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:centers_app/core/config/app_branding.dart';
 import 'package:centers_app/core/theme/app_colors.dart';
 import 'package:centers_app/features/students/domain/student_files.dart';
 import 'package:centers_app/features/students/domain/student_models.dart';
@@ -62,6 +63,8 @@ Future<Uint8List> buildCards(
   return doc.save();
 }
 
+/// A green top with the center's name and the gold mark, the student on one
+/// side and the QR on the other (docs/BRAND.md).
 class _CardView extends StatelessWidget {
   new(this.card, this.texts, {this.border = false});
 
@@ -69,101 +72,145 @@ class _CardView extends StatelessWidget {
   final CardTexts texts;
   final bool border;
 
-  static final _ink = PdfColor.fromInt(AppColors.primary.toARGB32());
-  static const _small = TextStyle(fontSize: 7.5);
+  static PdfColor _color(int argb) => PdfColor.fromInt(argb);
+  static final PdfColor _green = _color(AppColors.primary.toARGB32());
+  static final PdfColor _bright = _color(AppColors.primaryBright.toARGB32());
+  static final PdfColor _gold = _color(AppColors.accent.toARGB32());
+  static final PdfColor _tint = _color(AppColors.tint.toARGB32());
+  static final PdfColor _grey = _color(AppColors.neutral.toARGB32());
+  static final _small = TextStyle(fontSize: 7, color: _grey);
+  static final _strong = TextStyle(
+    fontSize: 8,
+    color: _green,
+    fontWeight: FontWeight.bold,
+  );
 
   @override
-  Widget build(Context context) {
-    final code = card.activationCode;
-    return Container(
-      width: _card.width,
-      height: _card.height,
-      decoration: border
-          ? BoxDecoration(
-              border: Border.all(color: PdfColors.grey400, width: .5),
-            )
-          : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            height: 24,
-            color: _ink,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+  Widget build(Context context) => Container(
+    width: _card.width,
+    height: _card.height,
+    decoration: BoxDecoration(
+      color: PdfColors.white,
+      border: border ? Border.all(color: PdfColors.grey400, width: .5) : null,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _top(),
+        Container(height: 2, color: _gold),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 6, 10, 6),
+            child: Row(
+              children: [
+                Expanded(child: _student()),
+                SizedBox(width: 4),
+                // As large as the card allows, to be read from further away;
+                // scanners need the white margin around it.
+                BarcodeWidget(
+                  barcode: Barcode.qrCode(
+                    errorCorrectLevel: BarcodeQRCorrectionLevel.medium,
+                  ),
+                  data: card.qr,
+                  drawText: false,
+                  margin: const EdgeInsets.only(left: 7),
+                  width: 103,
+                  height: 96,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _top() => Container(
+    height: 30,
+    padding: const EdgeInsets.symmetric(horizontal: 10),
+    decoration: BoxDecoration(
+      gradient: LinearGradient(colors: [_bright, _green]),
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerRight,
             child: FittedBox(
+              fit: BoxFit.scaleDown,
               child: Text(
                 texts.center,
                 maxLines: 1,
                 style: const TextStyle(
                   color: PdfColors.white,
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: FontWeight.bold,
                 ),
               ),
             ),
           ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          card.name,
-                          maxLines: 2,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        if (card.grade case final grade?)
-                          Text(grade, maxLines: 1, style: _small),
-                        Spacer(),
-                        Text(texts.numberLabel, style: _small),
-                        Text(
-                          '${card.number}',
-                          textDirection: TextDirection.ltr,
-                          style: TextStyle(
-                            color: _ink,
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          '${texts.centerCodeLabel}: ${texts.centerCode}',
-                          style: _small,
-                        ),
-                        if (code != null)
-                          Text(
-                            '${texts.activationLabel}: $code',
-                            style: _small,
-                          ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(width: 6),
-                  // As large as the card allows, to be read from further
-                  // away; scanners need the white margin around it.
-                  BarcodeWidget(
-                    barcode: Barcode.qrCode(
-                      errorCorrectLevel: BarcodeQRCorrectionLevel.medium,
-                    ),
-                    data: card.qr,
-                    drawText: false,
-                    margin: const EdgeInsets.only(left: 7),
-                    width: 103,
-                    height: 96,
-                  ),
-                ],
-              ),
-            ),
+        ),
+        SizedBox(width: 8),
+        SvgImage(svg: AppBranding.markSvg, width: 17, height: 14),
+      ],
+    ),
+  );
+
+  Widget _student() {
+    final code = card.activationCode;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          card.name,
+          maxLines: 2,
+          style: TextStyle(
+            color: _green,
+            fontSize: 11,
+            lineSpacing: -3,
+            fontWeight: FontWeight.bold,
           ),
-        ],
-      ),
+        ),
+        if (card.grade case final grade?)
+          Text(grade, maxLines: 1, style: _small),
+        Spacer(),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7),
+          decoration: BoxDecoration(
+            color: _tint,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(texts.numberLabel, style: _small),
+              Text(
+                '${card.number}',
+                textDirection: TextDirection.ltr,
+                style: TextStyle(
+                  color: _green,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: 3),
+        _code(texts.centerCodeLabel, texts.centerCode),
+        if (code != null) _code(texts.activationLabel, code),
+      ],
     );
   }
+
+  Widget _code(String label, String value) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 7),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: _small),
+        Text(value, textDirection: TextDirection.ltr, style: _strong),
+      ],
+    ),
+  );
 }

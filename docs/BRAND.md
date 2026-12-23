@@ -54,3 +54,4 @@ IBM Plex Sans Arabic, bundled (ADR-0008).
 - Android: `app/android/app/src/{main,admin}/res/values/brand_colors.xml`, `mipmap-*/ic_launcher.png`, `main/res/drawable/ic_mark.xml`, `launch_mark.xml`.
 - iOS: `AppIcon.appiconset`, `LaunchImage.imageset`, the background in `LaunchScreen.storyboard`. The admin icon is missing there until iOS flavors exist.
 - In the app: `app/assets/brand/logo_ar.png`, `logo_en.png` with their 2x, 3x and 4x copies.
+- Student card: `AppBranding.markSvg` is the gold mark, a copy of `docs/brand/mark-gold.svg`. The card (`cards_pdf.dart`) is green on top with a gold line; the QR stays black on white with its white margin.

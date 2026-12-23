@@ -430,6 +430,7 @@ supabase/scripts/test-whatsapp.sh
 ### Done
 - Migration `20270103090000`: the admin sets the day of issue, the days to pay and the days before locking, and gives one invoice more time with a reason (ADR-0039, A113 to A115). The list of centers shows since when each one pays, when the running month ends and what is owed.
 - Main pages behind a bottom bar for every role and the admin, a home page with figures first, the rest in groups that open and close, colored icons, small movements, and phone bars in the color of the page (ADR-0040, `docs/BRAND.md`).
+- The printed and sent student card and the card on the student's home page follow the identity. The QR kept its size and was read back by a decoder from both.
 - Tests: pgTAP for the dates and the extension; widget tests for the bar per permission, the back button, reduced motion, both billing forms and the billing lines at double text size; contrast of the accents. All hot queries measured again.
 
 ### Demo script

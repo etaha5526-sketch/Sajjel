@@ -1,6 +1,8 @@
+import 'package:centers_app/core/theme/app_colors.dart';
 import 'package:centers_app/core/time/center_time.dart';
 import 'package:centers_app/core/widgets/actions.dart';
 import 'package:centers_app/core/widgets/async_result_view.dart';
+import 'package:centers_app/core/widgets/motion.dart';
 import 'package:centers_app/core/widgets/stat_grid.dart';
 import 'package:centers_app/core/widgets/stat_tiles.dart';
 import 'package:centers_app/features/catalog/presentation/schedule_text.dart';
@@ -9,6 +11,7 @@ import 'package:centers_app/features/exams/domain/exam_models.dart';
 import 'package:centers_app/features/exams/presentation/exam_providers.dart';
 import 'package:centers_app/features/home/presentation/home_page.dart';
 import 'package:centers_app/features/payments/presentation/payment_providers.dart';
+import 'package:centers_app/features/students/domain/student_models.dart';
 import 'package:centers_app/features/students/presentation/student_providers.dart';
 import 'package:centers_app/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,39 +38,7 @@ class StudentHome extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SavedNote(home.saved),
-              Card(
-                margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    spacing: 8,
-                    children: [
-                      Text(home.centerName, style: theme.textTheme.titleMedium),
-                      Semantics(
-                        label: l10n.myCardQr,
-                        image: true,
-                        container: true,
-                        excludeSemantics: true,
-                        child: QrImageView(
-                          data: home.card.qr,
-                          size: 220,
-                          backgroundColor: Colors.white,
-                          errorCorrectionLevel: QrErrorCorrectLevel.M,
-                        ),
-                      ),
-                      Text(l10n.studentNumberLabel),
-                      Text(
-                        '${home.card.number}',
-                        style: theme.textTheme.displaySmall,
-                      ),
-                      ?switch (home.card.grade) {
-                        final g? => Text(g),
-                        null => null,
-                      },
-                    ],
-                  ),
-                ),
-              ),
+              Entrance(child: _MyCard(home)),
               if (attendanceRate(home.present, home.absent) case final rate?)
                 Card(
                   margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -151,6 +122,109 @@ class StudentHome extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The same card the center prints, large enough to be read from the screen.
+class _MyCard extends StatelessWidget {
+  const new(this.home);
+
+  final StudentHomeData home;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.centerStart,
+                end: AlignmentDirectional.centerEnd,
+                colors: [AppColors.primary, AppColors.primaryBright],
+              ),
+              border: Border(
+                bottom: BorderSide(color: AppColors.accent, width: 3),
+              ),
+            ),
+            child: Row(
+              spacing: 12,
+              children: [
+                const Icon(Icons.storefront_rounded, color: AppColors.accent),
+                Expanded(
+                  child: Text(
+                    home.centerName,
+                    style: text.titleMedium?.copyWith(
+                      color: AppColors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              spacing: 12,
+              children: [
+                Text(
+                  home.card.name,
+                  textAlign: TextAlign.center,
+                  style: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                if (home.card.grade case final grade?) Text(grade),
+                Semantics(
+                  label: l10n.myCardQr,
+                  image: true,
+                  container: true,
+                  excludeSemantics: true,
+                  child: QrImageView(
+                    data: home.card.qr,
+                    size: 220,
+                    backgroundColor: Colors.white,
+                    errorCorrectionLevel: QrErrorCorrectLevel.M,
+                  ),
+                ),
+                MergeSemantics(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.tint,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Wrap(
+                      spacing: 12,
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(l10n.studentNumberLabel),
+                        Text(
+                          '${home.card.number}',
+                          style: text.headlineMedium?.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
