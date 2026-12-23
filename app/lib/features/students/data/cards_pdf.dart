@@ -151,6 +151,20 @@ class _CardView extends StatelessWidget {
           ),
         ),
         SizedBox(width: 8),
+        // One sign: the name stands on the line of the mark, tucked under it.
+        Transform.translate(
+          offset: const PdfPoint(-.2, -2.9),
+          child: Text(
+            AppBranding.nameEn.toUpperCase(),
+            textDirection: TextDirection.ltr,
+            style: TextStyle(
+              color: _gold,
+              fontSize: 13,
+              letterSpacing: 1.2,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
         SvgImage(svg: AppBranding.markSvg, width: 17, height: 14),
       ],
     ),
