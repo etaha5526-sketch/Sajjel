@@ -269,3 +269,14 @@ Short ADRs for every non-obvious technical choice. Newest at the bottom. Format:
 - Texts are templates in `message_templates`; the values are cleaned and cut in SQL to WhatsApp's limits, so preview and message are the same code.
 - `VoiceCallProvider` is an interface only. The consent for calls shows only while the `ai_calls` flag is on, and no function can switch that on (CLAUDE.md §13).
 **Consequences:** `supabase/scripts/test-whatsapp.sh` proves it in CI with a stand-in for Meta. The Graph API version is a setting (`WHATSAPP_API_VERSION`) and must be checked against Meta's changelog before the first real message.
+
+## ADR-0037 — Platform billing: count, freeze, then never touch (2026-12-23)
+**Context:** Invoices must agree with the raw data, survive a job that runs twice, and never change afterwards.
+**Decision:**
+- One function, `private.center_usage`, says which (student, subject) pairs count. The running month, the admin's usage list and the month close all use it, so an estimate and an invoice cannot disagree on the rule.
+- Closing a month writes the pairs to `billing_usage` and the invoice in one transaction, under one lock for the whole platform so the numbers have no gaps. A second run returns the invoice that is there. Months close oldest first; a trigger refuses usage for a billed month.
+- `platform_invoices` keeps amounts, the plan version and the discount, all immutable. Paid, overdue and past the days of grace are computed from the payments and the due day, never stored.
+- The same nightly job counts the frozen pairs and works out the amounts again for the last three months, and reports a difference to the admin's list of problems.
+- Billing runs on Cairo time for every center, whatever its own time zone.
+- The invoice PDF uses the shared table export and the receipt uses the 80 mm paper of the centers' receipts, so there is no third layout to maintain.
+**Consequences:** 500 centers with 144,000 pairs close in 9 seconds. A mistake on an invoice is settled by hand, not by editing it.

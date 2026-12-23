@@ -9,6 +9,7 @@ import 'package:centers_app/core/security/platform_security.dart';
 import 'package:centers_app/features/accounting/presentation/accounting_providers.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/auth/presentation/auth_providers.dart';
+import 'package:centers_app/features/billing/presentation/billing_providers.dart';
 import 'package:centers_app/features/cashbox/presentation/cash_providers.dart';
 import 'package:centers_app/features/catalog/presentation/catalog_providers.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
@@ -29,6 +30,7 @@ import 'package:material_ui/material_ui.dart';
 import 'fake_accounting.dart';
 import 'fake_attendance.dart';
 import 'fake_auth_repository.dart';
+import 'fake_billing.dart';
 import 'fake_cash.dart';
 import 'fake_center.dart';
 import 'fake_dashboards.dart';
@@ -59,6 +61,7 @@ Future<AppLocalizations> pumpApp(
   FakeDashboards? dashboards,
   FakeCash? cash,
   FakeMessages? messages,
+  FakeBilling? billing,
   List<Override> overrides = const [],
 }) async {
   final fake = center ?? FakeCenter();
@@ -112,6 +115,7 @@ Future<AppLocalizations> pumpApp(
           dashboardRepositoryProvider.overrideWithValue(
             dashboards ?? FakeDashboards(),
           ),
+          billingRepositoryProvider.overrideWithValue(billing ?? FakeBilling()),
           messageRepositoryProvider.overrideWithValue(
             messages ?? FakeMessages(),
           ),

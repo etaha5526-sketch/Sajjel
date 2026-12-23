@@ -125,6 +125,7 @@ cd app && flutter run --flavor admin -t lib/main_admin.dart --dart-define-from-f
 | 2026-12-22 | dev | Migration `20261228090000` (step 13) | Applied after CI was green on `30e9cf7`. All fingerprints match the local database, RLS forced everywhere, 0 anon grants or functions, 6 cron jobs; calls without a session answer 401. Security advisors: 0029 (81 RPCs, accepted), leaked-password protection (paid plan), and three accepted ones in the unexposed `private` schema: `job_problems` has RLS and no policy on purpose, and the two nightly procedures cannot carry `set search_path` because they commit per center (every name in them is qualified, only the owner may run them). |
 | 2026-12-22 | dev | Migration `20261229090000` (step 14) | Applied after CI was green on `f275d42`. All fingerprints match the local database, 56 triggers, RLS forced everywhere, 0 anon grants or functions, 6 cron jobs; calls without a session answer 401. Security advisors as before (0029 now 93 RPCs, accepted). |
 | 2026-12-23 | dev | Migrations `20261230090000` (step 15) and `20261231090000` (step 16) | Applied after CI was green on `21dd2bb` and `6ffa5e1`. All fingerprints match the local database, 62 triggers, 8 cron jobs, RLS forced on every public table, 0 anon grants or functions; calls without a session answer 401. Security advisors as before (0029 now 105 RPCs, accepted), plus `stats_dirty` without a policy and two more nightly procedures, accepted for the same reasons. |
+| 2026-12-23 | dev | Migration `20270101090000`, functions `whatsapp-worker` and `whatsapp-webhook`, Vault `project_url` (step 17) | Applied after CI was green on `3fbbacd` (the Android build was re-run: Maven Central had answered 429). All fingerprints match the local database, 63 triggers, 11 cron jobs, RLS forced on every public table, 0 anon grants or functions, no feature flag on. Worker without or with a wrong key 403, webhook without a signature 401, wrong verify token 403, RPCs without a session refused. Security advisors as before. No provider secrets yet, so nothing can be sent. |
 
 ## Roadmap step 2 — Catalog, teachers, enrollments, guardians (database)
 
@@ -390,5 +391,25 @@ supabase/scripts/test-whatsapp.sh
 | S17-1 | No real message was ever sent: it needs Meta's WhatsApp Business account, the approved texts and the secrets (RUNBOOK, WhatsApp). | Owner |
 | S17-2 | Check the Graph API version (`WHATSAPP_API_VERSION`) in Meta's changelog before the first message; Meta's site cannot be reached from the build machine. | Dev, with S17-1 |
 
-## Next: roadmap step 18 — platform billing
-The owner has given the go-ahead for steps 16 to 18, one at a time, without questions; every choice made is in ASSUMPTIONS.md. Stop after step 18: steps 19 and 20 need the owner.
+## Roadmap step 18 — Platform billing
+
+### Done
+- Migration `20270102090000_platform_billing.sql`: counting (student, subject) pairs, the month close, invoices, payments and their reversal, overdue and days of grace, the nightly job `platform-billing` and its check. ADR-0037, A104 to A112.
+- Owner: "فاتورة البرنامج" with the running month and how it adds up, the invoices, their details, export and receipts, and a note on the home page while something is due. Staff see none of it.
+- Admin app: "الفواتير والإيرادات" with twelve months of billed and collected money, the centers past the days of grace, usage of every center in any month, invoices with filters, recording and undoing a payment, and the invoices on a center's page.
+- Tests: pgTAP `170_platform_billing.test.sql` (six subjects count six, the same pair once, tier edges, discounts, closed months, running twice, payments, roles, other centers), app tests for both sides, and the bill's lines adding up to its total. Numbers in PERF_BASELINE.
+
+### Demo script
+1. Admin app: set a plan for a center, open "الفواتير والإيرادات", then "استخدام السناتر".
+2. As the center's owner open "فاتورة البرنامج": the same number of subscriptions and the same total.
+3. Locally, to see an invoice without waiting for the 5th: `select private.issue_due_invoices('<center id>', date '<the 5th of next month>');`, twice. The second time issues nothing.
+4. Admin app: open the invoice, record a part of the amount, then undo it with a reason.
+
+### Open issues
+| Id | Issue |
+|---|---|
+| S18-1 | No month has been closed on the hosted project yet; the first is on 5 January 2027. Look at the admin's list of problems on that day. |
+| S18-2 | Not tried on a real phone. |
+
+## Next
+Steps 1 to 18 are done. The owner asked to stop here. Steps 19 (staging, load tests, security review, restore drill, store readiness) and 20 (production and launch) start only when the owner says so.

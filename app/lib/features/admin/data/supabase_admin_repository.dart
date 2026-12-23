@@ -3,6 +3,8 @@ import 'package:centers_app/core/result/result.dart';
 import 'package:centers_app/core/supabase/supabase_gateway.dart';
 import 'package:centers_app/features/admin/domain/admin_models.dart';
 import 'package:centers_app/features/admin/domain/admin_repository.dart';
+import 'package:centers_app/features/billing/domain/billing_models.dart';
+import 'package:centers_app/features/payments/domain/payment_models.dart';
 
 /// [AdminRepository] over the `admin_*` database functions.
 class SupabaseAdminRepository implements AdminRepository {
@@ -193,6 +195,75 @@ class SupabaseAdminRepository implements AdminRepository {
     params: {'p_plan_id': id},
     parse: _nothing,
   );
+
+  @override
+  Future<Result<PlatformRevenue>> billing() => _gateway.rpc(
+    'admin_billing',
+    parse: (data) => PlatformRevenue.fromJson(data! as Json),
+  );
+
+  @override
+  Future<Result<List<UsageRow>>> usage(String month, {UsageRow? after}) =>
+      _gateway.rpc(
+        'admin_usage',
+        params: {
+          'p_month': month,
+          'p_after_name': after?.name,
+          'p_after_id': after?.id,
+          'p_limit': AdminRepository.pageSize,
+        },
+        parse: _rows(UsageRow.fromJson),
+      );
+
+  @override
+  Future<Result<List<InvoiceRow>>> invoices({
+    InvoiceState? state,
+    String? centerId,
+    InvoiceRow? after,
+  }) => _gateway.rpc(
+    'admin_invoices',
+    params: {
+      'p_state': state?.name,
+      'p_center_id': centerId,
+      'p_before': after?.number,
+      'p_limit': AdminRepository.pageSize,
+    },
+    parse: _rows(InvoiceRow.fromJson),
+  );
+
+  @override
+  Future<Result<Invoice>> invoice(String id) => _gateway.rpc(
+    'admin_invoice',
+    params: {'p_id': id},
+    parse: (data) => Invoice.fromJson(data! as Json),
+  );
+
+  @override
+  Future<Result<void>> payInvoice(
+    String id,
+    Money amount,
+    PaymentMethod method, {
+    required String requestId,
+    String note = '',
+  }) => _gateway.rpc(
+    'admin_pay_invoice',
+    params: {
+      'p_invoice_id': id,
+      'p_amount_piasters': amount.piasters,
+      'p_method': method.name,
+      'p_request_id': requestId,
+      'p_note': note,
+    },
+    parse: _nothing,
+  );
+
+  @override
+  Future<Result<void>> undoInvoicePayment(String paymentId, String reason) =>
+      _gateway.rpc(
+        'admin_undo_invoice_payment',
+        params: {'p_payment_id': paymentId, 'p_reason': reason},
+        parse: _nothing,
+      );
 
   @override
   Future<Result<WhatsappOverview>> whatsapp() => _gateway.rpc(

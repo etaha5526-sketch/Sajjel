@@ -1,6 +1,8 @@
 import 'package:centers_app/core/money/money.dart';
 import 'package:centers_app/core/result/result.dart';
 import 'package:centers_app/features/admin/domain/admin_models.dart';
+import 'package:centers_app/features/billing/domain/billing_models.dart';
+import 'package:centers_app/features/payments/domain/payment_models.dart';
 
 /// Everything the platform admin can do. The server checks the admin role and
 /// TOTP on every call; the app only shows the screens.
@@ -52,6 +54,29 @@ abstract interface class AdminRepository {
     String? id,
   });
   Future<Result<void>> archivePlan(String id);
+
+  Future<Result<PlatformRevenue>> billing();
+
+  /// [month] is its first day. Later pages start after [after].
+  Future<Result<List<UsageRow>>> usage(String month, {UsageRow? after});
+
+  /// Newest first; of all centers when [centerId] is null.
+  Future<Result<List<InvoiceRow>>> invoices({
+    InvoiceState? state,
+    String? centerId,
+    InvoiceRow? after,
+  });
+  Future<Result<Invoice>> invoice(String id);
+
+  /// The same [requestId] pays only once.
+  Future<Result<void>> payInvoice(
+    String id,
+    Money amount,
+    PaymentMethod method, {
+    required String requestId,
+    String note,
+  });
+  Future<Result<void>> undoInvoicePayment(String paymentId, String reason);
 
   Future<Result<WhatsappOverview>> whatsapp();
 

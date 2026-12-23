@@ -191,6 +191,11 @@ insert into public.cashbox_daily_stats (center_id, business_date, kind, method, 
 set session_replication_role = origin;
 
 -- Finished months close as they do at night.
+-- Platform billing: a plan for every center, then the real month close.
+insert into public.platform_plans (id, name) values (pg_temp.k('plan'), 'Standard');
+insert into public.platform_plan_versions (id, plan_id, whatsapp_piasters, valid_from) values (pg_temp.k('planv'), pg_temp.k('plan'), 75, now() - interval '400 days');
+insert into public.platform_plan_tiers values (pg_temp.k('planv'), 0, 1000), (pg_temp.k('planv'), 500, 800), (pg_temp.k('planv'), 2000, 600);
+insert into public.center_plans (center_id, plan_id, created_at) select id, pg_temp.k('plan'), date_trunc('month', now()) - interval '10 days' from c;
 analyze;
 select sum(private.close_months(id, (date_trunc('month', :'today'::date) - interval '1 month')::date)) as closed_months from public.centers;
 
@@ -220,3 +225,4 @@ select pg_temp.must_be_zero('payments = cashbox', 'select 1 from public.payments
 select pg_temp.must_be_zero('payments = allocations', 'select 1 from public.payments p left join (select payment_id, sum(gross_piasters) g from public.revenue_allocations group by 1) a on a.payment_id = p.id where a.g is distinct from p.amount_piasters');
 select pg_temp.must_be_zero('session dates', 'select 1 from public.class_sessions where business_date <> (starts_at at time zone ''Africa/Cairo'')::date');
 select pg_temp.must_be_zero('money reconciles', 'select r.* from (select id from public.centers order by code limit 20) c cross join lateral private.reconcile(c.id, ''-infinity'') r');
+select pg_temp.must_be_zero('invoices reconcile', 'select r.* from public.centers c cross join lateral private.reconcile_billing(c.id, ''-infinity'') r');

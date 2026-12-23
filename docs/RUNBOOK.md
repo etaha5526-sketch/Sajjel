@@ -121,5 +121,13 @@ A difference means a bug: find the cause before correcting anything. To check on
 select * from private.reconcile('<center id>', '-infinity');
 ```
 
+## Platform billing
+- The job `platform-billing` runs every night at 02:07 UTC. From the 5th it issues the invoices of the month before, and makes up for months it missed.
+- What went wrong is in the admin app under "مشاكل المراجعة الليلية". To run it again, which never issues anything twice:
+```sql
+call private.close_billing();
+```
+- A center gets its first invoice only after it has a plan. The admin's billing page counts the centers without one.
+
 ## Incidents
 To be written with the observability phase (Sentry, alerts).

@@ -3,6 +3,8 @@ import 'package:centers_app/core/widgets/async_result_view.dart';
 import 'package:centers_app/features/accounting/presentation/accounting_providers.dart';
 import 'package:centers_app/features/attendance/presentation/attendance_providers.dart';
 import 'package:centers_app/features/attendance/presentation/offline_bar.dart';
+import 'package:centers_app/features/billing/presentation/billing_providers.dart';
+import 'package:centers_app/features/billing/presentation/billing_screens.dart';
 import 'package:centers_app/features/cashbox/presentation/cash_providers.dart';
 import 'package:centers_app/features/centers/domain/center_models.dart';
 import 'package:centers_app/features/centers/presentation/center_providers.dart';
@@ -73,6 +75,7 @@ class CenterHome extends ConsumerWidget {
             (Icons.school, l10n.adminTeachers, CenterRoutes.teachers),
           if (access.isOwner) ...[
             (Icons.badge, l10n.staffTitle, CenterRoutes.staff),
+            (Icons.request_quote, l10n.billingTitle, BillingRoutes.home),
             (Icons.settings, l10n.settingsTitle, CenterRoutes.settings),
           ],
         ];
@@ -86,6 +89,7 @@ class CenterHome extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             InfoTile(l10n.centerCodeLabel, access.settings.code, ltr: true),
+            if (access.isOwner) const BillingNote(),
             for (final (icon, title, route) in sections)
               Card(
                 child: ListTile(

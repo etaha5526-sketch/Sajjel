@@ -6,7 +6,7 @@ Defaults come from CLAUDE.md section 14 unless marked otherwise. Change a defaul
 | # | Rule | Default chosen | Implemented in |
 |---|---|---|---|
 | A1 | Revenue recognition | Cash basis: recognized on the payment date. Package revenue split by the per-package percentages set by the center (must total 100%). | `allocate_payment` |
-| A2 | Platform billing unit | Package: once per covered subject per overlapped month. Subject subscription: once per overlapped month. Per-session: counts for (student, subject, month) only if ≥ 1 attended session that month. Unique key on (center, student, subject, month). | Phase: platform billing (not yet built) |
+| A2 | Platform billing unit | Package: once per covered subject per overlapped month. Subject subscription: once per overlapped month. Per-session: counts for (student, subject, month) only if ≥ 1 attended session that month. Unique key on (center, student, subject, month). | `private.center_usage` (step 18) |
 | A3 | Subject bundle expiry | Expires on session exhaustion or end date, whichever comes first. Package expires at its end date. | Phase: subscriptions (not yet built) |
 | A4 | "Subscription ending" alert | ≤ 2 sessions left or ≤ 5 days to expiry; configurable per center. | Phase: subscriptions (not yet built) |
 | A5 | Teachers recording attendance | Allowed for own sessions only, if the center enables it (default ON). | Setting `centers.teachers_can_record_attendance`; enforcement in the attendance phase |
@@ -108,3 +108,12 @@ Defaults come from CLAUDE.md section 14 unless marked otherwise. Change a defaul
 | A101 | Price of a message (same) | The price in the center's plan on the day WhatsApp accepted it. A message WhatsApp reports as not delivered costs nothing. | `svc_outbox_report`, `svc_whatsapp_status` |
 | A102 | "إيقاف" from a guardian (same) | Stops WhatsApp for that number at once, for all his children and in every center, because all share one number. Other replies are not read or kept. | `svc_whatsapp_opt_out` |
 | A103 | Local numbers (same) | Egyptian mobile numbers, or numbers with a country code. A land line fails with a clear reason. | `private.wa_phone` |
+| A104 | From when a center is billed (chosen while the owner was away, 2026-12-23) | From the month in which its first plan is set, that whole month. A center without a plan is free, and the admin sees how many there are. | `private.first_billed_month` |
+| A105 | Cancelled subscriptions (same) | Count up to the month in which they were cancelled. One cancelled within 24 hours of the sale was a mistake and does not count, unless the student attended. | `private.center_usage` |
+| A106 | A center locked for a whole month (same) | Pays no subscriptions for it. A month locked only in part is billed in full. | `private.center_suspensions` |
+| A107 | When the month is billed (same) | By itself on the 5th of the next month, like the center's own month (A77). What is recorded for that month later is not billed. Payment is due 10 days after the invoice. | `private.issue_due_invoices` |
+| A108 | Not paid (same) | Overdue from the day after the due day. 14 days later the center is listed for the admin, who may lock it by hand. Nothing is ever locked by itself. | `private.lock_day`, `admin_billing` |
+| A109 | What the discount covers (same) | Subscriptions only. WhatsApp messages are charged as metered. Half a piaster is rounded up. | `private.bill` |
+| A110 | Paying an invoice (same) | The admin records it, in one or more parts, never more than what is left. A wrong payment is taken back once with a reason and stays visible. Every payment has a receipt with a platform-wide number; those numbers may skip, invoice numbers do not. | `admin_pay_invoice`, `admin_undo_invoice_payment` |
+| A111 | A message reported as failed after its month was billed (same) | The invoice stays as it is; there is no automatic credit. | `private.issue_invoice` |
+| A112 | Who sees the bill of a center (same) | The owner only, not the staff: the running month so far, the invoices and how they add up. | `my_billing`, `my_invoices` |

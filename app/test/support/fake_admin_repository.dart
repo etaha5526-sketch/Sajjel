@@ -3,6 +3,10 @@ import 'package:centers_app/core/money/money.dart';
 import 'package:centers_app/core/result/result.dart';
 import 'package:centers_app/features/admin/domain/admin_models.dart';
 import 'package:centers_app/features/admin/domain/admin_repository.dart';
+import 'package:centers_app/features/billing/domain/billing_models.dart';
+import 'package:centers_app/features/payments/domain/payment_models.dart';
+
+import 'fake_billing.dart';
 
 /// Answers from memory and records every change in [calls].
 class FakeAdminRepository implements AdminRepository {
@@ -318,5 +322,118 @@ class FakeAdminRepository implements AdminRepository {
         'action': 'center.create',
       }),
     ]);
+  }
+
+  int invoicePaid = 500000;
+  bool paymentUndone = false;
+
+  @override
+  Future<Result<PlatformRevenue>> billing() async => _answer(
+    PlatformRevenue.fromJson({
+      'unpaid_piasters': 900000,
+      'overdue_piasters': 551500,
+      'overdue_centers': 1,
+      'no_plan': 2,
+      'to_lock': [
+        {
+          'id': 'c1',
+          'name': 'سنتر النور',
+          'due_piasters': 551500,
+          'due_on': '2026-11-15',
+        },
+      ],
+      'months': [
+        for (var m = 1; m <= 12; m++)
+          {
+            'month': '2026-${'$m'.padLeft(2, '0')}-01',
+            'billed_piasters': m == 12 ? 0 : m * 100000,
+            'collected_piasters': m * 90000,
+            'subscriptions': m * 100,
+          },
+      ],
+    }),
+  );
+
+  @override
+  Future<Result<List<UsageRow>>> usage(String month, {UsageRow? after}) async {
+    calls.add('usage:$month:${after?.id}');
+    return _answer([
+      UsageRow.fromJson(const {
+        'id': 'c1',
+        'name': 'سنتر النور',
+        'plan': 'أساسية',
+        'discount_bp': 1000,
+        'subscriptions': 1200,
+        'whatsapp_count': 100,
+        'total_piasters': 1051500,
+        'invoice_id': null,
+      }),
+      UsageRow.fromJson(const {
+        'id': 'c2',
+        'name': 'سنتر الأمل',
+        'plan': null,
+        'discount_bp': null,
+        'subscriptions': 5,
+        'whatsapp_count': null,
+        'total_piasters': null,
+        'invoice_id': null,
+      }),
+    ]);
+  }
+
+  @override
+  Future<Result<List<InvoiceRow>>> invoices({
+    InvoiceState? state,
+    String? centerId,
+    InvoiceRow? after,
+  }) async {
+    calls.add('invoices:${state?.name}:$centerId:${after?.number}');
+    return _answer([
+      InvoiceRow.fromJson(
+        invoiceRowJson(
+          'i1',
+          '2026-11-01',
+          'overdue',
+          paid: invoicePaid,
+          center: 'سنتر النور',
+        ),
+      ),
+    ]);
+  }
+
+  @override
+  Future<Result<Invoice>> invoice(String id) async => _answer(
+    Invoice.fromJson(
+      invoiceJson(
+        state: invoicePaid == 1051500 ? 'paid' : 'overdue',
+        paid: invoicePaid,
+        undone: paymentUndone,
+      ),
+    ),
+  );
+
+  @override
+  Future<Result<void>> payInvoice(
+    String id,
+    Money amount,
+    PaymentMethod method, {
+    required String requestId,
+    String note = '',
+  }) async {
+    final result = await _change(
+      'pay:$id:${amount.piasters}:${method.name}:$note',
+    );
+    if (result is Ok) invoicePaid += amount.piasters;
+    return result;
+  }
+
+  @override
+  Future<Result<void>> undoInvoicePayment(
+    String paymentId,
+    String reason,
+  ) async {
+    final result = await _change('undoPay:$paymentId:$reason');
+    if (result is Ok) paymentUndone = true;
+    return result;
   }
 }

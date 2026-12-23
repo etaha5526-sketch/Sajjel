@@ -15,6 +15,8 @@ import 'package:centers_app/features/auth/presentation/screens/student_activate_
 import 'package:centers_app/features/auth/presentation/screens/student_login_screen.dart';
 import 'package:centers_app/features/auth/presentation/screens/teacher_signup_screen.dart';
 import 'package:centers_app/features/auth/presentation/screens/username_login_screen.dart';
+import 'package:centers_app/features/billing/presentation/billing_providers.dart';
+import 'package:centers_app/features/billing/presentation/billing_screens.dart';
 import 'package:centers_app/features/cashbox/presentation/cash_lists.dart';
 import 'package:centers_app/features/cashbox/presentation/cash_providers.dart';
 import 'package:centers_app/features/cashbox/presentation/cash_report_screen.dart';
@@ -268,6 +270,18 @@ final publicRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: DashboardRoutes.center,
         builder: (_, _) => const CenterDashboardScreen(),
+      ),
+      GoRoute(
+        path: BillingRoutes.home,
+        builder: (_, _) => const BillingScreen(),
+      ),
+      GoRoute(
+        path: BillingRoutes.invoices,
+        builder: (_, _) => const InvoicesScreen(),
+      ),
+      GoRoute(
+        path: BillingRoutes.invoice(':id'),
+        builder: (_, state) => InvoiceScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(
         path: MessageRoutes.home,

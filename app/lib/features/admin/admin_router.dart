@@ -1,6 +1,7 @@
 import 'package:centers_app/features/admin/presentation/admin_home_screen.dart';
 import 'package:centers_app/features/admin/presentation/admin_mfa_screen.dart';
 import 'package:centers_app/features/admin/presentation/audit_screen.dart';
+import 'package:centers_app/features/admin/presentation/billing_screens.dart';
 import 'package:centers_app/features/admin/presentation/center_screen.dart';
 import 'package:centers_app/features/admin/presentation/centers_screen.dart';
 import 'package:centers_app/features/admin/presentation/plans_screens.dart';
@@ -31,6 +32,13 @@ abstract final class AdminRoutes {
   static const problems = '/problems';
   static const whatsapp = '/whatsapp';
 
+  static const billing = '/billing';
+  static const usage = '$billing/usage';
+  static const invoices = '$billing/invoices';
+
+  static String invoice(String id) => '$invoices/$id';
+  static String centerInvoices(String centerId) =>
+      '/centers/$centerId/invoices';
   static String center(String id) => '/centers/$id';
   static String students(String centerId) => '/centers/$centerId/students';
   static String centerAudit(String centerId) => '/centers/$centerId/audit';
@@ -81,6 +89,28 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AdminRoutes.whatsapp,
         builder: (context, state) => const WhatsappScreen(),
+      ),
+      GoRoute(
+        path: AdminRoutes.billing,
+        builder: (context, state) => const AdminBillingScreen(),
+      ),
+      GoRoute(
+        path: AdminRoutes.usage,
+        builder: (context, state) => const UsageScreen(),
+      ),
+      GoRoute(
+        path: AdminRoutes.invoices,
+        builder: (context, state) => const AdminInvoicesScreen(),
+      ),
+      GoRoute(
+        path: AdminRoutes.invoice(':id'),
+        builder: (context, state) =>
+            AdminInvoiceScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AdminRoutes.centerInvoices(':id'),
+        builder: (context, state) =>
+            AdminInvoicesScreen(centerId: state.pathParameters['id']),
       ),
       GoRoute(
         path: AdminRoutes.problems,

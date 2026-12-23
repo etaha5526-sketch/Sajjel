@@ -202,3 +202,19 @@ Same method and data, with the WhatsApp add-on on in every center, so ending a s
 | Guardian messages: a worker takes 50 | server | 59.8 | 97.5 | 10346 | 1 | 150 |
 
 Queuing 20,250 weekly reports of 100 centers takes 2.0 s. Two workers (one killed on the way) sent them in 28 s to a stand-in that answers after 40 ms, 1 in 32 refused once and 1 in 256 answers lost: none arrived twice, and the cost of the log equals the number of messages times the price.
+
+### Platform billing — 2026-12-23 (roadmap step 18)
+
+Same method and data, with a plan for every center and the last month closed by the real job. No hot path changed.
+
+| Query | Caller | Median ms | Worst ms | Buffers | Rows | Budget ms |
+|---|---|---|---|---|---|---|
+| Billing: the owner's month so far (RPC) | owner | 24.4 | 38.5 | 3542 | 1 | 100 |
+| Billing: note on the owner's home page | owner | 1.1 | 7.6 | 72 | 1 | 50 |
+| Billing: counting a month of a center | server | 20.5 | 36.9 | 5782 | 1 | 500 |
+| Billing: one invoice | owner | 7.8 | 18.0 | 6012 | 1 | 100 |
+| Billing: revenue (admin) | admin | 3.9 | 10.7 | 69 | 1 | 200 |
+| Billing: usage this month (page of 30 centers) | admin | 83.3 | 101.2 | 14152 | 30 | 500 |
+| Billing: overdue invoices (page of 30) | admin | 3.1 | 8.4 | 56 | 0 | 100 |
+
+The monthly job issues the invoices of 500 centers (144,406 student and subject pairs) and checks them in 9 s.

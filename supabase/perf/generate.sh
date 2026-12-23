@@ -9,8 +9,10 @@ docker exec -i supabase_db_centers_app psql -U supabase_admin -d postgres -q \
   -v centers="${1:-500}" -v students="${2:-50000}" -v weeks="${3:-34}" < perf/generate.sql >/dev/null
 docker exec -i supabase_db_centers_app psql -U supabase_admin -d postgres -qAt <<'SQL'
 vacuum analyze;
-select format('%s centers, %s students, %s attendance, %s payments, %s',
+call private.close_billing();
+analyze public.billing_usage, public.platform_invoices;
+select format('%s centers, %s students, %s attendance, %s payments, %s invoices, %s',
   (select count(*) from public.centers), (select count(*) from public.students),
   (select count(*) from public.attendance), (select count(*) from public.payments),
-  pg_size_pretty(pg_database_size('postgres')));
+  (select count(*) from public.platform_invoices), pg_size_pretty(pg_database_size('postgres')));
 SQL

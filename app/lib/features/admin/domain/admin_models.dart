@@ -309,3 +309,73 @@ final class WhatsappOverview {
   final List<MessageTemplate> templates;
   final List<WhatsappCenter> centers;
 }
+
+/// Billing over all centers.
+final class PlatformRevenue {
+  new fromJson(Json j)
+    : unpaid = Money.fromPiasters(j['unpaid_piasters']! as int),
+      overdue = Money.fromPiasters(j['overdue_piasters']! as int),
+      overdueCenters = j['overdue_centers']! as int,
+      withoutPlan = j['no_plan']! as int,
+      toLock = jsonList(
+        j['to_lock'],
+        (c) => (
+          id: c['id']! as String,
+          name: c['name']! as String,
+          due: Money.fromPiasters(c['due_piasters']! as int),
+          dueOn: c['due_on']! as String,
+        ),
+      ),
+      months = jsonList(
+        j['months'],
+        (m) => (
+          month: m['month']! as String,
+          billed: Money.fromPiasters(m['billed_piasters']! as int),
+          collected: Money.fromPiasters(m['collected_piasters']! as int),
+          count: m['subscriptions']! as int,
+        ),
+      );
+
+  final Money unpaid;
+  final Money overdue;
+  final int overdueCenters;
+  final int withoutPlan;
+
+  /// Past the days of grace and still open.
+  final List<({String id, String name, Money due, String dueOn})> toLock;
+
+  /// Twelve months, the running one last.
+  final List<({String month, Money billed, Money collected, int count})> months;
+
+  Money get collectedThisMonth => months.last.collected;
+  Money get billedLastMonth => months[months.length - 2].billed;
+}
+
+/// What one center used in a month.
+final class UsageRow {
+  new fromJson(Json j)
+    : id = j['id']! as String,
+      name = j['name']! as String,
+      plan = j['plan'] as String?,
+      discountBp = j['discount_bp'] as int? ?? 0,
+      count = j['subscriptions']! as int,
+      messages = j['whatsapp_count'] as int? ?? 0,
+      total = switch (j['total_piasters']) {
+        final int total => Money.fromPiasters(total),
+        _ => null,
+      },
+      invoiceId = j['invoice_id'] as String?;
+
+  final String id;
+  final String name;
+  final String? plan;
+  final int discountBp;
+  final int count;
+  final int messages;
+
+  /// Null without a plan.
+  final Money? total;
+
+  /// Null while the month is not billed.
+  final String? invoiceId;
+}

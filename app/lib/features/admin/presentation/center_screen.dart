@@ -156,6 +156,12 @@ class _Body extends ConsumerWidget {
           trailing: const Icon(Icons.edit_outlined),
           onTap: () => _plan(context),
         ),
+        ListTile(
+          leading: const Icon(Icons.receipt_long_outlined),
+          title: Text(l10n.invoicesTitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(AdminRoutes.centerInvoices(center.id)),
+        ),
         SwitchListTile(
           secondary: const Icon(Icons.forum_outlined),
           title: Text(l10n.centerWhatsapp),

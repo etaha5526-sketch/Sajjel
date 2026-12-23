@@ -109,6 +109,16 @@ Updated every phase. Status: identity, catalog, teachers, enrollments, guardians
 
 `pg_net` keeps its answers in the schema `net`, which Supabase opens to every database role. It is not an exposed API schema, and our calls carry no personal data. *Accepted.*
 
+### Platform billing (step 18)
+| Type | Example | Control |
+|---|---|---|
+| **T**ampering | A center sells and cancels to keep the count low | A cancelled subscription still counts unless it was taken back within a day and nobody attended. *Done (pgTAP).* |
+| **T**ampering | Somebody edits a sent invoice or its usage | Append-only tables, a trigger on billed months, and a nightly recount. *Done (pgTAP).* |
+| **E**levation | An owner marks his own invoice as paid | Only the admin with TOTP records payments. *Done (pgTAP).* |
+| **I**nformation disclosure | One center reads what another pays | Every owner function starts from his own center; another invoice id answers "not found". *Done (pgTAP).* |
+| **R**epudiation | "I paid that" | Every payment has a number, a method, a time and the person, is audited, and is only ever reversed. *Done.* |
+| **D**enial of service | A mistake in billing locks centers out | Nothing locks by itself; the admin sees a list and decides. *Done.* |
+
 ## Open risks
 - `IDENTITY_PEPPER` loss or change orphans every login; keep it in the secrets manager and the restore runbook (P1-5).
 - Legal review for Egypt PDPL (Law 151/2020) before launch — owner action.

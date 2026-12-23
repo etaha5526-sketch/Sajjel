@@ -2562,5 +2562,214 @@
   "auditWhatsappSettings": "إعدادات رسايل الواتساب",
   "auditWhatsappRetry": "إعادة إرسال رسالة",
   "auditWhatsappTemplate": "موافقة على نص رسالة",
-  "auditFeature": "تشغيل أو إيقاف خدمة"
+  "auditFeature": "تشغيل أو إيقاف خدمة",
+  "billingTitle": "فاتورة البرنامج",
+  "billingUnpaid": "عليك {amount}، آخر ميعاد {day}",
+  "@billingUnpaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "billingOverdue": "عليك {amount}، وكان آخر ميعاد {day}",
+  "@billingOverdue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "billingLockNote": "لو الفاتورة ماتدفعتش لحد {day}، ممكن حساب السنتر يتقفل. البيانات مش بتتمسح.",
+  "@billingLockNote": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "invoicesTitle": "الفواتير",
+  "noInvoices": "مفيش فواتير.",
+  "allInvoices": "الكل",
+  "invoiceTitle": "فاتورة رقم {number}",
+  "@invoiceTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "invoiceMonth": "عن شهر {month}",
+  "@invoiceMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceMonthLabel": "عن شهر",
+  "invoiceDates": "صدرت {issued} · آخر ميعاد {due}",
+  "@invoiceDates": {
+    "placeholders": {
+      "issued": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceIssuedOn": "تاريخ الفاتورة",
+  "invoiceDueOn": "آخر ميعاد للدفع",
+  "invoiceIssued": "مستنية الدفع",
+  "invoiceOverdue": "متأخرة",
+  "invoicePaid": "مدفوعة",
+  "invoicePaidAmount": "المدفوع",
+  "invoiceLeft": "الباقي",
+  "invoiceLeftLine": "باقي {amount} · آخر ميعاد {day}",
+  "@invoiceLeftLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "planLine": "باقة {name}",
+  "@planLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billDetails": "تفاصيل الحساب",
+  "billTier": "{count} اشتراك × {price}",
+  "@billTier": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "billMessages": "{count} رسالة واتساب",
+  "@billMessages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billCalls": "مكالمات",
+  "billTotal": "الإجمالي",
+  "billSoFar": "لحد دلوقتي في {month}",
+  "@billSoFar": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "billCount": "اشتراكات الشهر",
+  "billSubscriptions": "{count} اشتراك",
+  "@billSubscriptions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billBySubject": "الاشتراكات حسب المادة",
+  "billNoPlan": "لسه مفيش باقة متحددة للسنتر، ومش هتتحسب عليك فاتورة لحد ما تتحدد.",
+  "billHowCounted": "كل طالب بيتحسب مرة واحدة في الشهر عن كل مادة مشترك فيها. اللي بيدفع بالحصة بيتحسب بس لو حضر. الفاتورة بتصدر يوم 5 في الشهر اللي بعده، والمبلغ اللي هنا ممكن يتغير لحد وقتها.",
+  "invoicePayments": "الدفعات",
+  "paymentUndone": "الدفعة دي اتلغت",
+  "paymentReversal": "إلغاء دفعة {amount}",
+  "@paymentReversal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "platformBilling": "الفواتير والإيرادات",
+  "billedLastMonth": "فواتير الشهر اللي فات",
+  "revenueUnpaid": "لسه ماتدفعش",
+  "revenueOverdue": "متأخر",
+  "overdueCenters": "سناتر متأخرة",
+  "centersWithoutPlan": "سناتر من غير باقة",
+  "centersUsage": "استخدام السناتر",
+  "notBilledYet": "لسه من غير فاتورة",
+  "graceOver": "عدّت فترة السماح",
+  "graceOverHint": "عدّى أكتر من 14 يوم على آخر ميعاد. افتح السنتر لو عايز توقفه.",
+  "graceUntil": "فترة السماح لحد {day}",
+  "@graceUntil": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "revenueByMonth": "الإيرادات في 12 شهر",
+  "revenueBilled": "فواتير الشهر",
+  "revenueCollected": "اتحصّل في الشهر",
+  "revenueLine": "فواتير {billed} · اتحصّل {collected} · {count} اشتراك",
+  "@revenueLine": {
+    "placeholders": {
+      "billed": {
+        "type": "String"
+      },
+      "collected": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordPayment": "تسجيل دفعة",
+  "recordPaymentHint": "دفعة من {name} عن فاتورة {month}. الباقي {amount}.",
+  "@recordPaymentHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentNote": "ملاحظة (اختياري)",
+  "paymentNoteRule": "أقصى طول 200 حرف.",
+  "undoPayment": "إلغاء الدفعة",
+  "undoPaymentBody": "هتتلغي دفعة {amount} من {name}، والمبلغ يرجع يبقى عليه. الدفعة بتفضل ظاهرة ومكتوب جنبها السبب.",
+  "@undoPaymentBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "undoPaymentConflict": "الدفعة دي اتلغت قبل كده.",
+  "openCenter": "صفحة السنتر",
+  "auditInvoiceIssue": "إصدار فاتورة للسنتر",
+  "auditInvoicePay": "تسجيل دفعة فاتورة",
+  "auditInvoiceUndo": "إلغاء دفعة فاتورة"
 }

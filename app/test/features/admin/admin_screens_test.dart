@@ -50,6 +50,61 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  testWidgets('billing: a payment is recorded once and can be taken back', (
+    tester,
+  ) async {
+    final admin = FakeAdminRepository();
+    final l10n = await _open(tester, admin, route: AdminRoutes.invoice('i1'));
+    expect(find.text(l10n.invoiceTitle(7)), findsOneWidget);
+    expect(find.text(l10n.invoiceOverdue), findsOneWidget);
+    await _tap(tester, find.byType(FloatingActionButton));
+    // More than what is left is refused before it is sent.
+    await tester.enterText(_field(l10n.amountLabel), '5516');
+    await _tap(tester, find.widgetWithText(FilledButton, l10n.recordPayment));
+    expect(admin.calls, isEmpty);
+    await tester.enterText(_field(l10n.amountLabel), '5515');
+    admin.failNext = const NetworkFailure();
+    await _tap(tester, find.widgetWithText(FilledButton, l10n.recordPayment));
+    expect(admin.calls, isEmpty);
+    await _tap(tester, find.widgetWithText(FilledButton, l10n.recordPayment));
+    expect(admin.calls, ['pay:i1:551500:bank:']);
+    expect(find.text(l10n.invoicePaid), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsNothing);
+
+    await tester.scrollUntilVisible(find.byTooltip(l10n.undoPayment), 200);
+    await _tap(tester, find.byTooltip(l10n.undoPayment));
+    await tester.enterText(_field(l10n.reasonLabel), 'تحويل غلط');
+    await _tap(tester, find.widgetWithText(FilledButton, l10n.undoPayment));
+    expect(admin.calls.last, 'undoPay:pay1:تحويل غلط');
+    expect(find.byTooltip(l10n.undoPayment), findsNothing);
+  });
+
+  testWidgets('billing: revenue, late centers, usage and invoice filters', (
+    tester,
+  ) async {
+    final admin = FakeAdminRepository();
+    final l10n = await _open(tester, admin, route: AdminRoutes.billing);
+    expect(find.text(l10n.revenueOverdue), findsOneWidget);
+    await tester.scrollUntilVisible(find.text(l10n.graceOver), 200);
+    expect(find.text('سنتر النور'), findsOneWidget);
+
+    await _tap(tester, find.text(l10n.centersUsage));
+    expect(find.textContaining(l10n.notBilledYet), findsOneWidget);
+    expect(find.textContaining(l10n.noPlan), findsOneWidget);
+    final before = admin.calls.length;
+    await _tap(tester, find.byTooltip(l10n.previousMonth));
+    expect(admin.calls.length, before + 1);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text(l10n.invoicesTitle), -200);
+    await _tap(tester, find.text(l10n.invoicesTitle));
+    await _tap(tester, find.widgetWithText(ChoiceChip, l10n.invoiceOverdue));
+    expect(admin.calls.last, 'invoices:overdue:null:null');
+    await _tap(tester, find.textContaining('سنتر النور'));
+    expect(find.text(l10n.invoiceTitle(7)), findsOneWidget);
+  });
+
   testWidgets('WhatsApp: approving a text and switching the service on', (
     tester,
   ) async {
