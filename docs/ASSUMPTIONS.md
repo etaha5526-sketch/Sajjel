@@ -6,7 +6,7 @@ Defaults come from CLAUDE.md section 14 unless marked otherwise. Change a defaul
 | # | Rule | Default chosen | Implemented in |
 |---|---|---|---|
 | A1 | Revenue recognition | Cash basis: recognized on the payment date. Package revenue split by the per-package percentages set by the center (must total 100%). | `allocate_payment` |
-| A2 | Platform billing unit | Package: once per covered subject per overlapped month. Subject subscription: once per overlapped month. Per-session: counts for (student, subject, month) only if ≥ 1 attended session that month. Unique key on (center, student, subject, month). | `private.center_usage` (step 18) |
+| A2 | Platform billing unit (**per-session rule confirmed by the owner, 2026-12-24**: one attended session counts like a subscription, no minimum) | Package: once per covered subject per overlapped month. Subject subscription: once per overlapped month. Per-session: counts for (student, subject, month) only if ≥ 1 attended session that month. Unique key on (center, student, subject, month). | `private.center_usage` (step 18) |
 | A3 | Subject bundle expiry | Expires on session exhaustion or end date, whichever comes first. Package expires at its end date. | Phase: subscriptions (not yet built) |
 | A4 | "Subscription ending" alert | ≤ 2 sessions left or ≤ 5 days to expiry; configurable per center. | Phase: subscriptions (not yet built) |
 | A5 | Teachers recording attendance | Allowed for own sessions only, if the center enables it (default ON). | Setting `centers.teachers_can_record_attendance`; enforcement in the attendance phase |
