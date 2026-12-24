@@ -27,6 +27,10 @@ keytool -printcert -jarfile app/build/app/outputs/bundle/publicRelease/app-publi
 ```
 6. Keep `build/debug-info` of every release: without it crash reports cannot be read.
 
+Without a Flutter setup: run the workflow **Release** by hand from `main`.
+- `rehearsal` builds with a key that is made and thrown away in the job, and proves that the signature is the upload key. Run it after every change to the Android build.
+- `staging` and `prod` are GitHub environments. Each holds the secrets `UPLOAD_KEYSTORE_BASE64` and `UPLOAD_KEY_PASSWORD` and the variables `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SENTRY_DSN`, `TURNSTILE_SITE_KEY`, `TURNSTILE_ORIGIN`. Limit both to the branch `main` and ask for the owner's approval on `prod`. The result, with the debug info, is encrypted to a one-time key like the test APKs.
+
 The admin app never goes to a store. It is built the same way with `--flavor admin` and handed over privately.
 
 ## Before the first upload
@@ -37,14 +41,14 @@ The admin app never goes to a store. It is built the same way with `--flavor adm
 | Production project, secrets, Turnstile keys, Sentry DSN (RUNBOOK) | Open (P0-5) |
 | Upload key | Owner, as above |
 | Privacy policy and terms: in the app (`app/assets/legal/`), drafts until a lawyer has read them (P0-7) | Draft |
-| The same two texts on a public web page, with a way to reach us and to ask for account deletion without the app. Both stores ask for the links. | Owner |
+| The same two texts on a public web page, with a way to reach us and to ask for account deletion without the app. Both stores ask for the links. | `site/build.py` makes the pages; missing: the contact, the lawyer, a place to put them |
 | Account deletion inside the app | Done: account menu, "حذف الحساب" (ADR-0042) |
 | iOS flavors and hardening (P0-1); needs a Mac | Open |
 
 ## Google Play listing
 | Item | Notes |
 |---|---|
-| Name (30 characters), short text (80), full text (4000), Arabic first | Write after the name is final |
+| Name (30 characters), short text (80), full text (4000), Arabic first | Draft: `docs/store/listing-ar.md` |
 | Icon 512×512, feature graphic 1024×500, at least 2 phone screenshots | From `docs/brand/`; screenshots with invented data only |
 | Category | Education |
 | Sign-in for the reviewers | One student, one teacher and one center account in a demo center, never real data |
@@ -52,7 +56,9 @@ The admin app never goes to a store. It is built the same way with `--flavor adm
 | Target audience | Students are partly under 18. Declare 13 and older unless the owner decides to serve younger children; below 13 the Families rules apply |
 | Content rating, ads (none), government app (no) | Forms in the console |
 | Permissions | Camera (scan cards), notifications if ever added. No location, contacts or storage |
-| Closed test first | New personal developer accounts must run one before production; check the current rule in the console |
+| Closed test first | A personal account made after 13 November 2023 needs 12 testers opted in for 14 days in a row before it may publish ([rule](https://support.google.com/googleplay/android-developer/answer/14151465)) |
+| Target API level | Raised every August. Check the [current rule](https://support.google.com/googleplay/android-developer/answer/11926878) in September 2027, just before the release |
+| Admin app outside the store | From 2027 Android asks for a verified developer for such apps too ([rule](https://developer.android.com/developer-verification)). Register the admin app's id and key with the same account |
 
 ## App Store listing
 Same texts, plus: privacy "nutrition" labels with the same answers, export compliance (standard encryption only), screenshots per device size, camera reason in Arabic. Centers pay the platform outside the app for a business service, and nothing is sold inside it: say so in the review notes.

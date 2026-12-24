@@ -98,6 +98,8 @@ jobs:
         run: supabase/perf/generate.sh 20 2000 10 && supabase/perf/measure.py --small
       - name: Wall between centers (every function and table with another center's ids)
         run: supabase/scripts/test-isolation.sh
+      - name: The go-live check runs
+        run: docker exec -i supabase_db_centers_app psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/scripts/check-hosted.sql
       - name: Restore drill (backup into an empty server, compared row by row)
         run: supabase/scripts/restore-drill.sh
       - name: Stop
@@ -129,6 +131,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - name: Public pages build from the texts in the app
+        run: python3 site/build.py "$RUNNER_TEMP/site" contact@example.invalid --draft
       - name: Secret scan (gitleaks)
         run: >
           docker run --rm -v "$PWD:/repo" zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f

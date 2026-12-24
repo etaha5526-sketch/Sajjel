@@ -9,9 +9,10 @@ select plan(10);
 -- RLS enabled AND forced on every table in the exposed schema.
 select is_empty(
   $$ select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
-     where n.nspname = 'public' and c.relkind in ('r','p')
+     where n.nspname in ('public', 'private') and c.relkind in ('r','p')
+       and not (c.relispartition and n.nspname = 'private')
        and not (c.relrowsecurity and c.relforcerowsecurity) $$,
-  'every public table has RLS enabled and forced'
+  'every public and private table has RLS enabled and forced'
 );
 
 -- Every RLS table carries at least one explicit policy (no accidental deny-all left unreviewed).

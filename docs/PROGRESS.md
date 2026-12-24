@@ -57,7 +57,7 @@ cd app && flutter run --flavor public -t lib/main_public.dart --dart-define-from
 | P0-4 | ~~Pin GitHub Actions and scanner Docker images to commit SHAs / digests.~~ Done 2026-12-21. Add a dependency-update routine (Dependabot/Renovate) for these pins. | Dev, Phase 1 |
 | P0-5 | Create Supabase cloud projects `dev`, `staging`, `prod`; enable PITR on prod; perform and record a restore drill. | Owner + Dev |
 | P0-6 | GitHub: set default branch to `main`, delete temporary branch `claude/access-check`, protect `main` (require CI + PR). | Owner |
-| P0-7 | Legal review for Egypt PDPL (Law 151/2020) before launch. | Owner |
+| P0-7 | Legal review for Egypt PDPL (Law 151/2020) before launch. The executive regulations give until about 1 November 2026 to comply, so a launch in 2027 has **no grace period**: licenses, storage in the EU and children's data must be settled first (`LAUNCH.md`). | Owner |
 
 ## Phase 1 — Identity & tenancy core
 
@@ -467,5 +467,17 @@ supabase/scripts/test-whatsapp.sh
 | S19-3 | Owner: upload key, final name and application id, lawyer for the two texts, a public page with them, Sentry DSN. |
 | S19-4 | Owner, each hosted project: Auth settings "require current password" and the higher limit for token refreshes. |
 
+## Roadmap step 20 — Launch, prepared (2026-12-24)
+
+### Done
+- `LAUNCH.md`: calendar back from October 2027, the gates, launch day, the first weeks.
+- Workflow `Release`: signed store file or admin APK, with a rehearsal that needs no secrets.
+- `check-hosted.sql`: eleven checks of a hosted project. Its first run on dev found four internal tables without row security (not reachable by anybody); fixed in `20270106090000`, and the guard test now covers them.
+- `site/build.py`: the public pages for the stores, from the same texts as the app. Not published.
+- Store texts in Arabic, as a draft.
+
+### Not done
+Production project, publishing, and everything marked "owner" in `LAUNCH.md`. Nothing was bought or published.
+
 ## Next
-Steps 1 to 18 and the free part of step 19 are done. What is left of step 19 needs the paid plan (planned for summer 2027) and people: see "Not done" above. Step 20 (production and launch) starts only when the owner says so; the launch is planned for October 2027.
+Steps 1 to 18 and the free part of step 19 are done. What is left of step 19 needs the paid plan (planned for summer 2027) and people: see "Not done" above. The part of step 20 that can be done early is done (below). The launch itself is planned for October 2027 and follows `LAUNCH.md`; its gates are open.

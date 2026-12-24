@@ -100,7 +100,7 @@ Separate Supabase projects for `dev`, `staging`, `prod`. Real data never leaves 
 1. Apply each new file in `supabase/migrations/` in order, with its exact content and its file name (without the timestamp) as the migration name.
 2. Set the stored version to the file's timestamp so the history matches the repo: `update supabase_migrations.schema_migrations set version = '<timestamp>' where name = '<name>';`
 3. Deploy each function with entrypoint `<name>/index.ts`, files `deno.json`, `<name>/index.ts` and every `_shared/*.ts` it imports, and `verify_jwt = false`.
-4. Run the security and performance advisors; record accepted findings in PROGRESS.
+4. Run `supabase/scripts/check-hosted.sql` in the SQL editor; every row must say ok, or be explained. Then the security and performance advisors; record accepted findings in PROGRESS.
 5. Smoke test with the publishable key: `GET` → 405; unknown login → 401 `invalid_credentials`; signup without CAPTCHA → 400; anon REST/RPC → `permission denied for schema public`.
 
 ### Hosted Auth settings (not applied from `config.jsonc`; set in the dashboard per project)
