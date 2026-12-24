@@ -130,7 +130,7 @@ insert into iso.args values
   ('p_payout_id', '@payout@'), ('p_entry_id', '@entry@'), ('p_teacher_code', '@code@'), ('p_code', '@card@'),
   ('p_request_id', gen_random_uuid()::text), ('p_event_id', gen_random_uuid()::text), ('p_amount_piasters', '100'), ('p_method', 'cash'), ('p_reason', 'A reason'),
   ('p_from', (current_date - 30)::text), ('p_to', current_date::text), ('p_month', date_trunc('month', current_date - 20)::date::text), ('p_date', current_date::text),
-  ('p_name', 'A name'), ('p_full_name', 'A full name'), ('p_phone', '01000000001'), ('p_title', 'A title'), ('p_body', 'A text'), ('p_grade', 'Grade 1'),
+  ('p_name', 'A name'), ('p_full_name', 'A full name'), ('p_phone', '01999999991'), ('p_title', 'A title'), ('p_body', 'A text'), ('p_grade', 'Grade 1'),
   ('p_max_score', '20'), ('p_held_on', current_date::text), ('p_weekday', '4'), ('p_starts_at', '22:00'), ('p_duration_minutes', '30'), ('p_minutes', '30'),
   ('p_relation', 'father'), ('p_is_primary', 'false'), ('p_channel', 'whatsapp'), ('p_granted', 'true'), ('p_disabled', 'true'), ('p_accept', 'true'),
   ('p_model', 'monthly'), ('p_validity_days', '30'), ('p_price_piasters', '50000'), ('p_teacher_share_bp', '5000'), ('p_status', null), ('p_search', 'Student'),
@@ -140,7 +140,7 @@ insert into iso.args values
   ('p_grades', '[{"student_id": "@student@", "score": 5}]'), ('p_enrollments', '[{"subject_id": "@subject@", "group_id": "@group@"}]'),
   ('p_rows', '[{"full_name": "New student"}]'), ('p_kind', null), ('p_key', 'whatsapp'), ('p_enabled', 'true'), ('p_discount_bp', '0'), ('p_tiers', '[{"min": 1, "price": 100}]'),
   ('p_whatsapp_piasters', '1'), ('p_ai_call_piasters', '1'), ('p_issue_day', '5'), ('p_due_days', '7'), ('p_grace_days', '7'), ('p_due_on', (current_date + 20)::text),
-  ('p_approved', 'true'), ('p_guardian_name', 'A guardian'), ('p_guardian_phone', '01000000002'), ('p_guardian_relation', 'father'), ('p_whatsapp_consent', 'paper'),
+  ('p_approved', 'true'), ('p_guardian_name', 'A guardian'), ('p_guardian_phone', '01999999992'), ('p_guardian_relation', 'father'), ('p_whatsapp_consent', 'paper'),
   ('p_from_number', '1001'), ('p_wanted', 'true'), ('p_limit', '20'), ('p_not_activated_only', 'false'), ('p_new_codes', 'false');
 -- Functions that need more than the defaults above; several rows are several calls.
 insert into iso.case_args values
@@ -154,8 +154,8 @@ insert into iso.case_args values
   ('save_exam', '{"p_id": "@exam@", "p_subject_id": "@subject@", "p_title": "Exam", "p_max_score": "20", "p_held_on": "today", "p_group_id": "@group@"}'),
   ('save_note', '{"p_id": null, "p_student_id": "@student@", "p_subject_id": "@subject@", "p_body": "Text", "p_in_guardian_report": "false", "p_visible_to_student": "false"}'),
   ('save_note', '{"p_id": "@note@", "p_student_id": "@student@", "p_subject_id": "@subject@", "p_body": "Text", "p_in_guardian_report": "false", "p_visible_to_student": "false"}'),
-  ('save_guardian_contact', '{"p_student_id": "@student@", "p_full_name": "New", "p_phone": "01000000003", "p_relation": "father", "p_is_primary": "false"}'),
-  ('save_guardian_contact', '{"p_student_id": "@student@", "p_full_name": "New", "p_phone": "01000000003", "p_relation": "father", "p_is_primary": "true", "p_contact_id": "@contact@"}'),
+  ('save_guardian_contact', '{"p_student_id": "@student@", "p_full_name": "New", "p_phone": "01999999993", "p_relation": "father", "p_is_primary": "false"}'),
+  ('save_guardian_contact', '{"p_student_id": "@student@", "p_full_name": "New", "p_phone": "01999999993", "p_relation": "father", "p_is_primary": "true", "p_contact_id": "@contact@"}'),
   ('save_subject', '{"p_name": "New", "p_teacher_user_id": "@teacher@"}'),
   ('save_subject', '{"p_name": "New", "p_teacher_user_id": "@teacher@", "p_subject_id": "@subject@"}'),
   ('save_subject_group', '{"p_subject_id": "@subject@", "p_name": "New"}'),
